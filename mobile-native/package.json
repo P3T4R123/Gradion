@@ -1,0 +1,38 @@
+{
+  "name": "mobile-native",
+  "version": "1.0.2",
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "android:release": "cd android && gradlew.bat assembleRelease",
+    "ios": "expo run:ios",
+    "preview": "expo start --web --port 19017",
+    "preview:android": "expo start --android",
+    "web": "expo start --web",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@expo/metro-runtime": "~55.0.6",
+    "@supabase/supabase-js": "^2.99.2",
+    "expo": "~55.0.7",
+    "expo-document-picker": "~55.0.13",
+    "expo-file-system": "~55.0.10",
+    "expo-image-picker": "^55.0.13",
+    "expo-sharing": "~55.0.11",
+    "expo-sqlite": "~55.0.11",
+    "expo-status-bar": "~55.0.4",
+    "expo-web-browser": "~55.0.20",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "react-native": "0.83.2",
+    "react-native-get-random-values": "^2.0.0",
+    "react-native-url-polyfill": "^3.0.0",
+    "react-native-web": "^0.21.0"
+  },
+  "devDependencies": {
+    "@types/react": "~19.2.2",
+    "typescript": "~5.9.2"
+  },
+  "private": true
+}

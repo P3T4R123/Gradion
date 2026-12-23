@@ -1,0 +1,70 @@
+.work-time-range { grid-column: 1 / -1; min-width: 0; }
+.work-time-range-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; font-size: 13px; font-weight: 600; }
+button.work-time-mode, button.work-time-keyboard { min-height: 44px; padding: 6px 0; border: 0; border-radius: 6px; background: transparent; color: var(--text-muted); box-shadow: none; font-size: 12px; font-weight: 500; }
+button.work-time-mode:hover, button.work-time-keyboard:hover { color: var(--text-strong); }
+.work-time-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+button.work-time-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 14px 16px; text-align: left; border: 1px solid var(--border-soft); border-radius: 12px; background: var(--surface-panel); color: var(--text-strong); box-shadow: none; }
+button.work-time-field:hover { border-color: var(--brand-warm); background: var(--surface-input-focus); color: var(--text-strong); }
+.work-time-field-label { display: flex; align-items: center; gap: 7px; color: var(--text-muted); font-size: 12px; font-weight: 500; }
+.work-time-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success-strong); }
+.work-time-dot.is-end { background: var(--brand-warm); }
+.work-time-field-value { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; font-size: 30px; line-height: 1.2; font-weight: 600; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+.work-time-field-value svg { flex: none; color: var(--text-subtle); }
+.work-time-total { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 2px 0; font-size: 12px; color: var(--text-muted); }
+.work-time-total strong { color: var(--text-strong); font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.work-time-total small { color: var(--warning-strong); font-size: 11px; }
+.work-time-optional { display: flex; align-items: center; gap: 8px; }
+.work-time-optional input { min-height: 20px; width: 20px; height: 20px; accent-color: var(--accent-strong); }
+.work-time-dialog { position: fixed; inset: 0; width: min(440px, calc(100% - 32px)); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: 0; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--border-soft); border-radius: 16px; background: var(--surface-panel); color: var(--text-strong); box-shadow: var(--shadow-elevated); }
+.work-time-dialog::backdrop { background: rgba(16, 22, 35, .48); }
+.work-time-sheet { padding: 24px; }
+.work-time-sheet-handle { display: none; }
+.work-time-sheet-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+.work-time-eyebrow { margin: 0 0 4px; color: var(--text-muted); font-size: 10px; font-weight: 600; letter-spacing: 1.3px; }
+.work-time-sheet-header h3 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -.4px; }
+button.work-time-close { display: grid; place-items: center; flex: none; width: 44px; height: 44px; min-height: 44px; padding: 0; border: 1px solid var(--border-soft); background: var(--surface-input); color: var(--text-muted); box-shadow: none; font-size: 28px; font-weight: 400; line-height: 1; }
+button.work-time-close:hover { background: var(--accent-soft-strong); color: var(--text-strong); }
+.work-time-picker-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+button.work-time-picker-tab { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; padding: 11px 14px; border: 1px solid var(--border-soft); background: var(--surface-input); color: var(--text-muted); box-shadow: none; }
+.work-time-picker-tab span { font-size: 11px; font-weight: 500; }
+.work-time-picker-tab strong { font-size: 27px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+button.work-time-picker-tab.is-active { border-color: var(--brand-warm); background: var(--brand-warm-soft); color: var(--text-strong); }
+button.work-time-picker-tab:hover { color: var(--text-strong); border-color: var(--brand-warm); }
+.work-time-wheels { display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr); gap: 8px; max-width: 300px; margin: 24px auto 16px; }
+.work-time-wheel-column { min-width: 0; text-align: center; }
+.work-time-wheel-label { display: block; margin-bottom: 8px; font-size: 11px; font-weight: 500; color: var(--text-muted); }
+.work-time-wheel-frame { position: relative; }
+.work-time-wheel-selection { position: absolute; top: 96px; left: 0; right: 0; height: 48px; pointer-events: none; border-block: 1px solid var(--border-soft); border-radius: 8px; background: var(--surface-input); }
+.work-time-wheel { position: relative; height: 240px; padding-block: 96px; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-y; border-radius: 8px; mask-image: linear-gradient(to bottom, transparent, black 35%, black 65%, transparent); }
+.work-time-wheel::-webkit-scrollbar { display: none; }
+.work-time-wheel:focus-visible { outline: 2px solid var(--brand-warm); outline-offset: 3px; }
+.work-time-wheel-value { display: flex; justify-content: center; align-items: center; height: 48px; scroll-snap-align: center; font-size: 26px; line-height: 1; font-weight: 500; color: var(--text-subtle); font-variant-numeric: tabular-nums; cursor: pointer; user-select: none; }
+.work-time-wheel-value.is-selected { color: var(--text-strong); font-weight: 700; }
+.work-time-wheel-colon { display: flex; align-items: center; justify-content: center; padding-top: 26px; font-size: 28px; color: var(--text-muted); }
+.work-time-minute-shortcuts { display: flex; justify-content: center; gap: 8px; margin: 0 0 20px; }
+.work-time-minute-shortcuts button { min-width: 48px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--border-soft); border-radius: 8px; background: var(--surface-panel); color: var(--text-muted); box-shadow: none; font-variant-numeric: tabular-nums; }
+.work-time-minute-shortcuts button:hover, .work-time-minute-shortcuts button[aria-pressed="true"] { color: var(--text-strong); background: var(--brand-warm-soft); border-color: var(--brand-warm); }
+.work-time-sheet-summary { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; min-height: 44px; padding: 10px; border-radius: 8px; background: var(--surface-input); font-size: 14px; font-weight: 600; }
+.work-time-sheet-summary svg { color: var(--text-muted); }
+.work-time-sheet-summary small { color: var(--warning-strong); font-size: 11px; font-weight: 500; }
+.work-time-sheet-actions { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 20px; }
+button.work-time-confirm { display: flex; align-items: center; justify-content: center; gap: 16px; min-height: 48px; border-radius: 10px; box-shadow: none; }
+.work-time-manual { margin: 24px 0; }
+.work-time-dialog button:focus-visible, .work-time-range button:focus-visible { outline: 2px solid var(--brand-warm); outline-offset: 3px; }
+@media (max-width: 639px) {
+  .work-time-dialog { inset: auto 0 0; width: 100%; max-height: calc(100dvh - 16px); margin: 0; border: 0; border-radius: 20px 20px 0 0; }
+  .work-time-sheet { padding: 10px 20px max(20px, env(safe-area-inset-bottom)); }
+  .work-time-sheet-handle { display: block; width: 36px; height: 4px; margin: 0 auto 20px; border-radius: 4px; background: var(--border-strong); }
+  .work-time-sheet-header { margin-bottom: 16px; }
+  .work-time-field-value { font-size: 28px; }
+  button.work-time-field { padding: 14px 12px; }
+  .work-time-wheels { margin-top: 20px; }
+  .work-time-range-heading { gap: 8px; }
+  button.work-time-mode { font-size: 11px; }
+}
+@media (max-height: 650px) {
+  .work-time-wheels { margin-block: 12px; }
+  .work-time-wheel { height: 144px; padding-block: 48px; }
+  .work-time-wheel-selection { top: 48px; }
+  .work-time-sheet-handle { margin-bottom: 12px; }
+}
