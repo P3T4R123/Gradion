@@ -4,11 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const MODULE_TABS = [
-  { href: "/cost-sheets", label: "Troškovnici", key: "cost-sheets" },
-  { href: "/cost-sheets/estimates", label: "Predviđeni trošak", key: "estimates" },
+  { href: "/cost-sheets", label: "Bills of quantities", key: "cost-sheets" },
+  { href: "/cost-sheets/estimates", label: "Estimated cost", key: "estimates" },
   { href: "/cost-sheets/bom", label: "BOM", key: "bom" },
-  { href: "/material-prices", label: "Cijene materijala", key: "materials" },
-  { href: "/cost-sheets/progress", label: "Nedovršene stavke", key: "progress" }
+  { href: "/material-prices", label: "Material prices", key: "materials" },
+  { href: "/cost-sheets/progress", label: "Unfinished items", key: "progress" }
 ] as const;
 
 function isActiveTab(pathname: string, key: (typeof MODULE_TABS)[number]["key"]) {
@@ -41,7 +41,7 @@ export function CostSheetsModuleTabs() {
   const pathname = usePathname();
 
   return (
-    <nav className="section-tabs" aria-label="Podtabovi troškovnika">
+    <nav className="section-tabs" aria-label="Bill of quantities subtabs">
       {MODULE_TABS.map((tab) => {
         const active = isActiveTab(pathname, tab.key);
         return (

@@ -27,13 +27,13 @@ export function HoursScreen({
     return (
       <View style={styles.container}>
         <ScreenHeader
-          eyebrow="Ograničen modul"
-          title="Radni sati"
-          subtitle="Ovaj ekran ostaje dostupan samo adminu i voditelju jer backend write policy to traži."
+          eyebrow="Limited module"
+          title="Time logs"
+          subtitle="This screen remains available only to the admin and manager because the backend write policy requires it."
         />
         <EmptyState
-          title="Nema pristupa"
-          subtitle="Ako treba terenski unos sati za radnike, to ćemo riješiti posebnim sigurnim flowom u bazi."
+          title="No access"
+          subtitle="If there is a need to enter field hours for workers, we will solve this with a special secure flow in the database."
         />
       </View>
     );
@@ -42,16 +42,16 @@ export function HoursScreen({
   return (
     <View style={styles.container}>
       <ScreenHeader
-        eyebrow="Voditeljski alat"
-        title="Sati"
-        subtitle="Brzi mobilni unos satnice po radniku i projektu."
+        eyebrow="Management tools"
+        title="Hours"
+        subtitle="Fast mobile entry of hourly rates by worker and project."
       />
 
-      <SectionCard title="Novi unos">
+      <SectionCard title="New entry">
         <OptionField
-          label="Projekt"
+          label="Project"
           value={form.projectId}
-          placeholder="Odaberi projekt"
+          placeholder="Select a project"
           options={projects.map((project) => ({
             value: project.id,
             label: project.name,
@@ -60,7 +60,7 @@ export function HoursScreen({
           onChange={(projectId) => onChange({ projectId })}
         />
 
-        <Field label="Radnici (odaberi više)">
+        <Field label="Workers (select more)">
           <View style={styles.workerPicker}>
             {workers.filter((worker) => worker.is_active).map((worker) => {
               const selected = form.workerIds.includes(worker.id);
@@ -78,13 +78,13 @@ export function HoursScreen({
             })}
           </View>
           <Text style={styles.selectionHint}>
-            Odabrano: {form.workerIds.length}. Radno vrijeme vrijedi za sve odabrane.
+            Selected: {form.workerIds.length}. The entered hours apply to all selected workers.
           </Text>
         </Field>
 
         <WorkTimePicker start={form.startTime} end={form.endTime} disabled={submitting} onChange={({ start, end }) => onChange({ startTime: start, endTime: end })} />
 
-        <Field label="Datum">
+        <Field label="Date">
           <AppTextInput
             placeholder="2026-03-18"
             value={form.date}
@@ -92,17 +92,17 @@ export function HoursScreen({
           />
         </Field>
 
-        <Field label="Napomena">
+        <Field label="Remark">
           <AppTextInput
             multiline
-            placeholder="Kratka napomena za dan ili radove"
+            placeholder="A short note for the day or works"
             value={form.note}
             onChangeText={(note) => onChange({ note })}
           />
         </Field>
       </SectionCard>
 
-      <PrimaryButton label={submitting ? "Spremam..." : "Spremi sate"} onPress={onSubmit} disabled={submitting} />
+      <PrimaryButton label={submitting ? "Saving..." : "Save hours"} onPress={onSubmit} disabled={submitting} />
     </View>
   );
 }

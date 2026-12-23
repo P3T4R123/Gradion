@@ -28,33 +28,30 @@ export default async function QuickEntryPage() {
   return (
     <section className="space-y-5">
       <PageHeader
-        eyebrow="Danas / Brzi unos"
-        title="Brzi unos s terena"
+        eyebrow="Today / Quick entry"
+        title="Quick entry"
         description=""
         tabs={[
-          { href: "#one-off-job", label: "Jednokratni posao" },
-          { href: "#expense-form", label: "Trošak" },
-          { href: "#hours-form", label: "Satnice" },
+          { href: "#one-off-job", label: "One-off job" },
+          { href: "#expense-form", label: "Expense" },
+          { href: "#hours-form", label: "Time logs" },
           { href: "#offline-queue", label: "Offline queue" }
         ]}
       />
       <section className="guide-grid">
         <article className="guide-card">
-          <p className="page-focus-title">Pametni defaulti</p>
-          <p className="mt-1 text-sm text-slate-700">
-            Zadnji projekt, kategorija i odabrani radnici ostaju zapamćeni za sljedeći unos.
+          <p className="page-focus-title">Saved defaults</p>
+          <p className="mt-1 text-sm text-slate-700">The last project, category and selected workers are remembered for the next entry.
           </p>
         </article>
         <article className="guide-card">
-          <p className="page-focus-title">Inline pomoć</p>
-          <p className="mt-1 text-sm text-slate-700">
-            Forma odmah javlja što nedostaje, umjesto da to saznaš tek pri spremanju.
+          <p className="page-focus-title">Inline help</p>
+          <p className="mt-1 text-sm text-slate-700">The form immediately reports what is missing, instead of finding out when saving.
           </p>
         </article>
         <article className="guide-card">
-          <p className="page-focus-title">Offline rad</p>
-          <p className="mt-1 text-sm text-slate-700">
-            Unos ide lokalno u queue i vraća se na server čim veza ponovno proradi.
+          <p className="page-focus-title">Offline entry</p>
+          <p className="mt-1 text-sm text-slate-700">The input goes locally to the queue and returns to the server as soon as the connection is restored.
           </p>
         </article>
       </section>
@@ -62,43 +59,42 @@ export default async function QuickEntryPage() {
       {role === "admin" || role === "voditelj" ? (
         <form id="one-off-job" action={createOneOffJob} className="form-shell">
           <div>
-            <h3 className="section-title">Jednokratni posao</h3>
-            <p className="section-subtitle">
-              Za najam radnika, stroja ili male poslove bez troškovnika. Jednim unosom se sprema prihod, trošak rada i materijal/stroj.
+            <h3 className="section-title">One-off job</h3>
+            <p className="section-subtitle">For hire of workers, machines or small jobs without a bill of quantities. Income, labor cost and material/machine are saved with one entry.
             </p>
           </div>
           <div className="form-grid">
             <label className="field">
-              <span>Naziv posla</span>
-              <input name="title" required placeholder="npr. Najam radnika i stroja za žbuku" />
+              <span>Job title</span>
+              <input name="title" required placeholder="e.g. East Wing Plaster Repair" />
             </label>
             <label className="field">
-              <span>Klijent</span>
-              <input name="client" placeholder="npr. Privatni investitor" />
+              <span>Client</span>
+              <input name="client" placeholder="e.g. Riverside Estates" />
             </label>
             <label className="field">
-              <span>Datum</span>
+              <span>Date</span>
               <input name="date" type="date" defaultValue={today} required />
             </label>
             <label className="field">
-              <span>Prihod koji ćemo dobiti (EUR)</span>
+              <span>Expected income (EUR)</span>
               <input name="revenue" type="number" step="0.01" min="0" required />
             </label>
             <label className="field">
-              <span>Trošak rada (EUR)</span>
+              <span>Labor cost (EUR)</span>
               <input name="labor_cost" type="number" step="0.01" min="0" defaultValue="0" />
             </label>
             <label className="field">
-              <span>Trošak materijala/stroja (EUR)</span>
+              <span>Materials and equipment cost (EUR)</span>
               <input name="material_cost" type="number" step="0.01" min="0" defaultValue="0" />
             </label>
           </div>
           <label className="field">
-            <span>Napomena</span>
-            <textarea name="note" placeholder="npr. 2 radnika + stroj za žbuku, dogovoreno paušalno" />
+            <span>Remark</span>
+            <textarea name="note" placeholder="e.g. 2 workers + mortar machine, agreed flat rate" />
           </label>
           <div className="pt-1">
-            <button type="submit">Spremi jednokratni posao</button>
+            <button type="submit">Save one-off job</button>
           </div>
         </form>
       ) : null}

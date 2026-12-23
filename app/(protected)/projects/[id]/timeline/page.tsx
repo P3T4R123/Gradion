@@ -74,7 +74,7 @@ export default async function ProjectTimelinePage(
   if (!project) {
     return (
       <section className="card">
-        <p className="small">Projekt nije pronađen.</p>
+        <p className="small">Project not found.</p>
       </section>
     );
   }
@@ -82,9 +82,9 @@ export default async function ProjectTimelinePage(
   const events: TimelineEvent[] = [
     ...(expenses ?? []).map((row) => ({
       id: `expense-${row.id}`,
-      type: "trošak",
+      type: "charge",
       date: row.date,
-      title: row.description || row.category || "Trošak",
+      title: row.description || row.category || "Expense",
       amount: Number(row.amount ?? 0),
       meta: row.category ?? "-"
     })),
@@ -92,19 +92,19 @@ export default async function ProjectTimelinePage(
       id: `income-${row.id}`,
       type: "prihod",
       date: row.date,
-      title: row.note || "Prihod",
+      title: row.note || "Income",
       amount: Number(row.amount ?? 0)
     })),
     ...(workLogs ?? []).map((row) => ({
       id: `work-log-${row.id}`,
       type: "sati",
       date: row.date,
-      title: `Satnica | ${(row.workers as { name?: string } | null)?.name ?? "-"}`,
+      title: `Hourly rate |  ${(row.workers as { name?: string } | null)?.name ?? "-"}`,
       amount: Number(row.hours ?? 0),
       meta: "h"
     })),
     ...(situations ?? []).map((row) => ({
-      id: `situacija-${row.id}`,
+      id: `progress certificate- ${row.id}`,
       type: "situacija",
       date: row.created_at,
       title: row.name,
@@ -112,14 +112,14 @@ export default async function ProjectTimelinePage(
     })),
     ...(invoices ?? []).map((row) => ({
       id: `invoice-${row.id}`,
-      type: "račun",
+      type: "account",
       date: row.issue_date,
       title: row.invoice_no,
       amount: Number(row.amount ?? 0),
       meta: row.status
     })),
     ...(changeOrders ?? []).map((row) => ({
-      id: `aneks-${row.id}`,
+      id: `change order - ${row.id}`,
       type: "aneks",
       date: row.created_at,
       title: row.title,
@@ -156,8 +156,7 @@ export default async function ProjectTimelinePage(
             {project.name} | {project.client ?? "-"} | status: {project.status}
           </p>
         </div>
-        <Link href="/projects" className="button secondary">
-          Natrag na projekte
+        <Link href="/projects" className="button secondary">Back to projects
         </Link>
       </div>
 
@@ -166,10 +165,10 @@ export default async function ProjectTimelinePage(
           <table className="app-table">
             <thead>
               <tr>
-                <th>Datum</th>
-                <th>Tip</th>
-                <th>Opis</th>
-                <th className="text-right">Vrijednost</th>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Description</th>
+                <th className="text-right">Value</th>
                 <th>Meta</th>
               </tr>
             </thead>

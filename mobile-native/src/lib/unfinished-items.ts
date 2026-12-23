@@ -52,7 +52,7 @@ export function clearDismissedUnfinishedItemIds(userId: string) {
   try {
     globalThis.localStorage.removeItem(storageKey(userId));
   } catch {
-    // Lokalno stanje se svejedno vraća u trenutnoj sesiji.
+    // Local state is still restored in the current session.
   }
 }
 
@@ -98,9 +98,9 @@ export function buildMobileUnfinishedItems(input: {
       id: item.id,
       project_id: sheet.project_id,
       project_name: projectNameById.get(sheet.project_id) ?? 'Projekt',
-      sheet_name: sheet.name || 'Troškovnik',
+      sheet_name: sheet.name || "Bill of quantities",
       display_code: subLabel ? `${subLabel.toUpperCase()})` : code || '-',
-      description: String(item.description ?? '').trim() || 'Stavka',
+      description: String(item.description ?? '').trim() || "Item",
       unit: String(item.unit ?? '-').trim() || '-',
       remaining_quantity: remaining,
       remaining_amount: remaining * Number(item.unit_price ?? 0),

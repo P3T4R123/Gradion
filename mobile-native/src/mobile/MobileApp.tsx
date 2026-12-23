@@ -172,8 +172,8 @@ function normalizeProjectDocuments(rows: {
         id: `project-${project.id}`,
         project_id: project.id,
         kind: "project",
-        title: "Projekt",
-        subtitle: "Pregled projekta, financija i arhive",
+        title: "Project",
+        subtitle: "Overview of the project, finances and archives",
         url: buildWebUrl(`/projects/${project.id}/overview`),
         format: "WEB",
       });
@@ -181,8 +181,8 @@ function normalizeProjectDocuments(rows: {
         id: `unfinished-${project.id}`,
         project_id: project.id,
         kind: "unfinished",
-        title: "Nedovršene stavke",
-        subtitle: "PDF preostalih stavki po troškovnicima",
+        title: "Unfinished items",
+        subtitle: "PDF of the remaining items according to the bills of quantities",
         url: buildWebUrl(`/api/cost-sheets/progress/pdf?projectId=${encodeURIComponent(project.id)}`),
         format: "PDF",
       });
@@ -194,13 +194,13 @@ function normalizeProjectDocuments(rows: {
     const id = String(item.id ?? "");
     const projectId = String(item.project_id ?? "");
     if (!id || !projectIds.has(projectId) || !webAppUrl) continue;
-    const name = String(item.name ?? "Troškovnik");
+    const name = String(item.name ?? "Bill of quantities");
     documents.push({
       id: `cost-sheet-${id}`,
       project_id: projectId,
       kind: "cost_sheet",
-      title: `Troškovnik: ${name}`,
-      subtitle: "Export troškovnika",
+      title: `Bill of quantities: ${name}`,
+      subtitle: "Export of bills of quantities",
       url: buildWebUrl(`/api/cost-sheets/${id}/export?format=xlsx`),
       format: "XLSX",
     });
@@ -208,8 +208,8 @@ function normalizeProjectDocuments(rows: {
       id: `estimate-${id}`,
       project_id: projectId,
       kind: "estimate",
-      title: `Predviđeni trošak: ${name}`,
-      subtitle: "Materijal, rad i očekivani trošak",
+      title: `Estimated cost: ${name}`,
+      subtitle: "Material, labor and expected cost",
       url: buildWebUrl(`/api/cost-sheets/estimates/export?costSheetId=${encodeURIComponent(id)}&format=xlsx`),
       format: "XLSX",
     });
@@ -220,13 +220,13 @@ function normalizeProjectDocuments(rows: {
     const id = String(item.id ?? "");
     const projectId = String(item.project_id ?? "");
     if (!id || !projectIds.has(projectId) || !webAppUrl) continue;
-    const name = String(item.name ?? "Situacija");
+    const name = String(item.name ?? "Progress certificate");
     documents.push({
       id: `situation-${id}`,
       project_id: projectId,
       kind: "situation",
-      title: `Situacija: ${name}`,
-      subtitle: "PDF privremene situacije",
+      title: `Progress certificate: ${name}`,
+      subtitle: "PDF progress certificates",
       url: buildWebUrl(`/api/situations/${id}/pdf`),
       format: "PDF",
     });
@@ -235,7 +235,7 @@ function normalizeProjectDocuments(rows: {
       project_id: projectId,
       kind: "recap",
       title: `Rekapitulacija: ${name}`,
-      subtitle: "PDF rekapitulacije stavki",
+      subtitle: "PDF item recaps",
       url: buildWebUrl(`/api/situations/${id}/recap-export`),
       format: "PDF",
     });
@@ -243,8 +243,8 @@ function normalizeProjectDocuments(rows: {
       id: `situation-items-${id}`,
       project_id: projectId,
       kind: "situation_items",
-      title: `Popis stavki: ${name}`,
-      subtitle: "PDF popisa izvedenih stavki situacije",
+      title: `List of items: ${name}`,
+      subtitle: "PDF list of derived progress certificate items",
       url: buildWebUrl(`/api/situations/${id}/items-pdf`),
       format: "PDF",
     });
@@ -252,8 +252,8 @@ function normalizeProjectDocuments(rows: {
       id: `construction-book-${id}`,
       project_id: projectId,
       kind: "construction_book",
-      title: `Građevinska knjiga: ${name}`,
-      subtitle: "Izvoz građevinske knjige",
+      title: `Construction log: ${name}`,
+      subtitle: "Export of construction books",
       url: buildWebUrl(`/api/situations/${id}/construction-book/export`),
       format: "XLSX",
     });
@@ -268,7 +268,7 @@ function normalizeProjectDocuments(rows: {
       id: `invoice-${id}`,
       project_id: projectId,
       kind: "invoice",
-      title: `Račun: ${String(item.invoice_no ?? "bez broja")}`,
+      title: `Account: ${String(item.invoice_no ?? "without a number")}`,
       subtitle: String(item.status ?? "status nepoznat"),
       url: buildWebUrl(`/api/invoices/${id}/pdf`),
       format: "PDF",
@@ -285,8 +285,8 @@ function normalizeProjectDocuments(rows: {
       id: `legacy-${id}`,
       project_id: projectId,
       kind: "legacy",
-      title: String(item.title ?? "Stara situacija"),
-      subtitle: "Arhivirani PDF",
+      title: String(item.title ?? "Old progress certificate"),
+      subtitle: "Archived PDF",
       url: pdfUrl,
       format: "PDF",
     });
@@ -629,7 +629,7 @@ export default function MobileApp() {
             sheets: (costSheetsDocsResult.data ?? []).map((row) => ({
               id: String(row.id),
               project_id: String(row.project_id ?? ''),
-              name: String(row.name ?? 'Troškovnik'),
+              name: String(row.name ?? "Bill of quantities"),
             })),
             items: (costSheetItemsResult.data ?? []).map((row) => ({
               id: String(row.id),
@@ -733,7 +733,7 @@ export default function MobileApp() {
         setWorkLogs([]);
       }
     } catch (error) {
-      const message = getErrorMessage(error, "Greška kod učitavanja podataka.");
+      const message = getErrorMessage(error, "Error loading data.");
       console.error("loadWorkspace failed", error);
       setWorkspaceError(message);
     } finally {
@@ -801,7 +801,7 @@ export default function MobileApp() {
 
   async function handleLogin() {
     if (!email.trim() || !password) {
-      setAuthError("Upiši email i lozinku.");
+      setAuthError("Enter your email and password.");
       return;
     }
     setSigningIn(true);
@@ -816,10 +816,10 @@ export default function MobileApp() {
         setAuthError(error.message);
       }
     } catch (error) {
-      const message = getErrorMessage(error, "Prijava nije uspjela.");
+      const message = getErrorMessage(error, "Login failed.");
       setAuthError(
         message === "Network request failed"
-          ? "Prijava nije uspjela zbog mrežne greške. Provjeri internet na mobitelu i probaj ponovno."
+          ? "Login failed due to network error. Check the internet on your mobile phone and try again."
           : message,
       );
     } finally {
@@ -829,15 +829,15 @@ export default function MobileApp() {
 
   async function handleRegister() {
     if (!email.trim() || !password) {
-      setAuthError("Upisi email i lozinku.");
+      setAuthError("Enter email and password.");
       return;
     }
     if (password.length < 8) {
-      setAuthError("Lozinka mora imati najmanje 8 znakova.");
+      setAuthError("Password must have at least 8 characters.");
       return;
     }
     if (!webAppUrl) {
-      setAuthError("Registracija trenutačno nije dostupna. Pokusaj ponovno kasnije.");
+      setAuthError("Registration is currently unavailable. Try again later.");
       return;
     }
     setSigningIn(true);
@@ -849,9 +849,9 @@ export default function MobileApp() {
         options: { emailRedirectTo: `${webAppUrl}/auth/confirm?next=/login?registered=1` },
       });
       if (error) throw error;
-      setAuthError("Registracija je zaprimljena. Potvrdi email; administrator Gradiona zatim aktivira pristup.");
+      setAuthError("Registration has been received. Confirm email; the Gradion administrator then activates the access.");
     } catch (error) {
-      setAuthError(getErrorMessage(error, "Registracija nije uspjela."));
+      setAuthError(getErrorMessage(error, "Registration failed."));
     } finally {
       setSigningIn(false);
     }
@@ -867,16 +867,16 @@ export default function MobileApp() {
         options: { redirectTo, skipBrowserRedirect: true },
       });
       if (error) throw error;
-      if (!data.url) throw new Error("Google prijava nije dostupna.");
+      if (!data.url) throw new Error("Google login is not available.");
 
       const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
       if (result.type !== "success" || !result.url) return;
       const code = new URL(result.url).searchParams.get("code");
-      if (!code) throw new Error("Google nije vratio kod za prijavu.");
+      if (!code) throw new Error("Google did not return the login code.");
       const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
       if (exchangeError) throw exchangeError;
     } catch (error) {
-      setAuthError(getErrorMessage(error, "Google prijava nije uspjela."));
+      setAuthError(getErrorMessage(error, "Google login failed."));
     } finally {
       setSigningIn(false);
     }
@@ -892,7 +892,7 @@ export default function MobileApp() {
   async function pickReceiptImage() {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
-      Alert.alert("Dozvola je potrebna", "Dopusti pristup galeriji da možemo dodati račun.");
+      Alert.alert("Dozvola je potrebna", "Allow access to the gallery so we can add an account.");
       return;
     }
 
@@ -908,7 +908,7 @@ export default function MobileApp() {
       ...current,
       receipt: {
         uri: asset.uri,
-        fileName: asset.fileName ?? `racun-${Date.now()}.jpg`,
+        fileName: asset.fileName ?? `account - ${Date.now()} .jpg`,
         mimeType: asset.mimeType ?? "image/jpeg",
       },
     }));
@@ -927,17 +927,17 @@ export default function MobileApp() {
       ...current,
       receipt: {
         uri: asset.uri,
-        fileName: asset.name || `racun-${Date.now()}`,
+        fileName: asset.name || `account - ${Date.now()}`,
         mimeType: asset.mimeType || "application/octet-stream",
       },
     }));
   }
 
   async function handlePickReceipt() {
-    Alert.alert("Dodaj račun", "Odaberi sliku ili PDF kao na web unosu.", [
+    Alert.alert("Add an account", "Choose an image or PDF as on the web entry.", [
       { text: "Slika", onPress: () => void pickReceiptImage() },
-      { text: "PDF / datoteka", onPress: () => void pickReceiptFile() },
-      { text: "Odustani", style: "cancel" },
+      { text: "PDF / file", onPress: () => void pickReceiptFile() },
+      { text: "Cancel", style: "cancel" },
     ]);
   }
 
@@ -959,7 +959,7 @@ export default function MobileApp() {
       .single();
 
     if (error) {
-      Alert.alert("Kategorija nije dodana", getErrorMessage(error, "Nepoznata greška."));
+      Alert.alert("No category added", getErrorMessage(error, "Unknown error."));
       return;
     }
 
@@ -982,19 +982,19 @@ export default function MobileApp() {
         : 0;
     const resolvedAmount = Number.isFinite(amount) && amount > 0 ? amount : materialAmount;
     if (!Number.isFinite(resolvedAmount) || resolvedAmount <= 0) {
-      Alert.alert("Provjeri iznos", "Upiši iznos ili odaberi materijal i količinu.");
+      Alert.alert("Check the amount", "Enter the amount or select the material and quantity.");
       return;
     }
     if (expenseForm.scope === "project" && !expenseForm.projectId) {
-      Alert.alert("Odaberi projekt", "Projekt je obavezan za projektni trošak.");
+      Alert.alert("Select a project", "The project is mandatory for the project cost.");
       return;
     }
     if (!expenseForm.category.trim()) {
-      Alert.alert("Upiši kategoriju", "Kategorija troška je obavezna.");
+      Alert.alert("Enter the category", "The cost category is required.");
       return;
     }
     if (!expenseForm.date.trim()) {
-      Alert.alert("Upiši datum", "Datum je obavezan.");
+      Alert.alert("Enter the date", "The date is mandatory.");
       return;
     }
 
@@ -1022,7 +1022,7 @@ export default function MobileApp() {
         throw error;
       }
 
-      Alert.alert("Spremljeno", "Trošak je spremljen u istu bazu kao i web aplikacija.");
+      Alert.alert("Saved", "The cost is saved in the same database as the web application.");
       setExpenseForm((current) => ({
         ...EMPTY_EXPENSE_FORM(),
         scope: current.scope,
@@ -1032,7 +1032,7 @@ export default function MobileApp() {
       setActiveTab("home");
       await loadWorkspace(session, true);
     } catch (error) {
-      Alert.alert("Spremanje nije uspjelo", getErrorMessage(error, "Nepoznata greška."));
+      Alert.alert("Save failed", getErrorMessage(error, "Unknown error."));
     } finally {
       setSavingExpense(false);
     }
@@ -1044,11 +1044,11 @@ export default function MobileApp() {
     if (savingHours) return;
     const duration = getWorkDuration(hoursForm.startTime, hoursForm.endTime);
     if (!hoursForm.projectId || hoursForm.workerIds.length === 0 || !hoursForm.date.trim()) {
-      Alert.alert("Nedostaju podaci", "Projekt, barem jedan radnik i datum su obavezni.");
+      Alert.alert("Missing data", "The project, at least one worker and the date are mandatory.");
       return;
     }
     if (!duration) {
-      Alert.alert("Provjeri vrijeme", "Odaberi različito vrijeme početka i kraja rada.");
+      Alert.alert("Check the weather", "Choose a different start and end time.");
       return;
     }
 
@@ -1070,12 +1070,12 @@ export default function MobileApp() {
         throw error;
       }
 
-      Alert.alert("Spremljeno", "Radni sati su spremljeni.");
+      Alert.alert("Saved", "Working hours have been saved.");
       setHoursForm(EMPTY_HOURS_FORM());
       setActiveTab("home");
       await loadWorkspace(session, true);
     } catch (error) {
-      Alert.alert("Spremanje nije uspjelo", getErrorMessage(error, "Nepoznata greška."));
+      Alert.alert("Save failed", getErrorMessage(error, "Unknown error."));
     } finally {
       setSavingHours(false);
     }
@@ -1088,11 +1088,11 @@ export default function MobileApp() {
       const { error } = await supabase.from("workers").insert({ name, hourly_rate: basis==='hourly'?rate:0,
         pay_basis:basis,daily_rate:basis==='daily'?rate:0,daily_mode:dailyMode,daily_hours:8,is_active:true });
       if (error) throw error;
-      Alert.alert("Spremljeno", "Radnik je dodan.");
+      Alert.alert("Saved", "The worker has been added.");
       await loadWorkspace(session, true);
       return true;
     } catch (error) {
-      Alert.alert("Spremanje nije uspjelo", getErrorMessage(error, "Radnik nije dodan."));
+      Alert.alert("Save failed", getErrorMessage(error, "Worker not added."));
       return false;
     } finally {
       setSavingWorker(false);
@@ -1105,19 +1105,19 @@ export default function MobileApp() {
       try {
         const { error } = await supabase.from("workers").update({ is_active: active }).eq("id", worker.id);
         if (error) throw error;
-        Alert.alert("Spremljeno", active ? "Radnik je vraćen." : "Radnik je deaktiviran.");
+        Alert.alert("Saved", active ? "The worker was returned." : "The worker has been deactivated.");
         await loadWorkspace(session, true);
       } catch (error) {
-        Alert.alert("Promjena nije uspjela", getErrorMessage(error, "Pokušaj ponovno."));
+        Alert.alert("The change failed", getErrorMessage(error, "Try again."));
       }
     };
     if (active) {
       void update();
       return;
     }
-    Alert.alert("Deaktivirati radnika?", "Povijest njegovih sati ostaje sačuvana.", [
-      { text: "Odustani", style: "cancel" },
-      { text: "Deaktiviraj", style: "destructive", onPress: () => void update() },
+    Alert.alert("Deactivate the worker?", "The history of its hours remains preserved.", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Deactivate", style: "destructive", onPress: () => void update() },
     ]);
   }
 
@@ -1220,7 +1220,7 @@ export default function MobileApp() {
       <SafeAreaView style={styles.bootScreen}>
         <StatusBar style="light" backgroundColor="#000000" translucent={false} />
         <ActivityIndicator color={colors.ink} size="large" />
-        <Text style={styles.bootText}>Pokrećem mobilnu aplikaciju...</Text>
+        <Text style={styles.bootText}>I'm running a mobile app...</Text>
       </SafeAreaView>
     );
   }
@@ -1246,7 +1246,7 @@ export default function MobileApp() {
         <View style={styles.appShell}>
           {workspaceError ? (
             <View style={styles.errorBanner}>
-              <Text style={styles.errorBannerTitle}>Greška pri učitavanju</Text>
+              <Text style={styles.errorBannerTitle}>Error loading</Text>
               <Text style={styles.errorBannerCopy}>{workspaceError}</Text>
             </View>
           ) : null}
@@ -1270,17 +1270,17 @@ export default function MobileApp() {
                 <ActivityIndicator color={colors.ink} size="large" />
                 <Text style={styles.loadingText}>
                   {workspaceError
-                    ? "Ne uspijevam dohvatiti podatke iz baze. Probaj povući ekran za refresh ili se ponovno prijavi."
-                    : "Učitavam podatke iz Supabase baze..."}
+                    ? "I am unable to retrieve data from the database. Try pulling the screen to refresh or log in again."
+                    : "Loading data from the Supabase database..."}
                 </Text>
               </View>
             ) : !profile.is_active ? (
               <View style={styles.lockedScreen}>
                 <EmptyState
-                  title="Račun nije aktivan"
-                  subtitle="Prijava je prošla, ali profil je označen kao neaktivan. Javi adminu da ti uključi pristup."
+                  title="The account is not active"
+                  subtitle="The login went through, but the profile is marked as inactive. Tell the admin to activate your access."
                 />
-                <Pill label="Odjava" onPress={handleSignOut} />
+                <Pill label="Sign out" onPress={handleSignOut} />
               </View>
             ) : (
               renderTab()
@@ -1290,12 +1290,12 @@ export default function MobileApp() {
           <BottomNav
             active={activeTab}
             items={[
-              { key: "home", label: "Danas", icon: "⌂", onPress: () => setActiveTab("home") },
-              { key: "projects", label: "Projekti", icon: "▤", onPress: () => setActiveTab("projects") },
-              { key: "expense", label: "Trošak", icon: "＋", onPress: () => setActiveTab("expense") },
-              { key: "hours", label: "Sati", icon: "◷", onPress: () => setActiveTab("hours") },
+              { key: "home", label: "Today", icon: "⌂", onPress: () => setActiveTab("home") },
+              { key: "projects", label: "Projects", icon: "▤", onPress: () => setActiveTab("projects") },
+              { key: "expense", label: "Expense", icon: "＋", onPress: () => setActiveTab("expense") },
+              { key: "hours", label: "Hours", icon: "◷", onPress: () => setActiveTab("hours") },
               ...(isManager(profile)
-                ? [{ key: "team", label: "Tim", icon: "♙", onPress: () => setActiveTab("team") }]
+                ? [{ key: "team", label: "Team", icon: "♙", onPress: () => setActiveTab("team") }]
                 : []),
             ]}
           />

@@ -44,19 +44,17 @@ export default async function CostSheetsProgressPage(
         <CostSheetsModuleTabs />
 
         <div>
-          <h2 className="section-title">Nedovršene stavke troškovnika</h2>
-          <p className="section-subtitle">
-            Prvo odaberi projekt, pa se zatim prikazuju samo njegove nedovršene stavke.
+          <h2 className="section-title">Unfinished items of the bill of costs</h2>
+          <p className="section-subtitle">First select a project, then only its unfinished items are displayed.
           </p>
         </div>
 
         <article className="card max-w-2xl">
           <form method="get" className="form-grid">
             <label className="field">
-              <span>Projekt</span>
+              <span>Project</span>
               <select name="projectId" defaultValue="" required>
-                <option value="" disabled>
-                  Odaberi projekt
+                <option value="" disabled>Select a project
                 </option>
                 {(projects ?? []).map((project) => (
                   <option key={project.id} value={project.id}>
@@ -66,7 +64,7 @@ export default async function CostSheetsProgressPage(
               </select>
             </label>
             <div className="flex items-end gap-2">
-              <button type="submit">Prikaži nedovršene stavke</button>
+              <button type="submit">Show unfinished items</button>
             </div>
           </form>
         </article>
@@ -160,7 +158,7 @@ export default async function CostSheetsProgressPage(
         kind: "parent",
         rowId: row.parentItemId,
         displayCode: row.parentDisplayCode ?? "-",
-        description: row.parentDescription ?? "Stavka"
+        description: row.parentDescription ?? "Item"
       });
       lastParentItemId = row.parentItemId;
     }
@@ -186,16 +184,15 @@ export default async function CostSheetsProgressPage(
       <CostSheetsModuleTabs />
 
       <div>
-        <h2 className="section-title">Nedovršene stavke troškovnika</h2>
-        <p className="section-subtitle">
-          Pregled samo za projekt: {selectedProjectName}.
+        <h2 className="section-title">Unfinished items of the bill of costs</h2>
+        <p className="section-subtitle">Overview for the project only: {selectedProjectName}.
         </p>
       </div>
 
       <article className="card">
         <form method="get" className="form-grid">
           <label className="field">
-            <span>Projekt</span>
+            <span>Project</span>
             <select name="projectId" defaultValue={projectId} required>
               {(projects ?? []).map((project) => (
                 <option key={project.id} value={project.id}>
@@ -205,11 +202,9 @@ export default async function CostSheetsProgressPage(
             </select>
           </label>
           <div className="flex items-end gap-2">
-            <button type="submit" className="secondary">
-              Prikaži projekt
+            <button type="submit" className="secondary">Show project
             </button>
-            <Link href="/cost-sheets/progress" className="button secondary">
-              Promijeni projekt
+            <Link href="/cost-sheets/progress" className="button secondary">Change project
             </Link>
           </div>
         </form>
@@ -217,15 +212,15 @@ export default async function CostSheetsProgressPage(
 
       <div className="grid gap-3 sm:grid-cols-3">
         <article className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="kpi-label">Nedovršene stavke</p>
+          <p className="kpi-label">Unfinished items</p>
           <p className="text-xl font-semibold text-slate-900">{progressData.rows.length}</p>
         </article>
         <article className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="kpi-label">Preostala količina</p>
+          <p className="kpi-label">Remaining quantity</p>
           <p className="text-xl font-semibold text-slate-900">{qty(progressData.totalRemainingQty)}</p>
         </article>
         <article className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="kpi-label">Preostali iznos</p>
+          <p className="kpi-label">Remaining amount</p>
           <p className="text-xl font-semibold text-slate-900">{money(progressData.totalRemainingAmount)}</p>
         </article>
       </div>
@@ -236,11 +231,9 @@ export default async function CostSheetsProgressPage(
 
         <article className="rounded-2xl border border-slate-300 bg-slate-100/80 p-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <p className="section-subtitle m-0">
-              Odznači stavke koje ne želiš uključiti u PDF export.
+            <p className="section-subtitle m-0">Uncheck the items you do not want to include in the PDF export.
             </p>
-            <button type="submit" className="secondary">
-              PDF označenih stavki
+            <button type="submit" className="secondary">PDF of marked items
             </button>
           </div>
 
@@ -250,11 +243,11 @@ export default async function CostSheetsProgressPage(
                 <tr>
                   <th>PDF</th>
                   <th>R.B.</th>
-                  <th>Opis</th>
-                  <th>JM</th>
-                  <th className="text-right">Količina</th>
-                  <th className="text-right">Cijena</th>
-                  <th className="text-right">Iznos</th>
+                  <th>Description</th>
+                  <th>Unit</th>
+                  <th className="text-right">Amount</th>
+                  <th className="text-right">Price</th>
+                  <th className="text-right">Amount</th>
                 </tr>
               </thead>
               <tbody>
@@ -262,8 +255,7 @@ export default async function CostSheetsProgressPage(
                   if (entry.kind === "sheet") {
                     return (
                       <tr key={`sheet-${entry.sheetId}-${index}`} className="bg-blue-50">
-                        <td colSpan={7} className="font-semibold text-slate-900">
-                          Troškovnik: {entry.label}
+                        <td colSpan={7} className="font-semibold text-slate-900">Bill of quantities: {entry.label}
                         </td>
                       </tr>
                     );
@@ -303,7 +295,7 @@ export default async function CostSheetsProgressPage(
                           name="itemId"
                           value={entry.row.id}
                           defaultChecked
-                          aria-label={`Uključi ${entry.row.displayCode} u PDF`}
+                          aria-label={`Include ${entry.row.displayCode} in PDF`}
                           className="h-4 w-4 accent-accent-600"
                         />
                       </td>
@@ -319,7 +311,7 @@ export default async function CostSheetsProgressPage(
                 {entries.length === 0 ? (
                   <EmptyTableStateRow
                     colSpan={7}
-                    message="Nema nedovršenih stavki za odabrani projekt."
+                    message="There are no unfinished items for the selected project."
                   />
                 ) : null}
               </tbody>
@@ -329,8 +321,7 @@ export default async function CostSheetsProgressPage(
       </form>
 
       <div className="row">
-        <Link href={`/situations?projectId=${projectId}`} className="button secondary">
-          Otvori situacije projekta
+        <Link href={`/situations?projectId=${projectId}`} className="button secondary">Open project progress certificates
         </Link>
       </div>
     </section>

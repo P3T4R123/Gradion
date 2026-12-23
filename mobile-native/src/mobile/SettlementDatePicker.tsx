@@ -8,27 +8,27 @@ export function SettlementDatePicker({value,onChange,label,allowEmpty=false}:{va
   const [manual,setManual]=useState(value);
   const [error,setError]=useState('');
   const [year,number]=month.split('-').map(Number);
-  const title=new Date(year,number-1,1).toLocaleDateString('hr-HR',{month:'long',year:'numeric'});
+  const title=new Date(year,number-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'});
   const offset=(new Date(year,number-1,1).getDay()+6)%7,days=new Date(year,number,0).getDate();
   function shift(delta:number) {const d=new Date(year,number-1+delta,1);setMonth(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`);}
   const choose=(date:string)=>{
     if (!(allowEmpty&&!date) && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date<'1900-01-01' || Number.isNaN(Date.parse(date)) || new Date(date).toISOString().slice(0,10)!==date)) {
-      setError('Unesi valjan datum u obliku GGGG-MM-DD.');return;
+      setError("Enter a valid date in the format YYYY-MM-DD.");return;
     }
     setError('');onChange(date);setOpen(false);
   };
   return <>
-    <Pressable accessibilityRole="button" accessibilityLabel={label} style={styles.input} onPress={()=>{setMonth((value||new Date().toLocaleDateString('sv-SE')).slice(0,7));setManual(value);setError('');setOpen(true);}}><Text style={styles.text}>{value?value.split('-').reverse().join('.'):'Od početka evidencije'} ▾</Text></Pressable>
-    <Modal visible={open} transparent animationType="slide" onRequestClose={()=>setOpen(false)}><View style={styles.overlay}><Pressable style={styles.backdrop} accessibilityLabel="Zatvori kalendar" onPress={()=>setOpen(false)} />
+    <Pressable accessibilityRole="button" accessibilityLabel={label} style={styles.input} onPress={()=>{setMonth((value||new Date().toLocaleDateString('sv-SE')).slice(0,7));setManual(value);setError('');setOpen(true);}}><Text style={styles.text}>{value?value.split('-').reverse().join('.'):"From the beginning of records"} ▾</Text></Pressable>
+    <Modal visible={open} transparent animationType="slide" onRequestClose={()=>setOpen(false)}><View style={styles.overlay}><Pressable style={styles.backdrop} accessibilityLabel="Close the calendar" onPress={()=>setOpen(false)} />
       <ScrollView style={styles.sheet} contentContainerStyle={styles.content}><Text style={styles.title}>{label}</Text>
         <View style={styles.row}><Pill label="‹" onPress={()=>shift(-1)} /><Text style={styles.text}>{title}</Text><Pill label="›" onPress={()=>shift(1)} /></View>
-        <View style={styles.grid}>{['P','U','S','Č','P','S','N'].map((day,i)=><View key={`header-${i}`} style={styles.cell}><Text style={styles.meta}>{day}</Text></View>)}</View>
+        <View style={styles.grid}>{['P','U','S',"Ch",'P','S','N'].map((day,i)=><View key={`header-${i}`} style={styles.cell}><Text style={styles.meta}>{day}</Text></View>)}</View>
         <View style={styles.grid}>{Array.from({length:offset+days},(_,i)=>{const day=i-offset+1;if(day<1)return <View key={i} style={styles.cell} />;const date=`${month}-${String(day).padStart(2,'0')}`;return <Pressable key={i} style={[styles.cell,date===value?styles.selected:null]} accessibilityRole="button" accessibilityLabel={date.split('-').reverse().join('.')} onPress={()=>choose(date)}><Text style={[styles.text,date===value?styles.selectedText:null]}>{day}</Text></Pressable>;})}</View>
-        <Pill label="Danas" onPress={()=>choose(new Date().toLocaleDateString('sv-SE'))} />
-        {allowEmpty?<Pill label="Od početka evidencije" onPress={()=>choose('')} />:null}
-        <Text style={styles.meta}>Ili upiši datum (GGGG-MM-DD)</Text><AppTextInput value={manual} onChangeText={setManual} placeholder="2026-10-07" accessibilityLabel="Ručni datum" />
+        <Pill label="Today" onPress={()=>choose(new Date().toLocaleDateString('sv-SE'))} />
+        {allowEmpty?<Pill label="From the beginning of records" onPress={()=>choose('')} />:null}
+        <Text style={styles.meta}>Or enter the date (YYYY-MM-DD)</Text><AppTextInput value={manual} onChangeText={setManual} placeholder="2026-10-07" accessibilityLabel="Manual date" />
         {error?<Text accessibilityRole="alert" style={{color:colors.danger}}>{error}</Text>:null}
-        <PrimaryButton label="Odaberi datum" onPress={()=>choose(manual)} /><Pill label="Odustani" onPress={()=>setOpen(false)} />
+        <PrimaryButton label="Choose a date" onPress={()=>choose(manual)} /><Pill label="Cancel" onPress={()=>setOpen(false)} />
       </ScrollView></View></Modal>
   </>;
 }

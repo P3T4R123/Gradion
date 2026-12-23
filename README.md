@@ -1,12 +1,26 @@
 # Gradion
 
-Gradion je aplikacija za vođenje građevinskih projekata. U jednoj instalaciji možeš voditi projekte, troškove i prihode, radne sate i isplate, troškovnike, građevinsku knjigu, privremene situacije i račune. Podržava uvoz troškovnika iz Excela te izvoz u Excel i PDF.
+Gradion is a self-hosted construction management app. Track projects, costs, income, work hours, and worker payments. Build bills of quantities, record completed work, issue progress certificates and invoices, and export reports to Excel or PDF.
 
-Svaka tvrtka ili tim pokreće svoju kopiju i koristi vlastiti Supabase projekt za bazu, korisničke račune i priloge.
+Each team runs its own copy of Gradion with a separate Supabase project for its database, accounts, and attachments.
 
-## 1. Preuzmi Gradion
+## Screenshots
 
-Instaliraj [Node.js 22 ili 24](https://nodejs.org/) i [Git](https://git-scm.com/), pa u terminalu pokreni:
+Screenshots show the English web app running with fictional projects, workers, and transactions.
+
+![Gradion dashboard showing financial totals, project health, and trends](docs/screenshots/dashboard.png)
+
+| Project management | Bill of quantities |
+| --- | --- |
+| [![Project list with contract values, budgets, and progress](docs/screenshots/projects.png)](docs/screenshots/projects.png) | [![Bill of quantities editor with line items, quantities, and unit prices](docs/screenshots/bill-of-quantities.png)](docs/screenshots/bill-of-quantities.png) |
+
+[Mobile quick entry](docs/screenshots/quick-entry-mobile.png) · [Sign-in screen](docs/screenshots/sign-in.png)
+
+## Install Gradion
+
+### 1. Download the source
+
+Install [Node.js 22 or 24](https://nodejs.org/) and [Git](https://git-scm.com/), then run:
 
 ```sh
 git clone https://github.com/P3T4R123/Gradion.git
@@ -14,64 +28,64 @@ cd Gradion
 npm ci
 ```
 
-Možeš i [preuzeti ZIP](https://github.com/P3T4R123/Gradion/archive/refs/heads/main.zip), raspakirati ga i iz te mape pokrenuti `npm ci`.
+You can also download the source ZIP from [GitHub Releases](https://github.com/P3T4R123/Gradion/releases/latest), extract it, and run `npm ci` in the extracted folder.
 
-## 2. Pripremi bazu i administratorski račun
+### 2. Create the database and first admin
 
-1. Napravi **novi** [Supabase projekt](https://supabase.com/dashboard). U **SQL Editoru** otvori novi upit, zalijepi cijeli sadržaj datoteke [db/install.sql](db/install.sql) i pokreni ga jednom. Skripta stvara tablice, pravila pristupa i privatno spremište priloga.
-2. U postavkama **Authentication** isključi **Allow new users to sign up**. Gradion je namijenjen timu čije članove dodaje administrator. Isključi i anonimne prijave ako su omogućene. [Postavke Supabase Autha](https://supabase.com/docs/guides/auth/general-configuration)
-3. U **Authentication → Users** odaberi **Add user → Create new user**, upiši vlastitu e-adresu i lozinku te potvrdi korisnički račun opcijom **Auto Confirm User**.
-4. U **SQL Editoru** zalijepi [db/first-admin.sql](db/first-admin.sql), zamijeni `admin@example.com` svojom adresom i pokreni upit. Rezultat treba prikazati jedan red s ulogom `admin`.
-5. U **Authentication → URL Configuration** postavi **Site URL** na `http://localhost:3000` za lokalni rad. Ako aplikaciju objaviš na internetu, postavi produkcijski HTTPS URL. [Postavke URL-ova](https://supabase.com/docs/guides/auth/redirect-urls)
+1. Create a **new** [Supabase project](https://supabase.com/dashboard). In **SQL Editor**, paste and run the complete [db/install.sql](db/install.sql) file once. It creates the tables, access policies, and private attachment bucket.
+2. In **Authentication**, turn off **Allow new users to sign up** and keep anonymous sign-ins disabled. A Gradion admin creates the team's accounts. [Supabase Auth settings](https://supabase.com/docs/guides/auth/general-configuration)
+3. Under **Authentication → Users**, choose **Add user → Create new user**. Enter an email and password and select **Auto Confirm User**.
+4. In **SQL Editor**, paste [db/first-admin.sql](db/first-admin.sql), replace `admin@example.com` with that user's email, and run the query. It should return one row with the `admin` role.
+5. Under **Authentication → URL Configuration**, set **Site URL** to `http://localhost:3000` for local use, or to your installation's HTTPS URL when deploying. [Supabase redirect URLs](https://supabase.com/docs/guides/auth/redirect-urls)
 
-## 3. Poveži aplikaciju s bazom
+### 3. Connect and start the web app
 
-Kopiraj `.env.example` u `.env.local`.
+Copy the example environment file:
 
 ```powershell
 Copy-Item .env.example .env.local
 ```
 
-Na macOS-u ili Linuxu koristi `cp .env.example .env.local`. U kopiju upiši vrijednosti iz Supabasea:
+On macOS or Linux, run `cp .env.example .env.local`. Fill in these values in `.env.local`:
 
-| Varijabla | Vrijednost |
+| Variable | Value |
 | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Project URL iz dijaloga **Connect**. |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | **Publishable key** ili stariji **anon** ključ iz **Settings → API Keys**. |
-| `SUPABASE_SERVICE_ROLE_KEY` | **Secret key** ili stariji **service_role** ključ. Koristi se na poslužitelju za dodavanje i administriranje korisnika. |
+| `NEXT_PUBLIC_SUPABASE_URL` | Project URL from the Supabase **Connect** dialog. |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Publishable key or legacy `anon` key. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Secret key or legacy `service_role` key. Gradion uses it on the server to manage user accounts. |
 
-`SUPABASE_SERVICE_ROLE_KEY` spremi samo u lokalne ili poslužiteljske tajne. [Supabase API ključevi](https://supabase.com/docs/guides/getting-started/api-keys)
+Keep `SUPABASE_SERVICE_ROLE_KEY` in local or server-side secrets. [Supabase API keys](https://supabase.com/docs/guides/getting-started/api-keys)
 
 ```sh
 npm run dev
 ```
 
-Otvori [localhost:3000](http://localhost:3000) i prijavi se računom koji si napravio u drugom koraku. Ako nakon prijave nemaš pristup **Postavkama**, ponovno provjeri rezultat upita za dodjelu administratorske uloge.
+Open [localhost:3000](http://localhost:3000) and sign in with the account you created. If **Settings** is missing, verify that the admin query returned the correct account.
 
-## Prvi projekt
+## Your first project
 
-1. U **Postavkama** upiši naziv, adresu i OIB tvrtke. Ondje dodaješ korisničke račune članovima tima i podešavaš pristup modulima.
-2. U **Projektima** otvori novi projekt. U **Radnicima** dodaj osobe kojima vodiš sate i isplate. Evidencija radnika i korisnički račun za prijavu zasebni su zapisi.
-3. Koristi **Brzi unos** za troškove i sate. Trošak možeš povezati s projektom ili evidentirati kao opći trošak.
-4. U **Troškovnicima** preuzmi predložak za uvoz ili dodaj stavke ručno. Iz troškovnika izradi situaciju, evidentiraj izvedene količine te izvezi PDF ili izradi račun.
-5. U **Izvozu** i **Knjigovodstvenom izvozu** preuzmi izvještaje. Za poveznice na priloge u izvozu prijavi se u istu instalaciju Gradiona.
+1. In **Settings**, enter your company details, add team accounts, and set their permissions.
+2. In **Projects**, create a project. Use **Workers** to add people whose hours and payments you track. Worker records and sign-in accounts are separate.
+3. Use **Quick entry** for expenses and hours. You can assign an expense to a project or record it as company overhead.
+4. Create a **bill of quantities** manually or download the Excel import template. Record completed quantities in a **progress certificate**, then export it to PDF or create an invoice.
+5. Use **Export** and **Accounting export** to download reports. Attachment links in exports require signing in to the same Gradion installation.
 
-## Produkcijsko pokretanje
+## Production
 
-Na poslužitelju s podržanim Node.js-om postavi iste varijable prije izgradnje, zatim pokreni `npm ci`, `npm run build` i `npm start`. Za pristup preko interneta koristi HTTPS. Ako koristiš Vercel, uvezi svoj repozitorij kao Next.js projekt i unesi varijable u postavke projekta prije deploymenta. Endpoint `/api/health` provjerava odgovara li web poslužitelj.
+Set the same environment variables before you build. On a Node.js host, run `npm ci`, `npm run build`, and `npm start`. Use HTTPS for internet access. On Vercel, import your own Gradion repository as a Next.js project and set the variables before deploying. The `/api/health` endpoint confirms that the web server responds.
 
-Google prijava prikazuje se kada postaviš `NEXT_PUBLIC_ENABLE_GOOGLE_LOGIN=true`. Prvo konfiguriraj Google providera u Supabaseu i dodaj `/auth/callback` svoje instalacije u dopuštene redirect URL-ove. OpenClaw i webhook za podsjetnike opcionalni su i konfiguriraju se kroz `.env.local`.
+Google sign-in is optional. Configure the provider in Supabase, allow your web app's `/auth/callback` redirect URL, and set `NEXT_PUBLIC_ENABLE_GOOGLE_LOGIN=true`. The [environment template](.env.example) also lists optional OpenClaw and reminder webhook settings.
 
-## Korištenje na mobitelu
+## Mobile app
 
-- **Web aplikacija** radi u mobilnom pregledniku. S HTTPS adrese možeš je dodati na početni zaslon kao PWA.
-- **Izvorna mobilna aplikacija** nalazi se u [mobile-native/](mobile-native/README.md). Upute objašnjavaju povezivanje s vlastitom instalacijom, pokretanje i izradu Android paketa.
+- The web app works in mobile browsers. From an HTTPS installation, you can add it to your home screen as a progressive web app.
+- The [Expo mobile app](mobile-native/README.md) connects to the same Gradion installation. Its guide covers local development and building an Android APK.
 
-## Provjera i održavanje
+## Development
 
-- `npm run test:unit` pokreće jedinične testove.
-- `npx playwright install chromium` pa `npm run test:e2e` provjerava prijavu i preusmjeravanje sa zaštićenih stranica za neprijavljene korisnike.
-- `npm run db:install-sql` generira instalacijski SQL iz sheme, migracija u `db/migrations` i završnih pravila za samostalnu instalaciju. Instalacijski SQL namijenjen je praznom projektu.
-- Podaci u jednoj instalaciji pripadaju jednom timu. Uloge i dopuštenja ograničavaju rad unutar tima. Za drugu tvrtku napravi zaseban Supabase projekt i instalaciju Gradiona.
+- `npm run lint` checks the web source.
+- `npm run test:unit` runs the unit tests.
+- Run `npx playwright install chromium` and `npm run test:e2e` to test the sign-in page and redirects for unauthenticated users.
+- `npm run db:install-sql` regenerates the installer from the base schema, migrations in `db/migrations`, and the final self-hosting policies. Use the generated installer on a fresh project.
 
-Projekt je objavljen pod [MIT licencom](LICENSE). Priloženi Noto Sans fontovi imaju [vlastitu licencu](public/fonts/NotoSans-LICENSE.txt).
+Gradion is available under the [MIT License](LICENSE). The bundled Noto Sans fonts have their [own license](public/fonts/NotoSans-LICENSE.txt).

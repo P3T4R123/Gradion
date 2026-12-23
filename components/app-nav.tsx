@@ -247,7 +247,7 @@ function matchesRoute(
 const items: NavItem[] = [
   {
     href: "/dashboard",
-    label: "Nadzorna ploča",
+    label: "Dashboard",
     icon: ChartIcon,
     permissionKey: "dashboard",
     featureKey: "dashboard",
@@ -255,7 +255,7 @@ const items: NavItem[] = [
   },
   {
     href: "/notifications",
-    label: "Notifikacije",
+    label: "Notifications",
     icon: BellIcon,
     permissionKey: "notifications",
     featureKey: "notifications",
@@ -263,7 +263,7 @@ const items: NavItem[] = [
   },
   {
     href: "/projects",
-    label: "Projekti",
+    label: "Projects",
     icon: FolderIcon,
     permissionKey: "projects",
     featureKey: "projects",
@@ -271,7 +271,7 @@ const items: NavItem[] = [
   },
   {
     href: "/cost-sheets",
-    label: "Troškovnici",
+    label: "Bills of quantities",
     icon: DocumentIcon,
     permissionKey: "cost_sheets",
     featureKey: "cost_sheets",
@@ -281,29 +281,29 @@ const items: NavItem[] = [
     subItems: [
       {
         href: "/cost-sheets",
-        label: "Svi troškovnici",
+        label: "All bills of quantities",
         exact: true,
       },
       {
         href: "/cost-sheets/estimates",
-        label: "Predviđeni trošak",
+        label: "Estimated cost",
         matchPrefixes: ["/cost-sheets/estimates"],
       },
       {
         href: "/material-prices",
-        label: "Cijene materijala",
+        label: "Material prices",
         matchPrefixes: ["/material-prices"],
       },
       {
         href: "/cost-sheets/progress",
-        label: "Nedovršene stavke",
+        label: "Unfinished items",
         matchPrefixes: ["/cost-sheets/progress"],
       },
     ],
   },
   {
     href: "/situations",
-    label: "Situacije",
+    label: "Progress certificates",
     icon: ReceiptIcon,
     permissionKey: "situations",
     featureKey: "situations",
@@ -312,7 +312,7 @@ const items: NavItem[] = [
   },
   {
     href: "/expenses",
-    label: "Troškovi",
+    label: "Expenses",
     icon: ReceiptIcon,
     permissionKey: "expenses",
     featureKey: "expenses",
@@ -320,7 +320,7 @@ const items: NavItem[] = [
   },
   {
     href: "/receipts",
-    label: "Računi i fakture",
+    label: "Invoices",
     icon: DocumentIcon,
     permissionKey: "receipts",
     featureKey: "receipts",
@@ -329,7 +329,7 @@ const items: NavItem[] = [
   },
   {
     href: "/assets",
-    label: "Imovina",
+    label: "Assets",
     icon: TruckIcon,
     permissionKey: "projects",
     featureKey: "projects",
@@ -337,7 +337,7 @@ const items: NavItem[] = [
   },
   {
     href: "/workers",
-    label: "Tim",
+    label: "Team",
     icon: UsersIcon,
     permissionKey: "workers",
     featureKey: "workers",
@@ -345,7 +345,7 @@ const items: NavItem[] = [
   },
   {
     href: "/work-logs",
-    label: "Radni sati",
+    label: "Time logs",
     icon: ClockIcon,
     permissionKey: "work_logs",
     featureKey: "work_logs",
@@ -353,7 +353,7 @@ const items: NavItem[] = [
   },
   {
     href: "/income",
-    label: "Prihodi",
+    label: "Income",
     icon: ArrowUpIcon,
     permissionKey: "income",
     featureKey: "income",
@@ -361,7 +361,7 @@ const items: NavItem[] = [
   },
   {
     href: "/change-orders",
-    label: "Aneksi",
+    label: "Change orders",
     icon: FolderIcon,
     permissionKey: "change_orders",
     featureKey: "change_orders",
@@ -370,7 +370,7 @@ const items: NavItem[] = [
   },
   {
     href: "/alerts",
-    label: "Upozorenja",
+    label: "Alerts",
     icon: BellIcon,
     permissionKey: "alerts",
     featureKey: "alerts",
@@ -397,7 +397,7 @@ const items: NavItem[] = [
   },
   {
     href: "/settings",
-    label: "Postavke",
+    label: "Settings",
     icon: GearIcon,
     permissionKey: "settings",
     strictAdminOnly: true,
@@ -409,11 +409,11 @@ const navGroups: Array<{
   id: NavItem["group"];
   label: string;
 }> = [
-  { id: "today", label: "Danas" },
-  { id: "projects", label: "Projektni tijek" },
-  { id: "field", label: "Operativa" },
-  { id: "finance", label: "Financije" },
-  { id: "control", label: "Kontrola i sustav" },
+  { id: "today", label: "Today" },
+  { id: "projects", label: "Project workflow" },
+  { id: "field", label: "Operations" },
+  { id: "finance", label: "Finance" },
+  { id: "control", label: "Administration" },
 ];
 
 export function AppNav({
@@ -504,7 +504,7 @@ export function AppNav({
   }, [notificationsVisible]);
 
   return (
-    <nav className="nav" aria-label="Glavna navigacija">
+    <nav className="nav" aria-label="Main navigation">
       {groupedItems.map((group) => (
         <section key={group.id} className="sidebar-nav-group">
           <p className="sidebar-nav-group-label">{group.label}</p>

@@ -59,7 +59,7 @@ export function CostSheetsImporter({
 
       if (!response.ok) {
         const details = Array.isArray(payload?.details) ? ` ${payload.details.join(" | ")}` : "";
-        throw new Error(String(payload?.error ?? "Import nije uspio.") + details);
+        throw new Error(String(payload?.error ?? "Import failed.") + details);
       }
 
       setSuccess({
@@ -68,7 +68,7 @@ export function CostSheetsImporter({
         sheetName: String(payload.sheetName ?? "")
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Greška pri importu.");
+      setError(err instanceof Error ? err.message : "Import error.");
     } finally {
       setIsUploading(false);
     }
@@ -78,14 +78,13 @@ export function CostSheetsImporter({
     <article className="card space-y-4">
       <div className="row-between">
         <div>
-          <h3 className="section-title">Import troškovnika</h3>
-          <p className="section-subtitle">
-            Podržani formati: XLSX, CSV, JSON. Za najbolji rezultat koristi template.
+          <h3 className="section-title">Import of invoices</h3>
+          <p className="section-subtitle">Supported formats: XLSX, CSV, JSON. For the best result, use a template.
           </p>
         </div>
         <div className="row">
           <button type="button" className="secondary" onClick={() => setShowTemplateGuide(true)}>
-            Pogledaj template
+            View template
           </button>
           <a href="/api/cost-sheets/template?format=xlsx" className="button secondary">
             Template XLSX
@@ -102,10 +101,9 @@ export function CostSheetsImporter({
       <form onSubmit={onImport} className="space-y-3">
         <div className="form-grid">
           <label className="field">
-            <span>Projekt</span>
+            <span>Project</span>
             <select value={projectId} onChange={(e) => setProjectId(e.target.value)} required>
-              <option value="" disabled>
-                Odaberi projekt
+              <option value="" disabled>Select a project
               </option>
               {projects.map((project) => (
                 <option key={project.id} value={project.id}>
@@ -116,30 +114,30 @@ export function CostSheetsImporter({
           </label>
 
           <label className="field">
-            <span>Naziv troškovnika (opcionalno)</span>
+            <span>Name of the bill of costs (optional)</span>
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Ako je prazno, uzima se iz template headera ili naziva datoteke"
+              placeholder="If it is empty, it is taken from the template header or file name"
             />
           </label>
 
           <label className="field">
             <span>Status</span>
             <select value={status} onChange={(e) => setStatus(e.target.value === "final" ? "final" : "draft")}>
-              <option value="draft">draft</option>
-              <option value="final">final</option>
+              <option value="draft">Draft</option>
+              <option value="final">Final</option>
             </select>
           </label>
         </div>
 
         <label className="field">
-          <span>Bilješke (opcionalno)</span>
+          <span>Notes (optional)</span>
           <textarea value={notes} onChange={(e) => setNotes(e.target.value)} />
         </label>
 
         <label className="field">
-          <span>Datoteka</span>
+          <span>File</span>
           <input
             type="file"
             accept=".xlsx,.xls,.csv,.json"
@@ -149,94 +147,82 @@ export function CostSheetsImporter({
         </label>
 
         <div className="row-between">
-          <p className="small">
-            Obavezna polja po redu: <code>item_type</code>, <code>description</code>, i za non-subitem <code>code</code>.
+          <p className="small">Mandatory fields in order: <code>item_type</code>, <code>description</code>, and for non-subitem <code>code</code>.
           </p>
           <button type="submit" disabled={!canSubmit}>
-            {isUploading ? "Importiram..." : "Import troškovnika"}
+            {isUploading ? "Importing..." : "Import of invoices"}
           </button>
         </div>
 
         {error ? <p className="danger">{error}</p> : null}
         {success ? (
           <p className="small text-emerald-600">
-            Uspjeh: uvezeno {success.importedRows} redova u troškovnik &quot;{success.sheetName}&quot;.
+            Import complete {success.importedRows}lines in the bill of quantities &quot;{success.sheetName}&quot;.
             {" "}
-            <Link href={`/cost-sheets/${success.sheetId}`} className="font-semibold">
-              Otvori
+            <Link href={`/cost-sheets/${success.sheetId}`} className="font-semibold">Open it
             </Link>
           </p>
         ) : null}
       </form>
 
       {showTemplateGuide ? (
-        <div className="app-modal" role="dialog" aria-modal="true" aria-label="Kako mora izgledati import troškovnika">
+        <div className="app-modal" role="dialog" aria-modal="true" aria-label="How the bill of quantities import must look like">
           <button
             type="button"
             className="app-modal-backdrop"
-            aria-label="Zatvori template vodič"
+            aria-label="Close the template guide"
             onClick={() => setShowTemplateGuide(false)}
           />
           <div className="app-modal-dialog app-modal-dialog-wide">
             <div className="app-modal-header row-between">
               <div>
-                <h4 className="section-title">Kako mora izgledati import troškovnika</h4>
-                <p className="section-subtitle">
-                  Najtočniji format je template `HEADER + LINES` (XLSX/CSV/JSON).
+                <h4 className="section-title">How the bill of quantities import must look like</h4>
+                <p className="section-subtitle">The most accurate format is the `HEADER + LINES&apos; template (XLSX/CSV/JSON).
                 </p>
               </div>
-              <button type="button" className="secondary" onClick={() => setShowTemplateGuide(false)}>
-                Zatvori
+              <button type="button" className="secondary" onClick={() => setShowTemplateGuide(false)}>Close
               </button>
             </div>
 
             <div className="app-modal-body">
               <div className="grid gap-4 md:grid-cols-2">
                 <article className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <p className="text-sm font-semibold text-slate-900">Obavezna polja (LINES)</p>
+                  <p className="text-sm font-semibold text-slate-900">Mandatory fields (LINES)</p>
                   <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
                     <li><code>line_no</code></li>
                     <li><code>item_type</code>: <code>category</code> | <code>section</code> | <code>item</code> | <code>subitem</code></li>
                     <li><code>description</code></li>
-                    <li><code>code</code> za non-subitem</li>
-                    <li><code>parent_code</code> za subitem (mora ciljati item)</li>
+                    <li><code>code</code>for a non-subitem</li>
+                    <li><code>parent_code</code>for subitem (must target item)</li>
                     <li><code>unit</code>, <code>quantity</code>, <code>unit_price</code></li>
                   </ul>
                 </article>
 
                 <article className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <p className="text-sm font-semibold text-slate-900">Legacy Excel auto-parser (stari stil)</p>
+                  <p className="text-sm font-semibold text-slate-900">Legacy Excel auto-parser (old style)</p>
                   <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
-                    <li>Code u prvoj koloni: <code>1.</code>, <code>1.1</code>, <code>1.1.1</code>, <code>3.2</code></li>
-                    <li>Substavke kao <code>a)</code>, <code>b)</code>, <code>c)</code></li>
-                    <li>Količina i cijena se čitaju iz zadnjih numeričkih kolona reda</li>
-                    <li>Ako je opis prelomljen u više redova, parser ga pokušava spojiti</li>
-                    <li>Bez merge ćelija je najstabilnije</li>
+                    <li>Code in the first column: <code>1.</code>, <code>1.1</code>, <code>1.1.1</code>, <code>3.2</code></li>
+                    <li>Subitems as <code>a)</code>, <code>b)</code>, <code>c)</code></li>
+                    <li>The quantity and price are read from the last numerical columns of the row</li>
+                    <li>If the description is broken into multiple lines, the parser tries to merge it</li>
+                    <li>It is the most stable without merging cells</li>
                   </ul>
                 </article>
               </div>
 
               <article className="mt-4 rounded-xl border border-slate-200 bg-white p-3">
-                <p className="text-sm font-semibold text-slate-900">Primjer redova</p>
+                <p className="text-sm font-semibold text-slate-900">Example rows</p>
                 <pre className="mt-2 overflow-auto rounded-lg bg-slate-900 p-3 text-xs text-slate-100">
-{`line_no,item_type,code,parent_code,sub_label,description,unit,quantity,unit_price
-1,category,1.,,,PRIPREMNI RADOVI,-,0,0
-2,section,1.1,1.,,PRIPREMNI RADOVI,-,0,0
-3,item,1.1.1,1.1,,Organizacija gradilišta,kom,1,1250
-4,subitem,,1.1.1,a,Ograda i signalizacija,kom,1,450
-5,subitem,,1.1.1,b,Kontejner i kemijski wc,kom,1,800`}
+{"line_no,item_type,code,parent_code,sub_label,description,unit,quantity,unit_price\n1,category,1.,,,PREPARATION WORKS,-,0,0\n2,section,1.1,1.,,PREPARATION WORKS,-,0,0\n3,item,1.1.1,1.1,,Construction site organization,pc,1,1250\n4,subitem,,1.1.1,a,Fencing and signaling,pc,1,450\n5,subitem,,1.1.1,b,Container and chemical toilet,pc,1,800"}
                 </pre>
               </article>
 
               <div className="mt-4 row">
-                <a href="/api/cost-sheets/template?format=xlsx" className="button secondary">
-                  Preuzmi XLSX template
+                <a href="/api/cost-sheets/template?format=xlsx" className="button secondary">Download the XLSX template
                 </a>
-                <a href="/api/cost-sheets/template?format=csv" className="button secondary">
-                  Preuzmi CSV template
+                <a href="/api/cost-sheets/template?format=csv" className="button secondary">Download the CSV template
                 </a>
-                <a href="/api/cost-sheets/template?format=json" className="button secondary">
-                  Preuzmi JSON template
+                <a href="/api/cost-sheets/template?format=json" className="button secondary">Download the JSON template
                 </a>
               </div>
             </div>

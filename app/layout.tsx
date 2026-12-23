@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const settings = await getPublicAppSettings();
   return {
     title: settings.app_name,
-    description: "MVP za upravljanje projektima, troskovima i prihodima.",
+    description: "Construction project management, cost tracking, and billing.",
     manifest: "/manifest.webmanifest",
     applicationName: settings.app_name,
     icons: {
@@ -39,7 +39,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="hr">
+    <html lang="en">
       <body className="theme-future">
         <PwaRegister />
         <FieldHintEnhancer />

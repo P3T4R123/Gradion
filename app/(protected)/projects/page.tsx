@@ -159,21 +159,19 @@ export default async function ProjectsPage(
   return (
     <section className="space-y-5">
       <PageHeader
-        title="Projekti"
+        title="Projects"
         description=""
         tabs={[
-          { href: "#overview", label: "Pregled" },
-          { href: "#quick-add", label: "Brzo dodaj" },
-          { href: "#list", label: "Lista" },
-          { href: "#activity", label: "Aktivnost" }
+          { href: "#overview", label: "Overview" },
+          { href: "#quick-add", label: "Add quickly" },
+          { href: "#list", label: "List" },
+          { href: "#activity", label: "Activity" }
         ]}
         actions={
           <>
-            <Link href="#quick-add" className="button">
-              Novi projekt
+            <Link href="#quick-add" className="button">New project
             </Link>
-            <Link href="/dashboard" className="button secondary">
-              Nadzorna ploča
+            <Link href="/dashboard" className="button secondary">Dashboard
             </Link>
           </>
         }
@@ -181,24 +179,24 @@ export default async function ProjectsPage(
 
       <div className="stat-grid">
         <article className="stat-card">
-          <p className="stat-label">Ukupno projekata</p>
+          <p className="stat-label">Total projects</p>
           <p className="stat-value">{projectRows.length}</p>
-          <p className="stat-meta">Svi aktivni i zavrseni</p>
+          <p className="stat-meta">Active and completed projects</p>
         </article>
         <article className="stat-card">
-          <p className="stat-label">Aktivni projekti</p>
+          <p className="stat-label">Active projects</p>
           <p className="stat-value">{activeCount}</p>
-          <p className="stat-meta">Trenutno operativni</p>
+          <p className="stat-meta">Currently operational</p>
         </article>
         <article className="stat-card">
-          <p className="stat-label">Ukupan profit</p>
+          <p className="stat-label">Total profit</p>
           <p className="stat-value">{money(totalProjectProfit, 0)}</p>
-          <p className="stat-meta">Sa uracunatim radom</p>
+          <p className="stat-meta">Includes labor costs</p>
         </article>
         <article className="stat-card">
-          <p className="stat-label">Arhivirani projekti</p>
+          <p className="stat-label">Archived projects</p>
           <p className="stat-value">{archivedCount}</p>
-          <p className="stat-meta">Odvojeni od dnevnog operativnog pregleda</p>
+          <p className="stat-meta">Separated from the daily operational review</p>
         </article>
       </div>
 
@@ -217,8 +215,8 @@ export default async function ProjectsPage(
       {role === "admin" || role === "voditelj" ? (
         <section id="quick-add">
           <QuickAddPanel
-            title="Novi projekt"
-            subtitle="Quick-add forma za osnovno otvaranje projekta bez zatrpavanja naprednim opcijama."
+            title="New project"
+            subtitle="Quick-add form for basic opening of the project without cluttering it with advanced options."
             defaultOpen={
               searchParams?.new === "1" ||
               (viewMode === "all" && filteredProjectRows.length === 0)
@@ -227,36 +225,36 @@ export default async function ProjectsPage(
             <form action={createProject} className="form-shell !border-0 !bg-transparent !p-0 !shadow-none">
               <div className="form-grid">
                 <label className="field">
-                  <span>Naziv projekta</span>
-                  <input name="name" required placeholder="npr. Obnova krovišta - Sesvete" />
-                  <p className="field-hint">Obavezno. Koristi naziv koji ljudi stvarno traže u pretrazi.</p>
+                  <span>Name of the project</span>
+                  <input name="name" required placeholder="eg Roof renovation - Sesvete" />
+                  <p className="field-hint">Mandatory. Use a name that people actually search for.</p>
                 </label>
                 <label className="field">
-                  <span>Datum početka</span>
+                  <span>Start date</span>
                   <input name="start_date" type="date" required />
-                  <p className="field-hint">Obavezno. Koristi planirani početak ako radovi još nisu krenuli.</p>
+                  <p className="field-hint">Mandatory. Use the planned start if the work has not yet started.</p>
                 </label>
               </div>
 
               <details className="details-shell">
-                <summary>Napredna polja i tim</summary>
+                <summary>Advanced fields and team</summary>
                 <div className="mt-4 space-y-4">
                   <div className="form-grid">
                     <label className="field">
-                      <span>Klijent</span>
-                      <input name="client" placeholder="npr. Grad Zagreb" />
-                      <p className="field-hint">Opcionalno, ali pomaže pri kasnijem filtriranju i izvještajima.</p>
+                      <span>Client</span>
+                      <input name="client" placeholder="e.g. Northline Development" />
+                      <p className="field-hint">Optional, but helps with later filtering and reports.</p>
                     </label>
                     <label className="field">
                       <span>Status</span>
                       <select name="status" defaultValue="aktivan">
-                        <option value="aktivan">aktivan</option>
-                        <option value="zavrsen">zavrsen</option>
-                        <option value="arhiviran">arhiviran</option>
+                        <option value="aktivan">Active</option>
+                        <option value="zavrsen">Completed</option>
+                        <option value="arhiviran">archived</option>
                       </select>
                     </label>
                     <label className="field md:col-span-2">
-                      <span>Ugovorena vrijednost ({settings.default_currency})</span>
+                      <span>Contracted value ({settings.default_currency})</span>
                       <input
                         name="contract_value"
                         type="number"
@@ -265,57 +263,57 @@ export default async function ProjectsPage(
                         defaultValue="0"
                         placeholder="0.00"
                       />
-                      <p className="field-hint">Ako još nemaš finalni iznos, ostavi `0` i naknadno dopuni.</p>
+                      <p className="field-hint">If you do not have the final amount yet, leave `0` and top up later.</p>
                     </label>
                     <label className="field md:col-span-2">
-                      <span>Prijenos porezne obveze</span>
+                      <span>VAT reverse charge</span>
                       <span className="inline-flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700">
                         <input name="reverse_charge" type="checkbox" className="h-4 w-4 accent-accent-600" />
-                        <span>Situacije, Popis stavki i računi bez PDV-a za ovaj projekt</span>
+                        <span>Progress certificates, List of items and invoices without VAT for this project</span>
                       </span>
                     </label>
                   </div>
 
                   <div>
-                    <p className="page-focus-title">Tim na projektu</p>
-                    <p className="field-hint mb-3">Dodijeli samo ljude koji stvarno kreću na projektu odmah.</p>
+                    <p className="page-focus-title">The project team</p>
+                    <p className="field-hint mb-3">Assign only people who actually start the project right away.</p>
                     <WorkerMultiSelect workers={workers ?? []} />
                   </div>
                 </div>
               </details>
 
               <div className="pt-1">
-                <button type="submit">{term("save")} projekt</button>
+                <button type="submit">{term("save")}project</button>
               </div>
             </form>
           </QuickAddPanel>
         </section>
       ) : (
         <article className="card">
-          <p className="small">Kreiranje projekata je dostupno samo admin korisniku.</p>
+          <p className="small">Project creation is available only to the admin user.</p>
         </article>
       )}
 
       <SavedViews scope="projects" />
 
-      <FilterBar title="Filter projekata" subtitle="Suzi listu prije otvaranja detalja ili uređivanja.">
+      <FilterBar title="Project filter" subtitle="Narrow the list before opening details or editing.">
         <form method="get" className="form-grid">
           <label className="field">
-            <span>Pretraga</span>
-            <input name="q" placeholder="Pretraži projekt..." defaultValue={queryRaw} />
+            <span>Search</span>
+            <input name="q" placeholder="Search project..." defaultValue={queryRaw} />
           </label>
           <label className="field">
-            <span>Pogled</span>
+            <span>View</span>
             <select name="view" defaultValue={viewMode}>
-              <option value="all">Svi projekti</option>
-              <option value="active">Samo aktivni</option>
-              <option value="archived">Samo arhivirani</option>
-              <option value="favorites">Samo favoriti</option>
+              <option value="all">All projects</option>
+              <option value="active">Only active</option>
+              <option value="archived">Archived only</option>
+              <option value="favorites">Only favorites</option>
             </select>
           </label>
           <div className="flex items-end gap-2">
             <button type="submit" className="secondary">
-              Filtriraj
+              Filter
             </button>
             <a href="/projects" className="button secondary">
               Reset
@@ -327,9 +325,8 @@ export default async function ProjectsPage(
       <article id="list" className="card">
         <div className="mb-4 row-between">
           <div>
-            <h3 className="section-title">Lista projekata</h3>
-            <p className="section-subtitle">
-              Financijski pregled, health score i brze akcije bez odlaska na više ekrana.
+            <h3 className="section-title">Project list</h3>
+            <p className="section-subtitle">Financial overview, health score and quick actions without going to multiple screens.
             </p>
           </div>
         </div>
@@ -338,18 +335,18 @@ export default async function ProjectsPage(
             <thead>
               <tr>
                 <th>Fav</th>
-                <th>Naziv</th>
-                <th>Klijent</th>
-                <th>Pocetak</th>
+                <th>Name</th>
+                <th>Client</th>
+                <th>Start date</th>
                 <th>Status</th>
                 <th className="text-right">Health</th>
-                <th className="text-right">Plan</th>
-                <th>PDV</th>
-                <th className="text-right">Trosak</th>
-                <th className="text-right">Prihod</th>
-                <th className="text-right">Trosak rada</th>
+                <th className="text-right">Contract value</th>
+                <th>VAT</th>
+                <th className="text-right">Cost</th>
+                <th className="text-right">Income</th>
+                <th className="text-right">Cost of labor</th>
                 <th className="text-right">Profit</th>
-                {role === "admin" || role === "voditelj" ? <th>Akcije</th> : null}
+                {role === "admin" || role === "voditelj" ? <th>Actions</th> : null}
               </tr>
             </thead>
             <tbody>
@@ -360,7 +357,7 @@ export default async function ProjectsPage(
                     <td>
                       <form action={toggleProjectFavorite}>
                         <input type="hidden" name="project_id" value={project.id} />
-                        <button type="submit" className="secondary !px-2 !py-1" title={favoriteSet.has(project.id) ? "Ukloni iz favorita" : "Dodaj u favorite"}>
+                        <button type="submit" className="secondary !px-2 !py-1" title={favoriteSet.has(project.id) ? "Remove from favorites" : "Add to favorites"}>
                           {favoriteSet.has(project.id) ? "★" : "☆"}
                         </button>
                       </form>
@@ -401,11 +398,11 @@ export default async function ProjectsPage(
                             type="submit"
                             role="switch"
                             aria-checked={reverseCharge}
-                            aria-label={`${reverseCharge ? "Isključi" : "Uključi"} prijenos porezne obveze za ${project.name}`}
+                            aria-label={` ${reverseCharge ? "Turn it off" : "Turn it on"} VAT reverse charge for ${project.name}`}
                             title={
                               reverseCharge
-                                ? "Isključi prijenos porezne obveze i vrati PDV 25%"
-                                : "Uključi prijenos porezne obveze i ukloni PDV"
+                                ? "Exclude transfer of tax liability and return VAT 25%"
+                                : "Include transfer of tax liability and remove VAT"
                             }
                             className={`project-tax-switch ${reverseCharge ? "is-active" : ""}`}
                           >
@@ -421,16 +418,16 @@ export default async function ProjectsPage(
                                 : "bg-slate-100 text-slate-600"
                             }`}
                           >
-                            {reverseCharge ? "Prijenos porezne obveze" : "PDV 25%"}
+                            {reverseCharge ? "VAT reverse charge" : "VAT 25%"}
                           </span>
                         </form>
                       ) : reverseCharge ? (
                         <span className="rounded-full bg-sky-100 px-2.5 py-1 text-xs font-semibold text-sky-700">
-                          Prijenos porezne obveze
+                          VAT reverse charge
                         </span>
                       ) : (
                         <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
-                          PDV 25%
+                          VAT 25%
                         </span>
                       )}
                     </td>
@@ -441,28 +438,24 @@ export default async function ProjectsPage(
                     {role === "admin" || role === "voditelj" ? (
                       <td>
                         <details className="details-shell">
-                          <summary>Više</summary>
+                          <summary>More</summary>
                           <div className="mt-2">
                             <div className="row">
                               <Link
                                 href={`/projects/${project.id}/overview`}
                                 className="button"
-                              >
-                                Otvori pregled
+                              >Open overview
                               </Link>
-                              <Link href={`/cost-sheets?projectId=${project.id}`} className="button secondary">
-                                Troškovnici
+                              <Link href={`/cost-sheets?projectId=${project.id}`} className="button secondary">Bills of quantities
                               </Link>
-                              <Link href={`/situations?projectId=${project.id}`} className="button secondary">
-                                Privremene situacije
+                              <Link href={`/situations?projectId=${project.id}`} className="button secondary">Progress certificates
                               </Link>
                               {settings.feature_toggles.project_timeline ? (
                                 <Link href={`/projects/${project.id}/timeline`} className="button secondary">
                                   Timeline
                                 </Link>
                               ) : null}
-                              <Link href={`/change-orders`} className="button secondary">
-                                Aneksi
+                              <Link href={`/change-orders`} className="button secondary">Change orders
                               </Link>
                             </div>
                           </div>
@@ -470,27 +463,27 @@ export default async function ProjectsPage(
                             <input type="hidden" name="id" value={project.id} />
                             <input type="hidden" name="update_workers" value="1" />
                             <label className="field">
-                              <span>Naziv</span>
+                              <span>Name</span>
                               <input name="name" defaultValue={project.name} required />
                             </label>
                             <label className="field">
-                              <span>Klijent</span>
+                              <span>Client</span>
                               <input name="client" defaultValue={project.client ?? ""} />
                             </label>
                             <label className="field">
-                              <span>Pocetak</span>
+                              <span>Start date</span>
                               <input name="start_date" type="date" defaultValue={project.start_date} required />
                             </label>
                             <label className="field">
                               <span>Status</span>
                               <select name="status" defaultValue={project.status}>
-                                <option value="aktivan">aktivan</option>
-                                <option value="zavrsen">zavrsen</option>
-                                <option value="arhiviran">arhiviran</option>
+                                <option value="aktivan">Active</option>
+                                <option value="zavrsen">Completed</option>
+                                <option value="arhiviran">archived</option>
                               </select>
                             </label>
                             <label className="field">
-                              <span>Ugovorena vrijednost ({settings.default_currency})</span>
+                              <span>Contracted value ({settings.default_currency})</span>
                               <input
                                 name="contract_value"
                                 type="number"
@@ -500,7 +493,7 @@ export default async function ProjectsPage(
                               />
                             </label>
                             <label className="field">
-                              <span>Prijenos porezne obveze</span>
+                              <span>VAT reverse charge</span>
                               <span className="inline-flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
                                 <input
                                   name="reverse_charge"
@@ -508,11 +501,11 @@ export default async function ProjectsPage(
                                   className="h-4 w-4 accent-accent-600"
                                   defaultChecked={reverseCharge}
                                 />
-                                <span>Situacije, Popis stavki i računi bez PDV-a</span>
+                                <span>Progress certificates, List of items and invoices without VAT</span>
                               </span>
                             </label>
                             <div className="field">
-                              <span>Dodijeljeni radnici</span>
+                              <span>Assigned workers</span>
                               <div className="flex flex-wrap gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2">
                                 {(workers ?? []).map((worker) => {
                                   const checked = (workerIdsByProject.get(project.id) ?? []).includes(worker.id);
@@ -538,8 +531,7 @@ export default async function ProjectsPage(
                           </form>
                           <form action={deleteProject} className="action-stack">
                             <input type="hidden" name="id" value={project.id} />
-                            <button className="secondary" type="submit">
-                              Obrisi projekt
+                            <button className="secondary" type="submit">Delete the project
                             </button>
                           </form>
                           <form action={setProjectArchived} className="action-stack">
@@ -550,7 +542,7 @@ export default async function ProjectsPage(
                               value={project.status === "arhiviran" ? "0" : "1"}
                             />
                             <button className="secondary" type="submit">
-                              {project.status === "arhiviran" ? "Vrati iz arhive" : "Arhiviraj projekt"}
+                              {project.status === "arhiviran" ? "Restore from archive" : "Archive the project"}
                             </button>
                           </form>
                         </details>
@@ -567,8 +559,8 @@ export default async function ProjectsPage(
 
       <article id="activity" className="card">
         <div className="mb-3">
-          <h3 className="section-title">Activity feed po projektu</h3>
-          <p className="section-subtitle">Zadnje promjene iz audit loga, grupirano po projektu.</p>
+          <h3 className="section-title">Activity feed by project</h3>
+          <p className="section-subtitle">The last changes from the audit log, grouped by project.</p>
         </div>
         <div className="space-y-2">
           {filteredProjectRows.map(({ project }) => {
@@ -590,7 +582,7 @@ export default async function ProjectsPage(
             );
           })}
           {filteredProjectRows.every((row) => (projectActivity.get(row.project.id) ?? []).length === 0) ? (
-            <p className="small">Nema novijih aktivnosti za prikazane projekte.</p>
+            <p className="small">There are no recent activities for the displayed projects.</p>
           ) : null}
         </div>
       </article>

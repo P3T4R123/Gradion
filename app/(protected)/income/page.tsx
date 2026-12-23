@@ -123,14 +123,14 @@ export default async function IncomePage(
   return (
     <section className="space-y-5">
       <div>
-        <h2 className="section-title">Prihodi</h2>
-        <p className="section-subtitle">Evidencija naplate po projektu sa jasnim finansijskim tragom.</p>
+        <h2 className="section-title">Income</h2>
+        <p className="section-subtitle">Billing records per project with a clear financial trail.</p>
       </div>
 
       {restorableIncome && restorableIncome.length > 0 ? (
         <article className="card border-amber-200 bg-amber-50/60">
-          <h3 className="section-title text-amber-900">Nedavno obrisani prihodi</h3>
-          <p className="section-subtitle text-amber-700">Vraćanje je dostupno 10 sekundi nakon brisanja.</p>
+          <h3 className="section-title text-amber-900">Recently deleted earnings</h3>
+          <p className="section-subtitle text-amber-700">Restore is available 10 seconds after deletion.</p>
           <div className="mt-3 grid gap-2">
             {restorableIncome.map((row) => (
               <form key={row.id} action={restoreIncome} className="row-between rounded-xl border border-amber-200 bg-white px-3 py-2">
@@ -138,8 +138,7 @@ export default async function IncomePage(
                 <p className="text-sm text-slate-700">
                   {(row.projects as { name?: string } | null)?.name ?? "-"} | {money(Number(row.amount), 2)}
                 </p>
-                <button type="submit" className="secondary">
-                  Vrati
+                <button type="submit" className="secondary">Bring it back
                 </button>
               </form>
             ))}
@@ -148,38 +147,38 @@ export default async function IncomePage(
       ) : null}
       <div className="stat-grid">
         <article className="stat-card">
-          <p className="stat-label">Ukupni prihodi</p>
+          <p className="stat-label">Total income</p>
           <p className="stat-value">{money(totalIncome, 0)}</p>
-          <p className="stat-meta">{`Unosi: ${money(manualIncomeTotal, 0)} | Arhiva starih: ${money(legacyIncomeTotal, 0)}`}</p>
+          <p className="stat-meta">{`Entries: ${money(manualIncomeTotal, 0)} | Archive of old ones: ${money(legacyIncomeTotal, 0)}`}</p>
         </article>
         <article className="stat-card">
-          <p className="stat-label">Prosjecna uplata</p>
+          <p className="stat-label">Average payment</p>
           <p className="stat-value">{money(avgIncome, 0)}</p>
-          <p className="stat-meta">Po transakciji</p>
+          <p className="stat-meta">Per transaction</p>
         </article>
         <article className="stat-card">
-          <p className="stat-label">Projekata u naplati</p>
+          <p className="stat-label">Projects in collection</p>
           <p className="stat-value">{projectCount}</p>
-          <p className="stat-meta">Sa evidentiranim prihodima</p>
+          <p className="stat-meta">With recorded income</p>
         </article>
         <article className="stat-card">
-          <p className="stat-label">Unosi</p>
+          <p className="stat-label">Entries</p>
           <p className="stat-value">{totalEntries}</p>
-          <p className="stat-meta">Prikazan opseg</p>
+          <p className="stat-meta">Scope shown</p>
         </article>
       </div>
 
       {role === "admin" || role === "voditelj" ? (
         <form action={createIncome} className="form-shell">
           <div>
-            <h3 className="section-title">Novi prihod</h3>
-            <p className="section-subtitle">Dodaj uplatu i povezi je sa projektom.</p>
+            <h3 className="section-title">New income</h3>
+            <p className="section-subtitle">Add the payment and link it to the project.</p>
           </div>
           <div className="form-grid">
             <label className="field">
-              <span>Projekt</span>
+              <span>Project</span>
               <select name="project_id" required>
-                <option value="">Odaberi projekt</option>
+                <option value="">Select a project</option>
                 {(projects ?? []).map((project) => (
                   <option key={project.id} value={project.id}>
                     {project.name}
@@ -189,42 +188,42 @@ export default async function IncomePage(
             </label>
 
             <label className="field">
-              <span>Iznos ({settings.default_currency})</span>
+              <span>Amount ({settings.default_currency})</span>
               <input name="amount" type="number" step="0.01" required />
             </label>
 
             <label className="field">
-              <span>Datum</span>
+              <span>Date</span>
               <input name="date" type="date" required />
             </label>
 
             <label className="field">
-              <span>Napomena</span>
+              <span>Remark</span>
               <input name="note" />
             </label>
           </div>
 
           <div className="pt-1">
-            <button type="submit">{term("save")} prihod</button>
+            <button type="submit">{term("save")}income</button>
           </div>
         </form>
       ) : (
         <article className="card">
-          <p className="small">Unos prihoda je dostupan samo admin korisniku.</p>
+          <p className="small">Income entry is available only to the admin user.</p>
         </article>
       )}
 
       {role === "admin" || role === "voditelj" ? (
         <form action={bulkEditIncome} className="form-shell">
           <div>
-            <h3 className="section-title">Masovno uređivanje prihoda</h3>
-            <p className="section-subtitle">Promijeni projekt/datum/napomenu za više redaka odjednom.</p>
+            <h3 className="section-title">Bulk income editing</h3>
+            <p className="section-subtitle">Change project/date/note for multiple lines at once.</p>
           </div>
           <div className="form-grid">
             <label className="field">
-              <span>Scope projekt (opcionalno)</span>
+              <span>Scope project (optional)</span>
               <select name="scope_project_id">
-                <option value="">Svi projekti</option>
+                <option value="">All projects</option>
                 {(projects ?? []).map((project) => (
                   <option key={`scope-${project.id}`} value={project.id}>
                     {project.name}
@@ -233,17 +232,17 @@ export default async function IncomePage(
               </select>
             </label>
             <label className="field">
-              <span>Od datuma</span>
+              <span>From the date</span>
               <input type="date" name="from" />
             </label>
             <label className="field">
-              <span>Do datuma</span>
+              <span>To date</span>
               <input type="date" name="to" />
             </label>
             <label className="field">
-              <span>Novi projekt</span>
+              <span>New project</span>
               <select name="project_id">
-                <option value="">Ne mijenjaj</option>
+                <option value="">Leave unchanged</option>
                 {(projects ?? []).map((project) => (
                   <option key={`target-${project.id}`} value={project.id}>
                     {project.name}
@@ -252,26 +251,26 @@ export default async function IncomePage(
               </select>
             </label>
             <label className="field">
-              <span>Novi datum</span>
+              <span>New date</span>
               <input type="date" name="date" />
             </label>
             <label className="field">
-              <span>Napomena (override)</span>
-              <input name="note" placeholder="npr. Grupna korekcija" />
+              <span>Note (override)</span>
+              <input name="note" placeholder="eg group correction" />
             </label>
           </div>
           <button type="submit" className="secondary">
-            Primijeni masovno
+            Apply to selected
           </button>
         </form>
       ) : null}
 
-      <FilterBar title="Filter prihoda" subtitle="Reusable filter bar za prihode.">
+      <FilterBar title="Income filter" subtitle="Filter recorded income.">
         <form className="form-grid" method="get">
           <label className="field">
-            <span>Projekt</span>
+            <span>Project</span>
             <select name="project_id" defaultValue={projectFilter}>
-              <option value="">Svi projekti</option>
+              <option value="">All projects</option>
               {(projects ?? []).map((project) => (
                 <option key={`f-${project.id}`} value={project.id}>
                   {project.name}
@@ -280,19 +279,19 @@ export default async function IncomePage(
             </select>
           </label>
           <label className="field">
-            <span>Od datuma</span>
+            <span>From the date</span>
             <input type="date" name="from" defaultValue={fromFilter} />
           </label>
           <label className="field">
-            <span>Do datuma</span>
+            <span>To date</span>
             <input type="date" name="to" defaultValue={toFilter} />
           </label>
           <label className="field">
-            <span>Tekst</span>
-            <input name="q" defaultValue={textFilterRaw} placeholder="Napomena ili projekt..." />
+            <span>Text</span>
+            <input name="q" defaultValue={textFilterRaw} placeholder="Note or project..." />
           </label>
           <div className="flex items-end gap-2">
-            <button type="submit" className="secondary">Primijeni</button>
+            <button type="submit" className="secondary">Apply</button>
             <a href="/income" className="button secondary">Reset</a>
           </div>
         </form>
@@ -300,18 +299,18 @@ export default async function IncomePage(
 
       <article className="card">
         <div className="mb-4">
-          <h3 className="section-title">Zadnji prihodi</h3>
-          <p className="section-subtitle">Poslednjih 30 evidentiranih uplata.</p>
+          <h3 className="section-title">Last income</h3>
+          <p className="section-subtitle">The last 30 recorded payments.</p>
         </div>
         <div className="table-wrap">
           <table className="app-table">
             <thead>
               <tr>
-                <th>Datum</th>
-                <th>Projekt</th>
-                <th className="text-right">Iznos</th>
-                <th>Napomena</th>
-                {role === "admin" || role === "voditelj" ? <th>Uredi</th> : null}
+                <th>Date</th>
+                <th>Project</th>
+                <th className="text-right">Amount</th>
+                <th>Remark</th>
+                {role === "admin" || role === "voditelj" ? <th>Edit</th> : null}
               </tr>
             </thead>
             <tbody>
@@ -326,11 +325,11 @@ export default async function IncomePage(
                   {role === "admin" || role === "voditelj" ? (
                     <td>
                       <details className="details-shell">
-                        <summary>Uredi</summary>
+                        <summary>Edit</summary>
                         <form action={updateIncome} className="mt-3 grid gap-2">
                           <input type="hidden" name="id" value={item.id} />
                           <label className="field">
-                            <span>Projekt</span>
+                            <span>Project</span>
                             <select name="project_id" defaultValue={item.project_id} required>
                               {(projects ?? []).map((project) => (
                                 <option key={project.id} value={project.id}>
@@ -340,7 +339,7 @@ export default async function IncomePage(
                             </select>
                           </label>
                           <label className="field">
-                            <span>Iznos</span>
+                            <span>Amount</span>
                             <input
                               name="amount"
                               type="number"
@@ -350,19 +349,18 @@ export default async function IncomePage(
                             />
                           </label>
                           <label className="field">
-                            <span>Datum</span>
+                            <span>Date</span>
                             <input name="date" type="date" defaultValue={item.date} required />
                           </label>
                           <label className="field">
-                            <span>Napomena</span>
+                            <span>Remark</span>
                             <input name="note" defaultValue={item.note ?? ""} />
                           </label>
                           <button type="submit">{term("saveChanges")}</button>
                         </form>
                         <form action={deleteIncome} className="action-stack">
                           <input type="hidden" name="id" value={item.id} />
-                          <button className="secondary" type="submit">
-                            Obrisi prihod
+                          <button className="secondary" type="submit">Delete income
                           </button>
                         </form>
                       </details>
@@ -378,17 +376,17 @@ export default async function IncomePage(
 
       <article className="card">
         <div className="mb-4">
-          <h3 className="section-title">Plaćene stare situacije (Arhiva)</h3>
-          <p className="section-subtitle">Automatski obračunato iz arhive starih situacija koje su označene kao plaćene.</p>
+          <h3 className="section-title">Paid old progress certificates (Archive)</h3>
+          <p className="section-subtitle">Automatically calculated from the archive of old progress certificates marked as paid.</p>
         </div>
         <div className="table-wrap">
           <table className="app-table">
             <thead>
               <tr>
-                <th>Datum</th>
-                <th>Projekt</th>
-                <th>Naziv</th>
-                <th className="text-right">Iznos</th>
+                <th>Date</th>
+                <th>Project</th>
+                <th>Name</th>
+                <th className="text-right">Amount</th>
               </tr>
             </thead>
             <tbody>

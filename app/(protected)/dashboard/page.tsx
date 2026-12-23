@@ -1,3 +1,4 @@
+import { expenseCategoryLabel } from "@/lib/expense-category-label";
 import { loadCostedWorkLogs } from "@/lib/worker-settlement-server";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -29,7 +30,7 @@ function monthKey(dateStr: string) {
 function monthLabel(key: string) {
   const [year, month] = key.split("-").map(Number);
   const d = new Date(year, month - 1, 1);
-  return d.toLocaleDateString("hr-HR", { month: "short" });
+  return d.toLocaleDateString("en-GB", { month: "short" });
 }
 
 function lastMonths(count: number) {
@@ -109,11 +110,11 @@ export default async function DashboardPage(
     isISO(requestedFrom) && isISO(requestedTo) && (requestedFrom as string) <= (requestedTo as string);
   const periodRaw = searchParams?.period ?? "90d";
   const periodConfig: Record<string, { label: string; days: number | null }> = {
-    "30d": { label: "30 dana", days: 30 },
-    "90d": { label: "90 dana", days: 90 },
-    "180d": { label: "180 dana", days: 180 },
-    "365d": { label: "12 mjeseci", days: 365 },
-    all: { label: "Sve", days: null }
+    "30d": { label: "30 days", days: 30 },
+    "90d": { label: "90 days", days: 90 },
+    "180d": { label: "180 days", days: 180 },
+    "365d": { label: "12 months", days: 365 },
+    all: { label: "All", days: null }
   };
   const period = periodConfig[periodRaw] ? periodRaw : "90d";
   const selectedPeriod = periodConfig[period];
@@ -187,7 +188,7 @@ export default async function DashboardPage(
   const activeProjectsInScope = projectScoped
     ? activeProjectOptions.filter((project) => project.id === selectedProjectId)
     : activeProjectOptions;
-  const scopeTitle = projectScoped ? selectedProject?.name ?? "Projekt" : "Svi aktivni projekti";
+  const scopeTitle = projectScoped ? selectedProject?.name ?? "Projekt" : "All active projects";
   const scopedHref = (next: Record<string, string | null | undefined>) => {
     const params = new URLSearchParams();
     if (hasCustomRange) {
@@ -375,7 +376,7 @@ export default async function DashboardPage(
   });
 
   const categories = Array.from(expenseCategoryMap.entries())
-    .map(([name, value]) => ({ name, value }))
+    .map(([name, value]) => ({ name: expenseCategoryLabel(name), value }))
     .sort((a, b) => b.value - a.value);
 
   const incomeByProject = new Map<string, number>();
@@ -413,7 +414,7 @@ export default async function DashboardPage(
       const income = incomeByProject.get(projectId) ?? 0;
       const cost = (expenseByProject.get(projectId) ?? 0) + (laborByProject.get(projectId) ?? 0);
       return {
-        name: activeProjectNames.get(projectId) ?? `Projekt ${projectId.slice(0, 6)}`,
+        name: activeProjectNames.get(projectId) ?? `Project ${projectId.slice(0, 6)}`,
         profit: income - cost,
         income,
         cost
@@ -575,25 +576,24 @@ export default async function DashboardPage(
               ) : (
                 <input type="hidden" name="period" value={period} />
               )}
-              <label className="text-xs font-semibold uppercase tracking-wide text-slate-500" htmlFor="dashboard-project">
-                Projekt
+              <label className="text-xs font-semibold uppercase tracking-wide text-slate-500" htmlFor="dashboard-project">Project
               </label>
               <select id="dashboard-project" name="projectId" defaultValue={selectedProjectId} className="h-10 min-h-10 py-1.5">
-                <option value="">Svi projekti</option>
+                <option value="">All projects</option>
                 {projectOptions.map((project) => (
                   <option key={project.id} value={project.id}>
                     {project.name}
                   </option>
                 ))}
               </select>
-              <button type="submit" className="h-10 min-h-10 px-3 py-1.5">Prikazi</button>
+              <button type="submit" className="h-10 min-h-10 px-3 py-1.5">Apply filters</button>
             </form>
             {[
               { key: "30d", label: "30d" },
               { key: "90d", label: "90d" },
               { key: "180d", label: "180d" },
               { key: "365d", label: "12m" },
-              { key: "all", label: "Sve" }
+              { key: "all", label: "All" }
             ].map((option) => (
               <a
                 key={option.key}
@@ -612,23 +612,23 @@ export default async function DashboardPage(
             {isAdmin ? (
               <>
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <p className="text-xs uppercase tracking-wide text-slate-500">Profitna marza</p>
+                  <p className="text-xs uppercase tracking-wide text-slate-500">Profit margin</p>
                   <p className="mt-1 text-xl font-bold text-slate-900">{marginPct.toFixed(1)}%</p>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <p className="text-xs uppercase tracking-wide text-slate-500">Opći troškovi</p>
+                  <p className="text-xs uppercase tracking-wide text-slate-500">Overheads</p>
                   <p className="mt-1 text-xl font-bold text-slate-900">{money(overheadExpensesTotal, 0)}</p>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <p className="text-xs uppercase tracking-wide text-slate-500">Danasnji troskovi</p>
+                  <p className="text-xs uppercase tracking-wide text-slate-500">Today&apos;s expenses</p>
                   <p className="mt-1 text-xl font-bold text-slate-900">{money(todayExpenses, 0)}</p>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <p className="text-xs uppercase tracking-wide text-slate-500">Vrijednost imovine</p>
+                  <p className="text-xs uppercase tracking-wide text-slate-500">Asset value</p>
                   <p className="mt-1 text-xl font-bold text-slate-900">{money(assetValueTotal, 0)}</p>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <p className="text-xs uppercase tracking-wide text-slate-500">Aktivni projekti</p>
+                  <p className="text-xs uppercase tracking-wide text-slate-500">Active projects</p>
                   <p className="mt-1 text-xl font-bold text-slate-900">{activeProjectsInScope.length}</p>
                 </div>
               </>
@@ -636,23 +636,23 @@ export default async function DashboardPage(
             {isManager ? (
               <>
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <p className="text-xs uppercase tracking-wide text-slate-500">Aktivni projekti</p>
+                  <p className="text-xs uppercase tracking-wide text-slate-500">Active projects</p>
                   <p className="mt-1 text-xl font-bold text-slate-900">{activeProjectsInScope.length}</p>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <p className="text-xs uppercase tracking-wide text-slate-500">Danasnji troskovi</p>
+                  <p className="text-xs uppercase tracking-wide text-slate-500">Today&apos;s expenses</p>
                   <p className="mt-1 text-xl font-bold text-slate-900">{money(todayExpenses, 0)}</p>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <p className="text-xs uppercase tracking-wide text-slate-500">Top kategorija troska</p>
+                  <p className="text-xs uppercase tracking-wide text-slate-500">Top cost category</p>
                   <p className="mt-1 text-xl font-bold text-slate-900">{topCategory}</p>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <p className="text-xs uppercase tracking-wide text-slate-500">Vrijednost imovine</p>
+                  <p className="text-xs uppercase tracking-wide text-slate-500">Asset value</p>
                   <p className="mt-1 text-xl font-bold text-slate-900">{money(assetValueTotal, 0)}</p>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <p className="text-xs uppercase tracking-wide text-slate-500">Opći troškovi</p>
+                  <p className="text-xs uppercase tracking-wide text-slate-500">Overheads</p>
                   <p className="mt-1 text-xl font-bold text-slate-900">{money(overheadExpensesTotal, 0)}</p>
                 </div>
               </>
@@ -660,27 +660,25 @@ export default async function DashboardPage(
             {isWorker ? (
               <>
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <p className="text-xs uppercase tracking-wide text-slate-500">Aktivni projekti</p>
+                  <p className="text-xs uppercase tracking-wide text-slate-500">Active projects</p>
                   <p className="mt-1 text-xl font-bold text-slate-900">{activeProjectsInScope.length}</p>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <p className="text-xs uppercase tracking-wide text-slate-500">Danasnji troskovi</p>
+                  <p className="text-xs uppercase tracking-wide text-slate-500">Today&apos;s expenses</p>
                   <p className="mt-1 text-xl font-bold text-slate-900">{money(todayExpenses, 0)}</p>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <p className="text-xs uppercase tracking-wide text-slate-500">Vrijednost imovine</p>
+                  <p className="text-xs uppercase tracking-wide text-slate-500">Asset value</p>
                   <p className="mt-1 text-xl font-bold text-slate-900">{money(assetValueTotal, 0)}</p>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <p className="text-xs uppercase tracking-wide text-slate-500">Brzi unos</p>
-                  <a href="/quick-entry" className="mt-1 inline-block text-sm font-semibold text-accent-700">
-                    Otvori teren formu
+                  <p className="text-xs uppercase tracking-wide text-slate-500">Quick entry</p>
+                  <a href="/quick-entry" className="mt-1 inline-block text-sm font-semibold text-accent-700">Open field form
                   </a>
                 </div>
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <p className="text-xs uppercase tracking-wide text-slate-500">Radni sati</p>
-                  <a href="/work-logs" className="mt-1 inline-block text-sm font-semibold text-accent-700">
-                    Otvori satnice
+                  <p className="text-xs uppercase tracking-wide text-slate-500">Time logs</p>
+                  <a href="/work-logs" className="mt-1 inline-block text-sm font-semibold text-accent-700">Open the time sheets
                   </a>
                 </div>
               </>
@@ -688,7 +686,7 @@ export default async function DashboardPage(
           </div>
           <div>
             <div className="mb-1 flex items-center justify-between text-xs text-slate-500">
-              <span>Odnos troskova prema prihodu</span>
+              <span>Cost-to-income ratio</span>
               <span>{spendPct.toFixed(1)}%</span>
             </div>
             <div className="h-2 rounded-full bg-slate-100">
@@ -704,29 +702,29 @@ export default async function DashboardPage(
       {isWorker ? null : (
         <div className="kpi-grid">
           <article className="kpi-card">
-            <p className="kpi-label">Ukupni prihod</p>
+            <p className="kpi-label">Total income</p>
             <h3 className="kpi-value">{money(totalIncome)}</h3>
             <p className="kpi-meta">
-              {incomeDelta === null ? "Nema poređenja" : `${incomeDelta >= 0 ? "+" : ""}${incomeDelta.toFixed(1)}% vs prethodni period`}
+              {incomeDelta === null ? "There is no comparison" : ` ${incomeDelta >= 0 ? "+" : ""} ${incomeDelta.toFixed(1)}% vs previous period`}
             </p>
           </article>
           <article className="kpi-card">
-            <p className="kpi-label">Ukupni trosak</p>
+            <p className="kpi-label">Total cost</p>
             <h3 className="kpi-value">{money(expenseWithLabor)}</h3>
             <p className="kpi-meta">
-              {`Projektni: ${money(projectExpensesTotal)} | Opći: ${money(overheadExpensesTotal)}`}
+              {`Project: ${money(projectExpensesTotal)} | Overhead: ${money(overheadExpensesTotal)}`}
             </p>
           </article>
           <article className="kpi-card">
-            <p className="kpi-label">Trosak rada</p>
+            <p className="kpi-label">Labor cost</p>
             <h3 className="kpi-value">{money(laborCost)}</h3>
-            <p className="kpi-meta">Na osnovu satnice i radnih sati</p>
+            <p className="kpi-meta">Based on hourly rate and working hours</p>
           </article>
           <article className="kpi-card">
-            <p className="kpi-label">Profit (sa radom)</p>
+            <p className="kpi-label">Profit after labor</p>
             <h3 className="kpi-value">{money(profit)}</h3>
             <p className="kpi-meta">
-              {profitDelta === null ? "Nema poređenja" : `${profitDelta >= 0 ? "+" : ""}${profitDelta.toFixed(1)}% vs prethodni period`}
+              {profitDelta === null ? "There is no comparison" : ` ${profitDelta >= 0 ? "+" : ""} ${profitDelta.toFixed(1)}% vs previous period`}
             </p>
           </article>
         </div>
@@ -734,24 +732,24 @@ export default async function DashboardPage(
 
       <div className="kpi-grid sm:grid-cols-2 xl:grid-cols-4">
         <article className="kpi-card bg-white">
-          <p className="kpi-label">Danasnji troskovi</p>
+          <p className="kpi-label">Today&apos;s expenses</p>
           <h3 className="kpi-value">{money(todayExpenses)}</h3>
-          <p className="kpi-meta">Datum: {formatDateHR(today)}</p>
+          <p className="kpi-meta">Date: {formatDateHR(today)}</p>
         </article>
         <article className="kpi-card bg-white">
-          <p className="kpi-label">Opći troškovi</p>
+          <p className="kpi-label">Overheads</p>
           <h3 className="kpi-value">{money(overheadExpensesTotal)}</h3>
-          <p className="kpi-meta">Troškovi firme bez projekta</p>
+          <p className="kpi-meta">Company costs without a project</p>
         </article>
         <article className="kpi-card bg-white">
-          <p className="kpi-label">Aktivni projekti</p>
+          <p className="kpi-label">Active projects</p>
           <h3 className="kpi-value">{activeProjectsInScope.length}</h3>
-          <p className="kpi-meta">{projectScoped ? "Odabrani prikaz" : "Trenutno u statusu aktivan"}</p>
+          <p className="kpi-meta">{projectScoped ? "Selected view" : "Currently in active status"}</p>
         </article>
         <article className="kpi-card bg-white">
-          <p className="kpi-label">Ukupna vrijednost imovine</p>
+          <p className="kpi-label">Total asset value</p>
           <h3 className="kpi-value">{money(assetValueTotal)}</h3>
-          <p className="kpi-meta">Stavki u evidenciji: {assetCount}</p>
+          <p className="kpi-meta">Items in the records: {assetCount}</p>
         </article>
       </div>
 
@@ -759,9 +757,8 @@ export default async function DashboardPage(
         <article className="card">
           <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h3 className="section-title">Izvedeno / preostalo za naplatu</h3>
-                <p className="section-subtitle">
-                Prikaz je za {scopeTitle}. Plan i izvedeno prikazani su na neto osnovici.
+              <h3 className="section-title">Completed work and remaining contract value</h3>
+                <p className="section-subtitle">Display is for {scopeTitle}. Plan i izvedeno prikazani su na neto osnovici.
               </p>
             </div>
             <div className="text-sm font-semibold text-slate-700">
@@ -776,12 +773,12 @@ export default async function DashboardPage(
                 style={{
                   background: `conic-gradient(#2f6f5f 0 ${wipExecutedPct}%, #d8b15c ${wipExecutedPct}% 100%)`
                 }}
-                aria-label={`Izvedeno ${wipExecutedPct.toFixed(1)} posto, preostalo ${wipRemainingPct.toFixed(1)} posto`}
+                aria-label={`${wipExecutedPct.toFixed(1)} percent derived, ${wipRemainingPct.toFixed(1)} percent remaining`}
               >
                 <div className="grid h-36 w-36 place-items-center rounded-full border border-slate-200 bg-white text-center shadow-sm">
                   <div>
                     <p className="text-3xl font-bold text-slate-900">{wipExecutedPct.toFixed(1)}%</p>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Izvedeno</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Completed work</p>
                     <p className="num mt-1 text-sm font-semibold text-slate-700">{money(wipSummary.executedNet, 0)}</p>
                   </div>
                 </div>
@@ -789,15 +786,13 @@ export default async function DashboardPage(
               <div className="mt-4 grid w-full gap-2 text-sm">
                 <div className="flex items-center justify-between gap-3">
                   <span className="inline-flex items-center gap-2 text-slate-700">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#2f6f5f]" />
-                    Izvedeno
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#2f6f5f]" />Completed work
                   </span>
                   <span className="num font-semibold">{money(wipSummary.executedNet)} ({wipExecutedPct.toFixed(1)}%)</span>
                 </div>
                 <div className="flex items-center justify-between gap-3">
                   <span className="inline-flex items-center gap-2 text-slate-700">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#d8b15c]" />
-                    Preostalo za naplatu
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#d8b15c]" />Remaining contract value
                   </span>
                   <span className="num font-semibold">{money(wipSummary.remainingToBill)} ({wipRemainingPct.toFixed(1)}%)</span>
                 </div>
@@ -807,32 +802,32 @@ export default async function DashboardPage(
             <div className="grid gap-3 sm:grid-cols-2">
               {[
                 {
-                  label: "Izvedeno",
+                  label: "Completed work",
                   value: wipSummary.executedNet,
                   pct: wipExecutedPct,
                   color: "#2f6f5f",
-                  meta: "U odnosu na plan"
+                  meta: "Share of contract value"
                 },
                 {
-                  label: "Preostalo za naplatu",
+                  label: "Remaining contract value",
                   value: wipSummary.remainingToBill,
                   pct: wipRemainingPct,
                   color: "#d8b15c",
-                  meta: "Plan minus izvedeno"
+                  meta: "Contract value less completed work"
                 },
                 {
-                  label: "Fakturirano",
+                  label: "Invoiced",
                   value: wipSummary.invoiced,
                   pct: invoicedPct,
                   color: "#315a9d",
-                  meta: "U odnosu na izvedeno"
+                  meta: "In relation to the derived"
                 },
                 {
-                  label: "Naplaceno",
+                  label: "Charged",
                   value: wipSummary.collected,
                   pct: collectedPct,
                   color: "#8a5f8d",
-                  meta: "U odnosu na fakturirano"
+                  meta: "Compared to invoiced"
                 }
               ].map((metric) => (
                 <div key={metric.label} className="rounded-xl border border-slate-200 bg-white p-4">
@@ -869,11 +864,11 @@ export default async function DashboardPage(
       <div id="charts">
         <DashboardCharts
           monthly={monthly}
-          categories={categories.length > 0 ? categories : [{ name: "nema podataka", value: 0 }]}
+          categories={categories.length > 0 ? categories : [{ name: "no data", value: 0 }]}
           projectProfit={
             projectProfit.length > 0
               ? projectProfit
-              : [{ name: "nema podataka", profit: 0, income: 0, cost: 0 }]
+              : [{ name: "no data", profit: 0, income: 0, cost: 0 }]
           }
           dailyExpenses={dailyExpenses}
         />
@@ -881,39 +876,39 @@ export default async function DashboardPage(
 
       <div className="grid gap-4 lg:grid-cols-3">
         <article className="card">
-          <p className="kpi-label">Najveci trosak po kategoriji</p>
+          <p className="kpi-label">The highest cost per category</p>
           <h3 className="kpi-value">{topCategory}</h3>
-          <p className="kpi-meta">Udjel: {topCategoryShare}% u izabranom periodu</p>
+          <p className="kpi-meta">Share: {topCategoryShare}% u izabranom periodu</p>
         </article>
         <article className="card">
-          <p className="kpi-label">Profitna marza</p>
+          <p className="kpi-label">Profit margin</p>
           <h3 className="kpi-value">{marginPct.toFixed(1)}%</h3>
-          <p className="kpi-meta">Cilj: odrzavati iznad 20%</p>
+          <p className="kpi-meta">Target: above 20%</p>
         </article>
         <article className="card">
           <p className="kpi-label">Burn ratio</p>
           <h3 className="kpi-value">{spendPct.toFixed(1)}%</h3>
-          <p className="kpi-meta">Koliki dio prihoda se trosi</p>
+          <p className="kpi-meta">How much of the income is spent</p>
         </article>
       </div>
 
       {isWorker ? null : (
       <article id="projects" className="card">
         <div className="mb-4">
-          <h3 className="section-title">Aktivni projekti - health</h3>
-          <p className="section-subtitle">Prihod, trosak i profitabilnost po projektu u izabranom periodu.</p>
+          <h3 className="section-title">Active projects - health</h3>
+          <p className="section-subtitle">Income, expenses and profitability per project in the selected period.</p>
         </div>
         <div className="table-wrap">
           <table className="app-table">
             <thead>
               <tr>
-                <th>Naziv</th>
+                <th>Name</th>
                 <th>Status</th>
-                <th className="text-right">Prihod</th>
-                <th className="text-right">Trosak</th>
+                <th className="text-right">Income</th>
+                <th className="text-right">Charge</th>
                 <th className="text-right">Profit</th>
-                <th className="text-right">Marza</th>
-                <th>Pregled</th>
+                <th className="text-right">Margin</th>
+                <th>Overview</th>
               </tr>
             </thead>
             <tbody>
@@ -936,8 +931,7 @@ export default async function DashboardPage(
                     {project.projectMargin.toFixed(1)}%
                   </td>
                   <td>
-                    <Link href={`/projects/${project.id}/overview`} className="button secondary">
-                      Otvori
+                    <Link href={`/projects/${project.id}/overview`} className="button secondary">Open it
                     </Link>
                   </td>
                 </tr>
@@ -952,24 +946,23 @@ export default async function DashboardPage(
       {isAdmin ? (
       <article id="wip" className="card">
         <div className="mb-4">
-          <h3 className="section-title">Plan vs izvedeno (WIP)</h3>
-          <p className="section-subtitle">
-            Ugovoreno + odobreni aneksi, izvedeno kroz situacije, fakturirano i naplaćeno. Plan ostaje kako je unesen, a izvedeno se prikazuje s PDV-om ili bez PDV-a prema projektu.
+          <h3 className="section-title">Plan vs. Done (WIP)</h3>
+          <p className="section-subtitle">Contracted + approved change orders, carried out through progress certificates, invoiced and collected. The plan remains as entered, and the output is displayed with VAT or without VAT according to the project.
           </p>
         </div>
         <div className="table-wrap">
           <table className="app-table">
             <thead>
               <tr>
-                <th>Projekt</th>
+                <th>Project</th>
                 <th className="text-right">Plan</th>
-                <th className="text-right">Izvedeno</th>
-                <th className="text-right">Fakturirano</th>
-                <th className="text-right">Stare PS (plaćeno)</th>
-                <th className="text-right">Naplaćeno</th>
-                <th className="text-right">Marža</th>
-                <th className="text-right">Napredak</th>
-                <th>Pregled</th>
+                <th className="text-right">Completed work</th>
+                <th className="text-right">Invoiced</th>
+                <th className="text-right">Old PS (paid)</th>
+                <th className="text-right">Charged</th>
+                <th className="text-right">Margin</th>
+                <th className="text-right">Progress</th>
+                <th>Overview</th>
               </tr>
             </thead>
             <tbody>
@@ -990,8 +983,7 @@ export default async function DashboardPage(
                   </td>
                   <td className="num">{row.executionPct.toFixed(1)}%</td>
                   <td>
-                    <Link href={`/projects/${row.id}/overview`} className="button secondary">
-                      Otvori
+                    <Link href={`/projects/${row.id}/overview`} className="button secondary">Open it
                     </Link>
                   </td>
                 </tr>

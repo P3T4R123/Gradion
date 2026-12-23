@@ -20,7 +20,7 @@ export type CostSheetLineTemplate = {
 
 export const templateHeader: CostSheetHeaderTemplate[] = [
   {
-    sheet_name: "Troškovnik primjer",
+    sheet_name: "Bill of quantities example",
     project_code: "PROJEKT-001",
     status: "draft",
     currency: "EUR"
@@ -34,7 +34,7 @@ export const templateLines: CostSheetLineTemplate[] = [
     code: "1.",
     parent_code: "",
     sub_label: "",
-    description: "PRIPREMNI RADOVI, DEMONTAŽE, RUŠENJA I OSTALI RADOVI",
+    description: "PREPARATORY WORKS, DISMANTLING, DEMOLITIONS AND OTHER WORKS",
     unit: "-",
     quantity: 0,
     unit_price: 0,
@@ -59,11 +59,11 @@ export const templateLines: CostSheetLineTemplate[] = [
     parent_code: "1.1",
     sub_label: "",
     description:
-      "Organizacija gradilišta s gradilišnom ogradom, tablom gradilišta i svim potrebnim elementima.",
+      "Construction site organization with construction site fence, construction site board and all necessary elements.",
     unit: "kom",
     quantity: 1,
     unit_price: 1250,
-    note: "Primjer glavne stavke"
+    note: "Example of a main item"
   },
   {
     line_no: 4,
@@ -71,7 +71,7 @@ export const templateLines: CostSheetLineTemplate[] = [
     code: "",
     parent_code: "1.1.1",
     sub_label: "a",
-    description: "Ograda i signalizacija",
+    description: "Fencing and signs",
     unit: "kom",
     quantity: 1,
     unit_price: 450,
@@ -83,7 +83,7 @@ export const templateLines: CostSheetLineTemplate[] = [
     code: "",
     parent_code: "1.1.1",
     sub_label: "b",
-    description: "Kontejner i kemijski wc",
+    description: "Site cabin and portable toilet",
     unit: "kom",
     quantity: 1,
     unit_price: 800,
@@ -95,7 +95,7 @@ export const templateLines: CostSheetLineTemplate[] = [
     code: "3.2",
     parent_code: "1.",
     sub_label: "",
-    description: "Primjer fleksibilne šifre stavke (nije nužno 1.1.2).",
+    description: "Example of a flexible item code (not necessarily 1.1.2).",
     unit: "m3",
     quantity: 5.63,
     unit_price: 162.9,

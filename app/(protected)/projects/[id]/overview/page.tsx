@@ -80,7 +80,7 @@ export default async function ProjectOverviewPage(
   if (!project) {
     return (
       <section className="card">
-        <p className="small">Projekt nije pronađen.</p>
+        <p className="small">Project not found.</p>
       </section>
     );
   }
@@ -149,40 +149,40 @@ export default async function ProjectOverviewPage(
     });
   const onboardingSteps = [
     {
-      label: "1. Postavljanje projekta",
+      label: "1. Setting up the project",
       done: Boolean(project.client) && (projectWorkers ?? []).length > 0,
       href: `/projects?q=${encodeURIComponent(project.name)}#list`,
-      action: "Dovrši podatke projekta"
+      action: "Complete the project data"
     },
     {
-      label: "2. Plan i troškovnik",
+      label: "2. Plan and bill of quantities",
       done: (costSheets ?? []).length > 0,
       href: `/cost-sheets?projectId=${project.id}`,
-      action: "Dodaj prvi troškovnik"
+      action: "Add the first invoice"
     },
     {
-      label: "3. Izvođenje",
+      label: "3. Performance",
       done: hasFieldActivity,
       href: "/quick-entry",
-      action: "Unesi prvi trošak ili radne sate"
+      action: "Enter the first cost or working hours"
     },
     {
-      label: "4. Situacija",
+      label: "4. The progress certificate",
       done: (situations ?? []).length > 0,
       href: `/situations?projectId=${project.id}`,
-      action: "Kreiraj prvu situaciju"
+      action: "Create the first progress certificate"
     },
     {
-      label: "5. Faktura",
+      label: "5. Invoice",
       done: (invoices ?? []).length > 0,
       href:
         (situations ?? []).length > 0
           ? `/situations?projectId=${project.id}`
           : `/cost-sheets?projectId=${project.id}`,
-      action: "Izradi fakturu iz situacije"
+      action: "Create an invoice from the progress certificate"
     },
     {
-      label: "6. Naplata",
+      label: "6. Billing",
       done: hasPaidInvoice,
       href: `/receipts?project=${project.id}#outgoing`,
       action: "Evidentiraj naplatu"
@@ -194,21 +194,21 @@ export default async function ProjectOverviewPage(
   return (
     <section className="space-y-5">
       <PageHeader
-        eyebrow="Gradilište / Projektni cockpit"
+        eyebrow="Construction site / Project cockpit"
         title={project.name}
-        description={`Klijent: ${project.client ?? "-"}. Status: ${project.status}. Ovo je centralni ekran za financije, dokumente i operativni kontekst projekta.`}
-        focusText="Ne otvaraj module naslijepo. Prvo ovdje provjeri plan, izvedeno, račune i dokumente, pa tek onda idi dublje."
+        description={`Client: ${project.client ?? "-"} . Status: ${project.status} . This is the central screen for the finances, documents and operational context of the project.`}
+        focusText="Do not open modules blindly. First, check the plan here, executed, accounts and documents, and only then go deeper."
         meta={[
           `Status: ${project.status}`,
-          vatRate === 0 ? "Prijenos porezne obveze" : "PDV 25%",
-          `Situacija: ${(situations ?? []).length}`,
+          vatRate === 0 ? "VAT reverse charge" : "VAT 25%",
+          `Progress certificate: ${(situations ?? []).length}`,
           `Faktura: ${(invoices ?? []).length}`
         ]}
         tabs={[
-          { href: "#workflow", label: "Tijek rada" },
-          { href: "#finance", label: "Financije" },
-          { href: "#documents", label: "Dokumenti" },
-          { href: "#collections", label: "Naplata" }
+          { href: "#workflow", label: "Work flow" },
+          { href: "#finance", label: "Finance" },
+          { href: "#documents", label: "Documents" },
+          { href: "#collections", label: "Payments" }
         ]}
         actions={
           <>
@@ -217,8 +217,7 @@ export default async function ProjectOverviewPage(
                 {nextChecklistStep.action}
               </Link>
             ) : null}
-            <Link href="/projects" className="button secondary">
-              Svi projekti
+            <Link href="/projects" className="button secondary">All projects
             </Link>
           </>
         }
@@ -228,13 +227,12 @@ export default async function ProjectOverviewPage(
         <article className="card">
           <div className="row-between">
             <div>
-              <h3 className="section-title">Tijek projekta</h3>
-              <p className="section-subtitle">
-                Poslovni redoslijed od postavljanja projekta do naplate.
+              <h3 className="section-title">Project workflow</h3>
+              <p className="section-subtitle">Business order from project setup to billing.
               </p>
             </div>
             <span className="helper-chip">
-              {onboardingDone}/{onboardingSteps.length} gotovo
+              {onboardingDone}/{onboardingSteps.length} done
             </span>
           </div>
           <div className="mt-4 grid gap-3">
@@ -242,15 +240,14 @@ export default async function ProjectOverviewPage(
               <div key={step.label} className="checklist-row">
                 <div>
                   <p className="font-semibold text-slate-900">{step.label}</p>
-                  <p className="small">{step.done ? "Postavljeno" : step.action}</p>
+                  <p className="small">{step.done ? "Set" : step.action}</p>
                 </div>
                 <div className="row">
                   <span className={`checklist-badge ${step.done ? "is-done" : "is-pending"}`}>
-                    {step.done ? "Gotovo" : "Ceka"}
+                    {step.done ? "Done" : "Pending"}
                   </span>
                   {!step.done ? (
-                    <Link href={step.href} className="button secondary">
-                      Otvori
+                    <Link href={step.href} className="button secondary">Open it
                     </Link>
                   ) : null}
                 </div>
@@ -260,11 +257,11 @@ export default async function ProjectOverviewPage(
         </article>
 
         <article className="guide-card">
-          <p className="page-focus-title">Sljedeći korak</p>
+          <p className="page-focus-title">The next step</p>
           <p className="mt-1 text-sm text-slate-700">
             {nextChecklistStep
-              ? `Najveći dobitak sad je: ${nextChecklistStep.action.toLowerCase()}.`
-              : "Osnovni onboarding je zatvoren. Sada idi na financije, naplatu i maržu."}
+              ? `The biggest gain now is: ${nextChecklistStep.action.toLowerCase()}.`
+              : "Basic onboarding is closed. Now go to finance, billing and margin."}
           </p>
           {nextChecklistStep ? (
             <Link href={nextChecklistStep.href} className="button secondary mt-4">
@@ -272,7 +269,7 @@ export default async function ProjectOverviewPage(
             </Link>
           ) : (
             <Link href="/dashboard" className="button secondary mt-4">
-              Na dashboard
+              Back to dashboard
             </Link>
           )}
         </article>
@@ -280,69 +277,68 @@ export default async function ProjectOverviewPage(
 
       <div id="finance" className="kpi-grid sm:grid-cols-2 xl:grid-cols-4">
         <article className="kpi-card bg-white">
-          <p className="kpi-label">Plan (ugovor + aneksi)</p>
+          <p className="kpi-label">Plan (contract + change orders)</p>
           <h3 className="kpi-value">{money(planTotal)}</h3>
-          <p className="kpi-meta">Aneksi odobreni: {money(approvedChangeTotal)}</p>
+          <p className="kpi-meta">Change orders approved: {money(approvedChangeTotal)}</p>
         </article>
         <article className="kpi-card bg-white">
-          <p className="kpi-label">Izvedeno (neto)</p>
+          <p className="kpi-label">Derived (net)</p>
           <h3 className="kpi-value">{money(executedNet)}</h3>
-          <p className="kpi-meta">Zadnja PS: {latestSituation?.name ?? "-"}</p>
-          <p className="kpi-meta">
-            Plan/Izvedeno: {planTotal > 0 ? `${executedPlanRatioPct.toFixed(1)}%` : "-"}
+          <p className="kpi-meta">Latest certificate: {latestSituation?.name ?? "-"}</p>
+          <p className="kpi-meta">Plan/Executed: {planTotal > 0 ? `${executedPlanRatioPct.toFixed(1)}%` : "-"}
           </p>
         </article>
         <article className="kpi-card bg-white">
-          <p className="kpi-label">Fakturirano</p>
+          <p className="kpi-label">Invoiced</p>
           <h3 className="kpi-value">{money(invoicedTotal)}</h3>
-          <p className="kpi-meta">Plaćeni računi: {money(invoicePaidTotal)}</p>
+          <p className="kpi-meta">Paid invoices: {money(invoicePaidTotal)}</p>
         </article>
         <article className="kpi-card bg-white">
-          <p className="kpi-label">Naplaćeno ukupno</p>
+          <p className="kpi-label">Charged in total</p>
           <h3 className="kpi-value">{money(collectedTotal)}</h3>
-          <p className="kpi-meta">Stare PS plaćeno: {money(paidLegacyGross)}</p>
+          <p className="kpi-meta">Old PS paid: {money(paidLegacyGross)}</p>
         </article>
       </div>
 
       <div id="collections" className="kpi-grid sm:grid-cols-2 xl:grid-cols-4">
         <article className="kpi-card bg-white">
-          <p className="kpi-label">Trošak (materijal + usluge)</p>
+          <p className="kpi-label">Cost (material + services)</p>
           <h3 className="kpi-value">{money(expenseTotal)}</h3>
         </article>
         <article className="kpi-card bg-white">
-          <p className="kpi-label">Trošak rada</p>
+          <p className="kpi-label">Labor cost</p>
           <h3 className="kpi-value">{money(laborCost)}</h3>
         </article>
         <article className="kpi-card bg-white">
-          <p className="kpi-label">Ukupni trošak</p>
+          <p className="kpi-label">Total cost</p>
           <h3 className="kpi-value">{money(totalCost)}</h3>
         </article>
         <article className="kpi-card bg-white">
-          <p className="kpi-label">Marža</p>
+          <p className="kpi-label">Margin</p>
           <h3 className="kpi-value">{money(marginTotal)}</h3>
         </article>
       </div>
 
       <article id="documents" className="card">
         <div className="mb-4">
-          <h3 className="section-title">Pregled dokumenata</h3>
-          <p className="section-subtitle">Sve vezano uz ovaj projekt na jednom mjestu.</p>
+          <h3 className="section-title">Review of documents</h3>
+          <p className="section-subtitle">Everything related to this project in one place.</p>
         </div>
         <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-            <p className="kpi-label">Troškovnici</p>
+            <p className="kpi-label">Bills of quantities</p>
             <p className="text-xl font-semibold text-slate-900">{(costSheets ?? []).length}</p>
           </div>
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-            <p className="kpi-label">Privremene situacije</p>
+            <p className="kpi-label">Progress certificates</p>
             <p className="text-xl font-semibold text-slate-900">{(situations ?? []).length}</p>
           </div>
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-            <p className="kpi-label">Stare situacije (PDF)</p>
+            <p className="kpi-label">Old progress certificates (PDF)</p>
             <p className="text-xl font-semibold text-slate-900">{legacyArchives.length}</p>
           </div>
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-            <p className="kpi-label">Računi</p>
+            <p className="kpi-label">Invoices</p>
             <p className="text-xl font-semibold text-slate-900">{(invoices ?? []).length}</p>
           </div>
         </div>
@@ -351,19 +347,19 @@ export default async function ProjectOverviewPage(
       <article className="card">
         <div className="mb-4 row-between">
           <div>
-            <h3 className="section-title">Privremene situacije</h3>
-            <p className="section-subtitle">Dokumenti i iznosi po situaciji.</p>
+            <h3 className="section-title">Progress certificates</h3>
+            <p className="section-subtitle">Documents and amounts according to the progress certificate.</p>
           </div>
         </div>
         <div className="table-wrap">
           <table className="app-table">
             <thead>
               <tr>
-                <th>Naziv</th>
+                <th>Name</th>
                 <th>Status</th>
-                <th className="text-right">Ukupno neto</th>
-                <th>Datum</th>
-                <th>Akcija</th>
+                <th className="text-right">Total net</th>
+                <th>Date</th>
+                <th>Action</th>
               </tr>
             </thead>
             <tbody>
@@ -377,8 +373,8 @@ export default async function ProjectOverviewPage(
                   <td>{formatDateHR(row.created_at)}</td>
                   <td>
                     <div className="flex flex-wrap gap-2">
-                      <Link href={`/situations/${row.id}`} className="button secondary">Otvori</Link>
-                      <a href={`/api/situations/${row.id}/items-pdf`} target="_blank" rel="noreferrer" className="button secondary">Popis stavki</a>
+                      <Link href={`/situations/${row.id}`} className="button secondary">Open it</Link>
+                      <a href={`/api/situations/${row.id}/items-pdf`} target="_blank" rel="noreferrer" className="button secondary">List of items</a>
                     </div>
                   </td>
                 </tr>
@@ -392,20 +388,20 @@ export default async function ProjectOverviewPage(
       <article className="card">
         <div className="mb-4 row-between">
           <div>
-            <h3 className="section-title">Stare situacije (PDF)</h3>
-            <p className="section-subtitle">Arhiva starih situacija i status naplate.</p>
+            <h3 className="section-title">Old progress certificates (PDF)</h3>
+            <p className="section-subtitle">Archive of old progress certificates and billing status.</p>
           </div>
         </div>
         <div className="table-wrap">
           <table className="app-table">
             <thead>
               <tr>
-                <th>Naziv</th>
-                <th className="text-right">Za isplatu neto</th>
-                <th className="text-right">Sveukupno</th>
-                <th>Plaćeno</th>
-                <th>Datum</th>
-                <th>Akcija</th>
+                <th>Name</th>
+                <th className="text-right">For payment net</th>
+                <th className="text-right">Grand total</th>
+                <th>Paid</th>
+                <th>Date</th>
+                <th>Action</th>
               </tr>
             </thead>
             <tbody>
@@ -420,19 +416,16 @@ export default async function ProjectOverviewPage(
                     <td className="num">{money(payoutGross)}</td>
                     <td>
                       {row.is_paid ? (
-                        <span className="rounded-full bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-700">
-                          ☑ Plaćeno
+                        <span className="rounded-full bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-700">☑ Paid
                         </span>
                       ) : (
-                        <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600">
-                          ☐ Nije plaćeno
+                        <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600">☐ Not paid
                         </span>
                       )}
                     </td>
                     <td>{formatDateHR(row.created_at)}</td>
                     <td>
-                      <a href={receiptDownloadUrl(row.pdf_url)} target="_blank" rel="noreferrer" className="button secondary">
-                        Otvori PDF
+                      <a href={receiptDownloadUrl(row.pdf_url)} target="_blank" rel="noreferrer" className="button secondary">Open the PDF
                       </a>
                     </td>
                   </tr>
@@ -447,20 +440,20 @@ export default async function ProjectOverviewPage(
       <article className="card">
         <div className="mb-4 row-between">
           <div>
-            <h3 className="section-title">Računi</h3>
-            <p className="section-subtitle">Pregled svih računa na projektu.</p>
+            <h3 className="section-title">Invoices</h3>
+            <p className="section-subtitle">Overview of all accounts on the project.</p>
           </div>
         </div>
         <div className="table-wrap">
           <table className="app-table">
             <thead>
               <tr>
-                <th>Broj računa</th>
-                <th>Datum</th>
-                <th>Dospijeće</th>
-                <th className="text-right">Iznos</th>
+                <th>Account number</th>
+                <th>Date</th>
+                <th>It will be due</th>
+                <th className="text-right">Amount</th>
                 <th>Status</th>
-                <th>Akcija</th>
+                <th>Action</th>
               </tr>
             </thead>
             <tbody>
@@ -474,8 +467,7 @@ export default async function ProjectOverviewPage(
                     <StatusBadge status={row.status} />
                   </td>
                   <td>
-                    <Link href={`/receipts/${row.id}/preview`} className="button secondary">
-                      Otvori
+                    <Link href={`/receipts/${row.id}/preview`} className="button secondary">Open it
                     </Link>
                   </td>
                 </tr>

@@ -46,12 +46,12 @@ export function parseEstimateQuantity(value: FormDataEntryValue | string | numbe
 export function formatEstimateSaveErrorMessage(message: string) {
   const normalized = String(message ?? "").trim();
   if (!normalized) {
-    return "Spremanje predvidenih troskova nije uspjelo.";
+    return "Failed to save estimated costs.";
   }
   const hint = normalized.toLowerCase().includes("material_catalog_id")
-    ? " Pokreni DB migraciju 20260312_material_price_catalog.sql."
+    ? " Start DB migration 20260312_material_price_catalog.sql."
     : "";
-  return `Spremanje predvidenih troskova nije uspjelo: ${normalized}${hint}`;
+  return `Failed to save estimated costs: ${normalized} ${hint}`;
 }
 
 export async function saveCostSheetEstimateDrafts({
@@ -81,7 +81,7 @@ export async function saveCostSheetEstimateDrafts({
   );
 
   if (!costSheetId || uniqueItems.length === 0) {
-    throw new Error("Nedostaje troskovnik ili stavke za spremanje.");
+    throw new Error("Missing treasure chest or save items.");
   }
 
   const selectedMaterialIds = Array.from(

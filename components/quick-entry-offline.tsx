@@ -1,4 +1,5 @@
 "use client";
+import { expenseCategoryLabel, expenseCategoryValue } from "@/lib/expense-category-label";
 
 import { ExpenseMaterialFields, type ExpenseMaterialOption } from "@/components/expense-material-fields";
 import { useMoneyFormat } from "@/components/money-format-provider";
@@ -143,7 +144,7 @@ export function QuickEntryOffline({
     const dateInput = form.elements.namedItem("date") as HTMLInputElement | null;
     if (scopeInput) scopeInput.value = scope;
     if (projectInput) projectInput.value = projectId;
-    if (categoryInput) categoryInput.value = category;
+    if (categoryInput) categoryInput.value = expenseCategoryLabel(category);
     if (dateInput) dateInput.value = date;
   }
 
@@ -166,7 +167,7 @@ export function QuickEntryOffline({
     setQueueCount(queue.length);
     if (queue.length === 0) return;
     if (!navigator.onLine) {
-      setSyncStatus("Offline - čekam vezu za sync.");
+      setSyncStatus("Offline - waiting for sync connection.");
       return;
     }
 
@@ -182,7 +183,7 @@ export function QuickEntryOffline({
         failed?: Array<{ id: string; reason: string }>;
       };
       if (!response.ok) {
-        throw new Error("Neuspješan sync queue-a.");
+        throw new Error("Queue sync failed.");
       }
       const processed = new Set(payload.processed ?? []);
       const failed = payload.failed ?? [];
@@ -191,12 +192,12 @@ export function QuickEntryOffline({
       setQueueCount(nextQueue.length);
 
       if (failed.length > 0) {
-        setSyncStatus(`Sync djelomičan: ${processed.size} uspješno, ${failed.length} grešaka.`);
+        setSyncStatus(`Sync partial: ${processed.size} successful, ${failed.length} errors.`);
       } else {
-        setSyncStatus(`Sync uspješan: ${processed.size} zapisa.`);
+        setSyncStatus(`Sync successful: ${processed.size} records.`);
       }
     } catch {
-      setSyncStatus("Sync nije uspio, zapis ostaje u lokalnom queue-u.");
+      setSyncStatus("Sync failed, the record remains in the local queue.");
     } finally {
       setIsSyncing(false);
     }
@@ -229,7 +230,7 @@ export function QuickEntryOffline({
   async function pushNowOrQueue(item: QueueItem, successMessage: string) {
     if (!navigator.onLine) {
       enqueue(item);
-      setSyncStatus("Offline unos spremljen lokalno.");
+      setSyncStatus("Offline input saved locally.");
       return;
     }
     try {
@@ -250,7 +251,7 @@ export function QuickEntryOffline({
       );
     } catch {
       enqueue(item);
-      setSyncStatus("Unos je stavljen u queue i bit će poslan automatski.");
+      setSyncStatus("The entry has been queued and will be sent automatically.");
     }
   }
 
@@ -270,15 +271,15 @@ export function QuickEntryOffline({
     const resolvedAmount = amount > 0 ? amount : materialAmount;
     const date = String(fd.get("date") ?? "").trim();
     if ((scope === "project" && !projectId) || resolvedAmount <= 0 || !date) {
-      setExpenseError("Popuni projekt, iznos ili materijal s količinom, i datum prije spremanja troška.");
-      setSyncStatus("Popuni obavezna polja za trošak.");
+      setExpenseError("Fill in the project, amount or material with quantity, and date before saving the cost.");
+      setSyncStatus("Fill in the required fields for the cost.");
       return;
     }
 
     writeStoredObject(EXPENSE_DEFAULTS_KEY, {
       scope,
       project_id: scope === "project" ? projectId : "",
-      category: String(fd.get("category") ?? "ostalo").trim() || "ostalo",
+      category: expenseCategoryValue(String(fd.get("category") ?? "ostalo").trim()) || "ostalo",
       date
     } satisfies ExpenseDefaults);
 
@@ -289,7 +290,7 @@ export function QuickEntryOffline({
         scope,
         project_id: scope === "project" ? projectId : undefined,
         amount: resolvedAmount,
-        category: String(fd.get("category") ?? (materialCatalogId ? "materijal" : "ostalo")).trim() || "ostalo",
+        category: expenseCategoryValue(String(fd.get("category") ?? (materialCatalogId ? "materijal" : "ostalo")).trim()) || "ostalo",
         description: String(fd.get("description") ?? "").trim(),
         date,
         material_catalog_id: materialCatalogId || undefined,
@@ -297,7 +298,7 @@ export function QuickEntryOffline({
       }
     };
 
-    await pushNowOrQueue(item, "Trošak je spremljen.");
+    await pushNowOrQueue(item, "The cost is saved.");
     form.reset();
     applyExpenseDefaults(readStoredObject<ExpenseDefaults>(EXPENSE_DEFAULTS_KEY));
   }
@@ -313,14 +314,14 @@ export function QuickEntryOffline({
     try {
       time = resolveWorkTime({ start_time: fd.get("start_time"), end_time: fd.get("end_time"), hours: fd.get("hours") });
     } catch (error) {
-      setWorkLogError(error instanceof Error ? error.message : "Odaberi radno vrijeme.");
+      setWorkLogError(error instanceof Error ? error.message : "Choose working hours.");
       return;
     }
     const { hours } = time;
     const date = String(fd.get("date") ?? "").trim();
     if (!projectId || hours <= 0 || !date || selectedWorkers.length === 0) {
-      setWorkLogError("Za sate odaberi projekt, datum, sate i barem jednog radnika.");
-      setSyncStatus("Za sate odaberi projekt, datum, sate i barem jednog radnika.");
+      setWorkLogError("For hours, select the project, date, hours and at least one worker.");
+      setSyncStatus("For hours, select the project, date, hours and at least one worker.");
       return;
     }
 
@@ -351,11 +352,11 @@ export function QuickEntryOffline({
 
     setIsWorkLogSubmitting(true);
     try {
-      await pushNowOrQueue(item, "Radni sati su spremljeni.");
+      await pushNowOrQueue(item, "Working hours have been saved.");
       form.reset();
       applyWorkLogDefaults(readStoredObject<WorkLogDefaults>(WORK_LOG_DEFAULTS_KEY));
     } catch {
-      setWorkLogError("Unos nije spremljen. Pokušaj ponovno.");
+      setWorkLogError("Entry not saved. Try again.");
     } finally { setIsWorkLogSubmitting(false); }
   }
 
@@ -366,8 +367,7 @@ export function QuickEntryOffline({
       <article id="offline-queue" className="card row-between">
         <div>
           <h3 className="section-title">Offline queue</h3>
-          <p className="section-subtitle">
-            Unosi se lokalno spremaju i automatski syncaju kad se internet vrati.
+          <p className="section-subtitle">Entries are saved locally and automatically synced when the internet is restored.
           </p>
         </div>
         <div className="row">
@@ -385,50 +385,50 @@ export function QuickEntryOffline({
       <div className="grid gap-4 xl:grid-cols-2">
         <form id="expense-form" ref={expenseFormRef} className="form-shell" onSubmit={handleExpenseSubmit}>
           <div>
-            <h3 className="section-title">Brzi trošak</h3>
-            <p className="section-subtitle">Radi online i offline, pamti zadnji projekt i zadnju kategoriju.</p>
+            <h3 className="section-title">Quick expense</h3>
+            <p className="section-subtitle">It works online and offline, remembers the last project and the last category.</p>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <label className="field col-span-2">
-              <span>Tip troška</span>
+              <span>Expense type</span>
               <select name="scope" defaultValue="project">
-                <option value="project">Projektni trošak</option>
-                <option value="overhead">Opći trošak</option>
+                <option value="project">Project expense</option>
+                <option value="overhead">Overhead</option>
               </select>
-              <p className="field-hint">Ako nije vezano uz projekt, prebaci na opći trošak.</p>
+              <p className="field-hint">If it is not related to the project, transfer it to the overhead.</p>
             </label>
             <label className="field col-span-2">
-              <span>Projekt (samo za projektni trošak)</span>
+              <span>Project (only for project cost)</span>
               <select name="project_id">
-                <option value="">Nije vezano uz projekt</option>
+                <option value="">No project</option>
                 {projects.map((project) => (
                   <option key={project.id} value={project.id}>
                     {project.name}
                   </option>
                 ))}
               </select>
-              <p className="field-hint">Sustav pamti zadnje korišteni projekt za brži sljedeći unos.</p>
+              <p className="field-hint">The system remembers the last used project for a faster next input.</p>
             </label>
             <label className="field">
-              <span>Iznos ({currency})</span>
+              <span>Amount ({currency})</span>
               <input name="amount" type="number" min="0" step="0.01" />
             </label>
             <label className="field">
-              <span>Datum</span>
+              <span>Date</span>
               <input name="date" type="date" defaultValue={today} required />
             </label>
             <label className="field">
-              <span>Kategorija</span>
-              <input name="category" defaultValue="ostalo" placeholder="npr. gorivo" />
+              <span>Category</span>
+              <input name="category" defaultValue="Other" placeholder="eg fuel" />
             </label>
             <ExpenseMaterialFields materials={materials} currency={currency} />
             <label className="field">
-              <span>Opis</span>
-              <input name="description" placeholder="npr. Diesel za kombi" />
+              <span>Description</span>
+              <input name="description" placeholder="eg Diesel for a van" />
             </label>
           </div>
           <div className="space-y-2">
-            <p className="page-focus-title">Česte kategorije</p>
+            <p className="page-focus-title">Frequent categories</p>
             <div className="row">
               {QUICK_CATEGORIES.map((category) => (
                 <button
@@ -437,40 +437,40 @@ export function QuickEntryOffline({
                   className="secondary !px-3 !py-1.5 text-xs"
                   onClick={() => {
                     const input = expenseFormRef.current?.elements.namedItem("category") as HTMLInputElement | null;
-                    if (input) input.value = category;
+                    if (input) input.value = expenseCategoryLabel(category);
                   }}
                 >
-                  {category}
+                  {expenseCategoryLabel(category)}
                 </button>
               ))}
             </div>
           </div>
           {expenseError ? <p className="field-inline-error">{expenseError}</p> : null}
-          <button type="submit">Spremi trošak</button>
+          <button type="submit">Save the cost</button>
         </form>
 
         {canManageHours ? (
           <form id="hours-form" ref={workLogFormRef} className="form-shell" onSubmit={handleWorkLogSubmit}>
             <div>
-              <h3 className="section-title">Brzi unos sati</h3>
-              <p className="section-subtitle">Masovni unos za više radnika, online/offline, s pamćenjem zadnjeg tima.</p>
+              <h3 className="section-title">Log hours</h3>
+              <p className="section-subtitle">Mass input for multiple workers, online/offline, with last team memory.</p>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <label className="field col-span-2">
-                <span>Projekt</span>
+                <span>Project</span>
                 <select name="project_id" required>
-                  <option value="">Odaberi projekt</option>
+                  <option value="">Select a project</option>
                   {projects.map((project) => (
                     <option key={project.id} value={project.id}>
                       {project.name}
                     </option>
                   ))}
                 </select>
-                <p className="field-hint">Projekt ostaje zapamćen za sljedeći masovni unos sati.</p>
+                <p className="field-hint">The project is remembered for the next mass entry of hours.</p>
               </label>
               <label className="field col-span-2">
-                <span>Datum</span>
+                <span>Date</span>
                 <input name="date" type="date" defaultValue={today} required />
               </label>
               <WorkTimeRange key={workTimeKey} defaultStart={workTimeDefaults?.start_time} defaultEnd={workTimeDefaults?.end_time} defaultHours={workTimeDefaults?.time_mode === "hours" ? toNum(workTimeDefaults.hours ?? "8") : undefined} />
@@ -478,8 +478,8 @@ export function QuickEntryOffline({
 
             <div className="field">
               <div className="row-between">
-                <span>Radnici</span>
-                <span className="small">Odabrano: {selectedWorkers.length}</span>
+                <span>Workers</span>
+                <span className="small">Selected: {selectedWorkers.length}</span>
               </div>
               <div className="grid grid-cols-1 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-2">
                 {workers.map((worker) => {
@@ -512,16 +512,16 @@ export function QuickEntryOffline({
             </div>
 
             <label className="field">
-              <span>Napomena</span>
-              <input name="note" placeholder="npr. Betoniranje temelja" />
+              <span>Remark</span>
+              <input name="note" placeholder="eg concreting of foundations" />
             </label>
 
             {workLogError ? <p className="field-inline-error">{workLogError}</p> : null}
-            <button type="submit" disabled={isWorkLogSubmitting}>{isWorkLogSubmitting ? "Spremanje…" : "Spremi sate"}</button>
+            <button type="submit" disabled={isWorkLogSubmitting}>{isWorkLogSubmitting ? "Saving…" : "Save hours"}</button>
           </form>
         ) : (
           <article className="card">
-            <p className="small">Brzi unos satnica je dostupan za admin i voditelj ulogu.</p>
+            <p className="small">Only administrators and managers can log time.</p>
           </article>
         )}
       </div>

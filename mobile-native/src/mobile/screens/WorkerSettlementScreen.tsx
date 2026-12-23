@@ -20,77 +20,77 @@ export function WorkerSettlementScreen({worker,onClose,onUpdated}:{worker:Worker
   const [voidId,setVoidId]=useState(''),[reason,setReason]=useState(''),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(''),[success,setSuccess]=useState('');
   const locked=useRef(false),requestKey=useRef(key()),live=useRef(true);
   const endpoint=`${webAppUrl}/api/workers/${worker.id}/settlement`;
-  async function headers() {const {data}=await supabase.auth.getSession();if(!data.session)throw new Error('Prijavi se ponovno.');return {Authorization:`Bearer ${data.session.access_token}`};}
+  async function headers() {const {data}=await supabase.auth.getSession();if(!data.session)throw new Error("Log in again.");return {Authorization:`Bearer ${data.session.access_token}`};}
   async function load(nextFrom=from,nextTo=to) {
     const response=await fetch(`${endpoint}?${new URLSearchParams({from:nextFrom,to:nextTo})}`,{headers:await headers()});
-    const result=await response.json();if(!response.ok)throw new Error(result.error||'Obračun nije dostupan.');
+    const result=await response.json();if(!response.ok)throw new Error(result.error||"Calculation is not available.");
     if(live.current)setData(result);
   }
   useEffect(()=>{live.current=true;void load().catch(e=>{if(live.current)setError(e.message);}).finally(()=>{if(live.current)setLoading(false);});return ()=>{live.current=false;};},[worker.id]);
   useEffect(()=>{const listener=BackHandler.addEventListener('hardwareBackPress',()=>{onClose();return true;});return ()=>listener.remove();},[onClose]);
   async function run(task:()=>Promise<void>) {
     if(locked.current)return;locked.current=true;setBusy(true);setError('');setSuccess('');
-    try {await task();} catch(e){if(live.current)setError(e instanceof Error?e.message:'Pokušaj ponovno.');}
+    try {await task();} catch(e){if(live.current)setError(e instanceof Error?e.message:"Try again.");}
     finally {locked.current=false;if(live.current)setBusy(false);}
   }
   async function change(input:Record<string,unknown>) {
     const response=await fetch(endpoint,{method:'POST',headers:{...await headers(),'Content-Type':'application/json'},body:JSON.stringify(input)});
-    const result=await response.json();if(!response.ok)throw new Error(result.error||'Spremanje nije uspjelo.');
+    const result=await response.json();if(!response.ok)throw new Error(result.error||"Save failed.");
   }
   async function pdf() {
     if(!data)return;
     const url=`${endpoint}?${new URLSearchParams({from:data.from,to:data.to,format:'pdf'})}`;
     if(Platform.OS==='web') {
-      const response=await fetch(url,{headers:await headers()});if(!response.ok)throw new Error('PDF nije dostupan.');
+      const response=await fetch(url,{headers:await headers()});if(!response.ok)throw new Error("PDF not available.");
       const blob=await response.blob(),href=URL.createObjectURL(blob);const link=document.createElement('a');link.href=href;link.download=`Obracun-${worker.name}-${data.to}.pdf`;link.click();setTimeout(()=>URL.revokeObjectURL(href),10000);
     } else {
       const file=await File.downloadFileAsync(url,new File(Paths.cache,`Obracun-${worker.id}-${data.to}.pdf`),{headers:await headers(),idempotent:true});
-      if(!(await Sharing.isAvailableAsync()))throw new Error('Na ovom uređaju nije dostupno dijeljenje. PDF je spremljen u privremenu memoriju.');
-      await Sharing.shareAsync(file.uri,{mimeType:'application/pdf',dialogTitle:`Obračun - ${worker.name}`});
+      if(!(await Sharing.isAvailableAsync()))throw new Error("Sharing is not available on this device. The PDF is saved in the temporary memory.");
+      await Sharing.shareAsync(file.uri,{mimeType:'application/pdf',dialogTitle:`Calculation - ${worker.name}`});
     }
   }
   return <View style={styles.container}>
-    <Pill label="← Svi radnici" onPress={onClose} /><Text style={styles.title}>{worker.name}</Text><Text style={styles.meta}>Rad, isplate i predujmovi na jednom mjestu.</Text>
+    <Pill label="← All workers" onPress={onClose} /><Text style={styles.title}>{worker.name}</Text><Text style={styles.meta}>Work, payments and advances in one place.</Text>
     {error?<Text accessibilityRole="alert" style={styles.error}>{error}</Text>:null}{success?<Text style={styles.success}>{success}</Text>:null}
     {loading?<ActivityIndicator color={colors.ink} />:null}
-    <SectionCard title="Razdoblje obračuna"><Field label="Od"><SettlementDatePicker label="Od datuma" value={from} onChange={setFrom} allowEmpty /></Field><Field label="Do"><SettlementDatePicker label="Do datuma" value={to} onChange={setTo} /></Field>
-      <PrimaryButton label={busy?'Učitavam…':'Prikaži razdoblje'} disabled={busy||loading} onPress={()=>void run(()=>load())} />
-      <Pill label="Cijela evidencija" onPress={()=>{if(busy)return;setFrom('');setTo(todayIso());void run(()=>load('',todayIso()));}} /></SectionCard>
-    {!data&&!loading?<SectionCard><EmptyState title="Obračun nije učitan" subtitle="Provjeri vezu i pokušaj ponovno." /></SectionCard>:null}
+    <SectionCard title="Settlement period"><Field label="Of"><SettlementDatePicker label="From the date" value={from} onChange={setFrom} allowEmpty /></Field><Field label="Do"><SettlementDatePicker label="To date" value={to} onChange={setTo} /></Field>
+      <PrimaryButton label={busy?"Loading...":"Show period"} disabled={busy||loading} onPress={()=>void run(()=>load())} />
+      <Pill label="All records" onPress={()=>{if(busy)return;setFrom('');setTo(todayIso());void run(()=>load('',todayIso()));}} /></SectionCard>
+    {!data&&!loading?<SectionCard><EmptyState title="Calculation not loaded" subtitle="Check the connection and try again." /></SectionCard>:null}
     {data?<>
-      <SectionCard title="Stanje na kraju razdoblja"><StatCard label="Zarađeno u razdoblju" value={money(data.earnedCents)} meta={`${data.workDays} dana · ${data.totalHours} h`} />
-        <StatCard label="Isplaćeno, uključujući predujmove" value={money(data.paidCents)} />
-        <StatCard label={data.balanceCents<0?'Predujam za budući rad':data.balanceCents>0?'Preostalo za isplatiti':'Podmireno'} value={money(Math.abs(data.balanceCents))} tone="ink" />
-        <Text style={styles.meta}>Preneseni saldo: {money(data.openingCents)}. Pozitivan saldo znači dug prema radniku, a negativan novac primljen unaprijed.</Text>
-        <PrimaryButton label={busy?'Pričekaj…':'Preuzmi / podijeli PDF'} disabled={busy} onPress={()=>void run(pdf)} /></SectionCard>
-      <SectionCard title="Evidentiraj isplatu" subtitle="Datum kada si radniku stvarno dao novac.">
-        <Field label="Iznos (EUR)"><AppTextInput accessibilityLabel="Iznos isplate" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="0,00" editable={!busy} /></Field>
-        <Field label="Datum isplate"><SettlementDatePicker label="Datum isplate" value={date} onChange={setDate} /></Field>
-        <View style={styles.row}><Pill label="Isplata za rad" active={kind==='payment'} onPress={()=>setKind('payment')} /><Pill label="Predujam" active={kind==='advance'} onPress={()=>setKind('advance')} /></View>
-        <Field label="Napomena"><AppTextInput value={note} onChangeText={setNote} placeholder="Npr. gotovina" maxLength={500} editable={!busy} /></Field>
-        <PrimaryButton label={busy?'Spremam…':'Spremi isplatu'} disabled={busy} onPress={()=>void run(async()=>{
+      <SectionCard title="Balance at the end of the period"><StatCard label="Earned in the period" value={money(data.earnedCents)} meta={`  ${data.workDays} dana · ${data.totalHours} h`} />
+        <StatCard label="Paid, including advances" value={money(data.paidCents)} />
+        <StatCard label={data.balanceCents<0?"Advance payment for future work":data.balanceCents>0?"Remaining to be paid":"Settled"} value={money(Math.abs(data.balanceCents))} tone="ink" />
+        <Text style={styles.meta}>Opening balance: {money(data.openingCents)}. A positive balance is owed to the worker. A negative balance indicates an advance.</Text>
+        <PrimaryButton label={busy?"Wait...":"Download / Share PDF"} disabled={busy} onPress={()=>void run(pdf)} /></SectionCard>
+      <SectionCard title="Record a payment" subtitle="The date when you actually gave the worker money.">
+        <Field label="Amount (EUR)"><AppTextInput accessibilityLabel="Payment amount" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="0,00" editable={!busy} /></Field>
+        <Field label="Date of payment"><SettlementDatePicker label="Date of payment" value={date} onChange={setDate} /></Field>
+        <View style={styles.row}><Pill label="Payment for work" active={kind==='payment'} onPress={()=>setKind('payment')} /><Pill label="Advance" active={kind==='advance'} onPress={()=>setKind('advance')} /></View>
+        <Field label="Remark"><AppTextInput value={note} onChangeText={setNote} placeholder="For example cash" maxLength={500} editable={!busy} /></Field>
+        <PrimaryButton label={busy?"Saving…":"Save payment"} disabled={busy} onPress={()=>void run(async()=>{
           await change({action:'payment',amount,payment_date:date,kind,note,request_id:requestKey.current});
-          requestKey.current=key();setAmount('');setNote('');setSuccess('Isplata je spremljena.');await load();
+          requestKey.current=key();setAmount('');setNote('');setSuccess("The payment has been saved.");await load();
         })} /></SectionCard>
-      <SectionCard title="Rad i isplate po danima">{data.entries.length===0?<Text style={styles.meta}>Nema rada ni isplata u razdoblju.</Text>:data.entries.map(entry=><View key={entry.id} style={styles.entry}>
+      <SectionCard title="Work and payments per day">{data.entries.length===0?<Text style={styles.meta}>There is no work or payments in the period.</Text>:data.entries.map(entry=><View key={entry.id} style={styles.entry}>
         <Text style={styles.heading}>{entry.date.split('-').reverse().join('.')} · {entry.description}</Text>
-        <Text style={styles.amount}>{entry.kind==='work'?`Zarađeno ${money(entry.earnedCents)}`:`Isplaćeno ${money(entry.paidCents)}`}</Text>
-        {entry.kind==='work'?<><Text style={styles.meta}>{entry.hours} h · {money(Math.round(Number(entry.rate!.rate)*100))} / {entry.rate!.pay_basis==='hourly'?'sat':entry.rate!.daily_mode==='full'?'dan':`${entry.rate!.daily_hours} h, razmjerno`}</Text>
-          {entry.logs.map(log=><Text style={styles.meta} key={log.id}>{log.project_name} · {log.start_time&&log.end_time?`${log.start_time.slice(0,5)} - ${log.end_time.slice(0,5)}${log.end_time<log.start_time?' (+1 dan)':''} · `:''}{log.hours} h{log.note?` · ${log.note}`:''}</Text>)}</>:<Text style={styles.meta}>{entry.payment?.note||'Bez napomene'}</Text>}
-        <Text style={styles.heading}>Saldo: {money(entry.balanceCents)}</Text>
-        {entry.payment?<Pill label="Poništi isplatu" onPress={()=>{setVoidId(voidId===entry.id?'':entry.id);setReason('');}} />:null}
-        {voidId===entry.id?<><Field label="Razlog poništavanja"><AppTextInput value={reason} onChangeText={setReason} placeholder="Npr. pogrešan iznos" maxLength={500} /></Field><PrimaryButton label="Potvrdi poništavanje" disabled={busy||!reason.trim()} onPress={()=>void run(async()=>{await change({action:'void',payment_id:entry.id,reason});setVoidId('');setSuccess('Isplata je poništena.');await load();})} /><Pill label="Odustani" onPress={()=>setVoidId('')} /></>:null}
+        <Text style={styles.amount}>{entry.kind==='work'?`Earned ${money(entry.earnedCents)}`:`Paid ${money(entry.paidCents)}`}</Text>
+        {entry.kind==='work'?<><Text style={styles.meta}>{entry.hours} h · {money(Math.round(Number(entry.rate!.rate)*100))} / {entry.rate!.pay_basis==='hourly'?"hour":entry.rate!.daily_mode==='full'?"day":`${entry.rate!.daily_hours} h, razmjerno`}</Text>
+          {entry.logs.map(log=><Text style={styles.meta} key={log.id}>{log.project_name} · {log.start_time&&log.end_time?`${log.start_time.slice(0,5)} - ${log.end_time.slice(0,5)}${log.end_time<log.start_time?' (+1 day)':''} ·`:''}{log.hours} h{log.note?` · ${log.note}`:''}</Text>)}</>:<Text style={styles.meta}>{entry.payment?.note||"No note"}</Text>}
+        <Text style={styles.heading}>Balance: {money(entry.balanceCents)}</Text>
+        {entry.payment?<Pill label="Cancel payment" onPress={()=>{setVoidId(voidId===entry.id?'':entry.id);setReason('');}} />:null}
+        {voidId===entry.id?<><Field label="Reason for cancellation"><AppTextInput value={reason} onChangeText={setReason} placeholder="For example wrong amount" maxLength={500} /></Field><PrimaryButton label="Confirm cancellation" disabled={busy||!reason.trim()} onPress={()=>void run(async()=>{await change({action:'void',payment_id:entry.id,reason});setVoidId('');setSuccess("The payment has been cancelled.");await load();})} /><Pill label="Cancel" onPress={()=>setVoidId('')} /></>:null}
       </View>)}</SectionCard>
-      <SectionCard title="Dogovorena satnica / dnevnica"><Pill label={showRate?'Sakrij dogovor':'Promijeni dogovor'} onPress={()=>setShowRate(!showRate)} />
-        {showRate?<><Text style={styles.meta}>Primjenjuje se od odabranog datuma. Raniji dogovor ostaje sačuvan. Za postojeću dnevnicu odaberi datum kad je počela vrijediti.</Text>
-          <View style={styles.row}><Pill label="Satnica" active={basis==='hourly'} onPress={()=>setBasis('hourly')} /><Pill label="Dnevnica" active={basis==='daily'} onPress={()=>setBasis('daily')} /></View>
-          <Field label={basis==='daily'?'EUR po danu':'EUR po satu'}><AppTextInput value={rate} onChangeText={setRate} keyboardType="decimal-pad" /></Field>
-          {basis==='daily'?<><View style={styles.row}><Pill label="Puna dnevnica" active={mode==='full'} onPress={()=>setMode('full')} /><Pill label="Razmjerno satima" active={mode==='proportional'} onPress={()=>setMode('proportional')} /></View>{mode==='proportional'?<Field label="Sati za jednu dnevnicu"><AppTextInput value={dayHours} onChangeText={setDayHours} keyboardType="decimal-pad" /></Field>:null}</>:null}
-          <Field label="Primjenjuje se od"><SettlementDatePicker label="Dogovor od datuma" value={effective} onChange={setEffective} /></Field>
-          <PrimaryButton label="Spremi dogovor" disabled={busy} onPress={()=>void run(async()=>{await change({action:'rate',pay_basis:basis,rate,daily_mode:mode,daily_hours:dayHours,effective_from:effective});setSuccess('Dogovorena cijena je spremljena.');await load();onUpdated();})} />
-          {data.rates.map(term=><Text key={term.effective_from} style={styles.meta}>{term.effective_from==='1900-01-01'?'Početni dogovor':`Od ${term.effective_from}`} · {money(Math.round(Number(term.rate)*100))} / {term.pay_basis==='daily'?'dan':'sat'}</Text>)}
+      <SectionCard title="Agreed hourly / daily wage"><Pill label={showRate?"Hide deal":"Change pay terms"} onPress={()=>setShowRate(!showRate)} />
+        {showRate?<><Text style={styles.meta}>It applies from the selected date. The earlier agreement remains preserved. For the existing daily allowance, select the date when it started to be valid.</Text>
+          <View style={styles.row}><Pill label="Hourly rate" active={basis==='hourly'} onPress={()=>setBasis('hourly')} /><Pill label="Diary" active={basis==='daily'} onPress={()=>setBasis('daily')} /></View>
+          <Field label={basis==='daily'?"EUR per day":"EUR per hour"}><AppTextInput value={rate} onChangeText={setRate} keyboardType="decimal-pad" /></Field>
+          {basis==='daily'?<><View style={styles.row}><Pill label="Full daily wage" active={mode==='full'} onPress={()=>setMode('full')} /><Pill label="Prorated by hours" active={mode==='proportional'} onPress={()=>setMode('proportional')} /></View>{mode==='proportional'?<Field label="Hours for one daily wage"><AppTextInput value={dayHours} onChangeText={setDayHours} keyboardType="decimal-pad" /></Field>:null}</>:null}
+          <Field label="It is applied from"><SettlementDatePicker label="Agreement from date" value={effective} onChange={setEffective} /></Field>
+          <PrimaryButton label="Save the deal" disabled={busy} onPress={()=>void run(async()=>{await change({action:'rate',pay_basis:basis,rate,daily_mode:mode,daily_hours:dayHours,effective_from:effective});setSuccess("The agreed price has been saved.");await load();onUpdated();})} />
+          {data.rates.map(term=><Text key={term.effective_from} style={styles.meta}>{term.effective_from==='1900-01-01'?"Initial agreement":`By ${term.effective_from}`} · {money(Math.round(Number(term.rate)*100))} / {term.pay_basis==='daily'?"day":"hour"}</Text>)}
         </>:null}</SectionCard>
-      {data.cancelledPayments.length?<SectionCard title="Poništene isplate">{data.cancelledPayments.map(p=><Text key={p.id} style={styles.meta}>{p.payment_date} · {formatCurrency(Number(p.amount))} · {p.cancellation_reason}</Text>)}</SectionCard>:null}
+      {data.cancelledPayments.length?<SectionCard title="Canceled payments">{data.cancelledPayments.map(p=><Text key={p.id} style={styles.meta}>{p.payment_date} · {formatCurrency(Number(p.amount))} · {p.cancellation_reason}</Text>)}</SectionCard>:null}
     </>:null}
   </View>;
 }

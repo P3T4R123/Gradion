@@ -35,31 +35,31 @@ export type MemberPermissions = Record<PermissionKey, boolean>;
 
 export const PERMISSION_LABELS: Record<PermissionKey, string> = {
   dashboard: "Dashboard",
-  notifications: "Notifikacije",
-  search: "Pretraga",
-  projects: "Projekti",
-  quick_entry: "Brzi unos",
-  cost_sheets: "Troškovnici",
-  situations: "Privremene situacije",
-  change_orders: "Aneksi",
-  alerts: "Upozorenja",
+  notifications: "Notifications",
+  search: "Search",
+  projects: "Projects",
+  quick_entry: "Quick entry",
+  cost_sheets: "Bills of quantities",
+  situations: "Progress certificates",
+  change_orders: "Change orders",
+  alerts: "Alerts",
   audit: "Audit",
-  expenses: "Troškovi",
-  income: "Prihodi",
-  workers: "Radnici",
-  work_logs: "Radni sati",
+  expenses: "Expenses",
+  income: "Income",
+  workers: "Workers",
+  work_logs: "Time logs",
   ai: "AI Assistant",
-  accounting_export: "Knjigovodstvo",
-  receipts: "Računi i fakture",
+  accounting_export: "Accounting",
+  receipts: "Invoices",
   export: "Export",
-  settings: "Postavke"
+  settings: "Settings"
 };
 
 export const PERMISSION_TEMPLATE_LABELS: Record<PermissionTemplateKey, string> = {
-  radnik_basic: "Radnik - osnovno",
-  voditelj_teren: "Voditelj - teren",
-  voditelj_ured: "Voditelj - ured",
-  admin_full: "Admin - puni pristup"
+  radnik_basic: "Worker - basic",
+  voditelj_teren: "Manager - field",
+  voditelj_ured: "Manager - office",
+  admin_full: "Admin - full access"
 };
 
 export function permissionColumnsSql() {

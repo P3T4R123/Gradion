@@ -1,8 +1,8 @@
 {
   "name": "Gradion",
   "short_name": "Gradion",
-  "description": "MVP za upravljanje projektima, troskovima i prihodima.",
-  "lang": "hr",
+  "description": "Construction project management, cost tracking, and billing.",
+  "lang": "en",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -3,7 +3,7 @@ export function todayIso() {
 }
 
 export function formatCurrency(value: number) {
-  return new Intl.NumberFormat("hr-HR", {
+  return new Intl.NumberFormat("en-GB", {
     style: "currency",
     currency: "EUR",
     minimumFractionDigits: 2,
@@ -12,16 +12,16 @@ export function formatCurrency(value: number) {
 }
 
 export function formatDateShort(value: string | null | undefined) {
-  if (!value) return "bez datuma";
-  return new Intl.DateTimeFormat("hr-HR", {
+  if (!value) return "undated";
+  return new Intl.DateTimeFormat("en-GB", {
     day: "2-digit",
     month: "2-digit",
   }).format(new Date(value));
 }
 
 export function formatDateLong(value: string | null | undefined) {
-  if (!value) return "bez datuma";
-  return new Intl.DateTimeFormat("hr-HR", {
+  if (!value) return "undated";
+  return new Intl.DateTimeFormat("en-GB", {
     day: "2-digit",
     month: "long",
     year: "numeric",

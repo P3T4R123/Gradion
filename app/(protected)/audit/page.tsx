@@ -20,24 +20,24 @@ function value(input: unknown) {
 }
 
 function userName(email: string | undefined, id: string) {
-  if (!email) return `Korisnik ${id.slice(0, 8)}`;
+  if (!email) return `User ${id.slice(0, 8)}`;
   return email.split("@")[0].replace(/[._-]+/g, " ").trim() || email;
 }
 
 function actionText(entity: string, action: string) {
   const actions: Record<string, string> = {
     create: "izradio/la", save: "uredio/la", update: "uredio/la", delete: "obrisao/la",
-    finalize: "zaključio/la", construction_book_save: "uredio/la građevinsku knjigu za",
-    upload_pdf: "učitao/la PDF za", set_paid: "označio/la plaćenim",
-    create_from_certificate: "izradio/la račun za", mark_paid: "označio/la plaćenim",
-    status_update: "promijenio/la status za", export_pdf: "izvezao/la PDF za"
+    finalize: "concluded", construction_book_save: "edited the construction log for",
+    upload_pdf: "uploaded PDF for", set_paid: "marked as paid",
+    create_from_certificate: "created an account for", mark_paid: "marked as paid",
+    status_update: "changed status for", export_pdf: "exported PDF for"
   };
   const entities: Record<string, string> = {
     progress_certificate: "situaciju", situation_comment: "komentar na situaciji",
-    legacy_situation_archive: "staru situaciju", project: "projekt", invoice: "račun",
-    expense: "trošak", income: "prihod", worker: "radnika", work_log: "radne sate",
-    cost_sheet: "troškovnik", asset: "opremu", change_order: "aneks",
-    material_price: "cijenu materijala"
+    legacy_situation_archive: "old progress certificate", project: "projekt", invoice: "account",
+    expense: "charge", income: "prihod", worker: "radnika", work_log: "working hours",
+    cost_sheet: "bill of quantities", asset: "opremu", change_order: "aneks",
+    material_price: "the price of the material"
   };
   return `${actions[action] ?? `napravio/la radnju „${action}” na`} ${entities[entity] ?? entity.replaceAll("_", " ")}`;
 }
@@ -76,11 +76,11 @@ export default async function AuditPage(props: { searchParams?: Promise<{ page?:
   return (
     <section className="space-y-5">
       <div>
-        <h2 className="section-title">Aktivnosti članova</h2>
-        <p className="section-subtitle">Tko je što napravio i kada. Prikaz je dostupan samo administratoru.</p>
+        <h2 className="section-title">Activities of members</h2>
+        <p className="section-subtitle">Who did what and when. View is available only to the administrator.</p>
       </div>
       <article className="card"><div className="table-wrap"><table className="app-table">
-        <thead><tr><th>Vrijeme</th><th>Član</th><th>Aktivnost</th><th>Detalji</th></tr></thead>
+        <thead><tr><th>Time</th><th>Member</th><th>Activity</th><th>Details</th></tr></thead>
         <tbody>
           {rows.map((row) => {
             const payload = row.payload ?? {};
@@ -91,27 +91,27 @@ export default async function AuditPage(props: { searchParams?: Promise<{ page?:
             const subject = situation
               ? `${value(situation.name)}${projectName ? ` · ${projectName}` : ""}`
               : row.entity === "progress_certificate" || row.entity === "situation_comment"
-                ? value(payload.name) || "obrisanu situaciju"
+                ? value(payload.name) || "deleted progress certificate"
                 : row.entity === "project" ? projects.get(row.entity_id ?? "") || value(payload.name)
                 : value(payload.title) || value(payload.invoice_no) || "";
             const href = situation ? `/situations/${situation.id}` : row.entity === "project" && projects.has(row.entity_id ?? "")
               ? `/projects/${row.entity_id}/overview` : null;
             return <tr key={row.id}>
-              <td className="whitespace-nowrap">{new Intl.DateTimeFormat("hr-HR", { dateStyle: "short", timeStyle: "medium", timeZone: "Europe/Zagreb" }).format(new Date(row.created_at))}</td>
+              <td className="whitespace-nowrap">{new Intl.DateTimeFormat("en-GB", { dateStyle: "short", timeStyle: "medium", timeZone: "Europe/Zagreb" }).format(new Date(row.created_at))}</td>
               <td className="font-medium text-slate-900">{userName(profiles.get(row.user_id), row.user_id)}</td>
               <td>{actionText(row.entity, row.action)}{subject ? ` „${subject}”` : ""}</td>
-              <td>{href ? <Link className="text-blue-700 underline" href={href}>Otvori</Link> : subject || "—"}</td>
+              <td>{href ? <Link className="text-blue-700 underline" href={href}>Open it</Link> : subject || "—"}</td>
             </tr>;
           })}
           {!error && rows.length === 0 ? <EmptyTableStateRow colSpan={4} /> : null}
-          {error ? <tr><td colSpan={4}>Aktivnosti se trenutno ne mogu učitati: {error.message}</td></tr> : null}
+          {error ? <tr><td colSpan={4}>Activities cannot be loaded at this time: {error.message}</td></tr> : null}
         </tbody>
       </table></div></article>
       <div className="flex items-center justify-between gap-4 text-sm">
-        <span>Stranica {page} od {totalPages} · ukupno {count ?? 0} zapisa</span>
+        <span>Page {page}of {totalPages}· in total {count ?? 0} records</span>
         <div className="flex gap-3">
-          {page > 1 ? <Link href={`/audit?page=${page - 1}`}>Noviji zapisi</Link> : null}
-          {page < totalPages ? <Link href={`/audit?page=${page + 1}`}>Stariji zapisi</Link> : null}
+          {page > 1 ? <Link href={`/audit?page=${page - 1}`}>Newest first</Link> : null}
+          {page < totalPages ? <Link href={`/audit?page=${page + 1}`}>Oldest first</Link> : null}
         </div>
       </div>
     </section>

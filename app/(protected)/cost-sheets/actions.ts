@@ -23,7 +23,7 @@ export async function createCostSheet(formData: FormData) {
   const templateKeyRaw = String(formData.get("template_key") ?? "").trim();
 
   if (!project_id || !name) {
-    redirect("/cost-sheets?error=Nedostaje+projekt+ili+naziv.");
+    redirect("/cost-sheets?error=Select+a+project+and+enter+a+name.");
   }
 
   const { data: created, error } = await supabase
@@ -41,11 +41,11 @@ export async function createCostSheet(formData: FormData) {
   if (error) {
     const isRlsError = error.message.toLowerCase().includes("row-level security policy");
     const hint = error.message.includes("does not exist")
-      ? " Pokreni migraciju db/migrations/20260213_cost_sheets.sql u Supabase SQL Editoru."
+      ? " Run migration db/migrations/20260213_cost_sheets.sql in Supabase SQL Editor."
       : isRlsError
-      ? " Nemaš pravo za kreiranje troškovnika (admin policy). Provjeri profiles.role i RLS policy."
+      ? " You do not have the right to create an invoice (admin policy). Check profiles.role and RLS policy."
       : "";
-    redirect(`/cost-sheets?error=${encodeURIComponent(`Neuspjelo kreiranje troškovnika: ${error.message}.${hint}`)}`);
+    redirect(`/cost-sheets?error=${encodeURIComponent(`Failed to create bill of quantities: ${error.message}. ${hint}`)}`);
   }
 
   if (created?.id && isCostSheetTemplateKey(templateKeyRaw)) {
@@ -55,7 +55,7 @@ export async function createCostSheet(formData: FormData) {
       if (templateError) {
         redirect(
           `/cost-sheets?error=${encodeURIComponent(
-            `Troškovnik je kreiran, ali template nije upisan: ${templateError.message}`
+            `The bill of quantities was created, but the template was not entered: ${templateError.message}`
           )}`
         );
       }
@@ -66,11 +66,11 @@ export async function createCostSheet(formData: FormData) {
   revalidatePath("/projects");
 
   if (created?.id) {
-    await setSuccessToast("Troškovnik je spremljen.");
+    await setSuccessToast("The bill has been saved.");
     redirect(`/cost-sheets/${created.id}`);
   }
 
-  redirect("/cost-sheets?error=Nepoznata+greska+pri+kreiranju+troškovnika.");
+  redirect("/cost-sheets?error=Could+not+create+the+bill+of+quantities.");
 }
 
 export async function deleteCostSheet(formData: FormData) {
@@ -80,7 +80,7 @@ export async function deleteCostSheet(formData: FormData) {
   if (!id) return;
 
   await supabase.from("cost_sheets").delete().eq("id", id);
-  await setSuccessToast("Troškovnik je obrisan.");
+  await setSuccessToast("The bill has been deleted.");
   revalidatePath("/cost-sheets");
   revalidatePath("/projects");
 }
@@ -174,5 +174,5 @@ export async function duplicateCostSheet(formData: FormData) {
 
   revalidatePath("/cost-sheets");
   revalidatePath("/projects");
-  await setSuccessToast("Troškovnik je dupliciran.");
+  await setSuccessToast("The bill of costs is duplicated.");
 }

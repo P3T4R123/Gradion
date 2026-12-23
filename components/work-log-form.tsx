@@ -20,13 +20,13 @@ export function WorkLogForm({ action, className, resetOnSuccess = false, childre
       await action(data);
       if (resetOnSuccess) form.reset();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Unos nije spremljen. Pokušaj ponovno.");
+      setError(reason instanceof Error ? reason.message : "Entry not saved. Try again.");
     } finally { setPending(false); }
   }
 
   return <form onSubmit={submit} className={className} aria-busy={pending}>
     <fieldset disabled={pending} className="contents">{children}</fieldset>
-    {pending ? <p role="status" className="small">Spremanje…</p> : null}
+    {pending ? <p role="status" className="small">Saving…</p> : null}
     {error ? <p role="alert" className="field-inline-error">{error}</p> : null}
   </form>;
 }

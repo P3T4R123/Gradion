@@ -62,7 +62,7 @@ export async function GET(
       return NextResponse.json({
         entries: [],
         setupRequired: true,
-        message: "Nedostaje migracija construction_book_entries."
+        message: "Missing construction_book_entries migration."
       });
     }
     return NextResponse.json({ error: error.message }, { status: 500 });
@@ -112,7 +112,7 @@ export async function PUT(
 
   if (certificateError || !certificate) {
     return NextResponse.json(
-      { error: certificateError?.message ?? "Situacija nije pronađena." },
+      { error: certificateError?.message ?? "No progress certificate found." },
       { status: 404 }
     );
   }
@@ -133,7 +133,7 @@ export async function PUT(
     const invalid = itemIds.find((itemId) => !validIds.has(itemId));
     if (invalid) {
       return NextResponse.json(
-        { error: `Stavka ne pripada odabranom troškovniku: ${invalid}` },
+        { error: `The item does not belong to the selected bill of quantities: ${invalid}` },
         { status: 400 }
       );
     }

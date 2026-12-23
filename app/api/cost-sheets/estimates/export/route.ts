@@ -73,8 +73,8 @@ function categoryPrefix(code: string, fallbackOrder: number) {
 }
 
 function categorySummaryLabel(code: string | null, description: string | null, fallbackOrder: number) {
-  const desc = String(description ?? "Kategorija").trim().toUpperCase();
-  return `${categoryPrefix(String(code ?? ""), fallbackOrder)} ${desc} UKUPNO:`;
+  const desc = String(description ?? "Category").trim().toUpperCase();
+  return ` ${categoryPrefix(String(code ?? ""), fallbackOrder)} ${desc} TOTAL:`;
 }
 
 function buildCategoryMap(items: CostSheetItemRow[]) {
@@ -233,7 +233,7 @@ export async function GET(request: Request) {
       row.id,
       {
         id: row.id,
-        name: String(row.name ?? "").trim() || "Materijal",
+        name: String(row.name ?? "").trim() || "Material",
         iconKey: String(row.icon_key ?? "").trim() || "generic",
         unit: String(row.unit ?? "").trim() || "kom",
         unitPrice: Math.max(0, toNumber(row.unit_price)),
@@ -296,7 +296,7 @@ export async function GET(request: Request) {
       return {
         line_no: Number(row.position ?? 0),
         code: displayCode || "-",
-        description: String(row.description ?? "").trim() || "Stavka",
+        description: String(row.description ?? "").trim() || "Item",
         unit: String(row.unit ?? "kom"),
         planned_qty: plannedQty,
         unit_price: unitPrice,
@@ -311,7 +311,7 @@ export async function GET(request: Request) {
         predicted_margin: predictedMargin,
         note: estimate?.note ?? "",
         category_order: categoryInfo?.order ?? 999,
-        category_label: categoryInfo?.summaryLabel ?? "OSTALO UKUPNO:",
+        category_label: categoryInfo?.summaryLabel ?? "OTHER TOTAL:",
         material_catalog_id: materialCatalogId
       };
     })
@@ -378,7 +378,7 @@ export async function GET(request: Request) {
   }
   const bomRows = Array.from(bomMap.values()).sort((a, b) => a.material.localeCompare(b.material));
 
-  const baseName = safeFilename(`${sheet.name}-predvideni-trosak`);
+  const baseName = safeFilename(` ${sheet.name} -estimated-cost`);
 
   if (format === "csv") {
     const csvRows = lineRows.map((row) => ({
@@ -468,7 +468,7 @@ export async function GET(request: Request) {
   ]);
 
   XLSX.utils.book_append_sheet(workbook, headerSheet, "HEADER");
-  XLSX.utils.book_append_sheet(workbook, linesSheet, "STAVKE");
+  XLSX.utils.book_append_sheet(workbook, linesSheet, "ITEMS");
   XLSX.utils.book_append_sheet(workbook, recapSheet, "REKAP");
   XLSX.utils.book_append_sheet(workbook, bomSheet, "BOM");
   XLSX.utils.book_append_sheet(workbook, summarySheet, "SUMMARY");

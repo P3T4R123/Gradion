@@ -102,40 +102,40 @@ function buildMockAnalysis(question: string, dataset: BusinessDataset, reason?: 
   const topCategory = dataset.expensesByCategory[0];
   const gaps =
     dataset.dataGaps.length > 0
-      ? [`Nedostaju podaci: ${dataset.dataGaps.join(" | ")}.`]
-      : ["Svi ključni izvori podataka u odabranom rasponu su dostupni."];
+      ? [`Missing data: ${dataset.dataGaps.join(" | ")}.`]
+      : ["All key data sources in the selected range are available."];
 
   return {
     source: "Mock",
     summary: reason
-      ? `[Mock] AI analiza je pokrenuta bez OpenClaw konekcije (${reason}).`
-      : "[Mock] AI analiza je pokrenuta bez OpenClaw konekcije.",
+      ? `[Mock] AI analysis started without OpenClaw connection ( ${reason} ).`
+      : "[Mock] AI analysis started without OpenClaw connection.",
     metrics: [
-      `Prihod: ${dataset.totals.income.toFixed(2)} EUR`,
-      `Opći troškovi: ${dataset.totals.overheadExpenses.toFixed(2)} EUR`,
-      `Trošak (ukupno): ${dataset.totals.totalCost.toFixed(2)} EUR`,
+      `Income: ${dataset.totals.income.toFixed(2)} EUR`,
+      `General expenses: ${dataset.totals.overheadExpenses.toFixed(2)} EUR`,
+      `Cost (total): ${dataset.totals.totalCost.toFixed(2)} EUR`,
       `Profit: ${dataset.totals.profit.toFixed(2)} EUR`,
-      `Profitna marža: ${dataset.totals.profitMarginPct.toFixed(1)}%`
+      `Profit margin: ${dataset.totals.profitMarginPct.toFixed(1)} %`
     ],
     findings: [
       topProject
-        ? `Najprofitabilniji projekt je ${topProject.name} s profitom ${topProject.profit.toFixed(2)} EUR.`
-        : "Nema projekata s dovoljno podataka za rangiranje profitabilnosti.",
+        ? `The most profitable project is ${topProject.name} with a profit of ${topProject.profit.toFixed(2)} EUR.`
+        : "There are no projects with sufficient data to rank profitability.",
       topCategory
-        ? `Najveći troškovni pritisak je kategorija '${topCategory.category}' (${topCategory.amount.toFixed(2)} EUR; ${topCategory.sharePct.toFixed(1)}%).`
-        : "Nema evidentiranih troškova po kategorijama u odabranom periodu.",
+        ? `The biggest cost pressure is the category '${topCategory.category}' (${topCategory.amount.toFixed(2)} EUR; ${topCategory.sharePct.toFixed(1)} %).`
+        : "There are no recorded costs by category in the selected period.",
       ...gaps
     ],
     recommendations: [
-      "Uvedi tjedni pregled top 3 kategorije troška i vlasnika svake mjere.",
-      "Za kategorije s najvećim udjelom troška napravi limit i prag upozorenja (+20% tjedno).",
-      "Kod projekata s niskom maržom odradi replan satnica i materijala prije sljedeće faze.",
-      "Standardiziraj unos troškova po kategorijama i projektima kako bi usporedbe bile precizne.",
-      "Zatvori podatkovne rupe (work_logs/materials) da AI može davati preciznije preporuke."
+      "Introduce a weekly overview of the top 3 cost categories and the owner of each measure.",
+      "For the categories with the largest share of the cost, create a limit and warning threshold (+20% per week).",
+      "For projects with a low margin, do a replan of hourly rates and materials before the next phase.",
+      "Standardize cost entry by category and project to make comparisons accurate.",
+      "Close data holes (work_logs/materials) so AI can make more accurate recommendations."
     ],
     follow_up_questions: [
-      `Želiš li usporedbu top projekata za ${dataset.timeRange.label} prema marži i apsolutnom profitu?`,
-      `Želiš li dodatnu analizu za pitanje: ${question}?`
+      `Do you want to compare the top projects for ${dataset.timeRange.label} by margin and absolute profit?`,
+      `Do you want additional analysis for the question: ${question} ?`
     ]
   };
 }
@@ -184,7 +184,7 @@ export async function runBusinessAnalysis(
           {
             role: "system",
             content:
-              "Ti si poslovni AI asistent za građevinsku firmu. Odgovaraj na hrvatskom i vrati JSON sa summary, metrics, findings, recommendations i follow_up_questions."
+              "You are a business AI assistant for a construction company. Answer in Croatian and return JSON with summary, metrics, findings, recommendations and follow_up_questions."
           },
           {
             role: "user",
@@ -201,6 +201,6 @@ export async function runBusinessAnalysis(
     }
     return normalizeAnalysis(responseText, fallback);
   } catch {
-    return buildMockAnalysis(question, dataset, "Greška pri pozivu OpenClaw servisa");
+    return buildMockAnalysis(question, dataset, "Error when calling OpenClaw service");
   }
 }

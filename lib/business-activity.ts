@@ -70,20 +70,20 @@ export async function getBusinessActivity(limit = 40): Promise<BusinessActivity[
       const project = projectName(situation?.projects);
       return {
         id: `activity-${row.id}`,
-        title: row.action === "create" ? `Izrađena je situacija ${name}` : `Zaključena je situacija ${name}`,
-        message: project ? `Projekt: ${project}` : "Situacija",
+        title: row.action === "create" ? `The progress certificate ${name} has been created` : `Progress certificate ${name} is closed`,
+        message: project ? `Project: ${project}` : "Progress certificate",
         link: situation ? `/situations/${situation.id}` : null,
         created_at: row.created_at
       };
     }
 
     const invoice = row.entity_id ? invoiceById.get(row.entity_id) : null;
-    const number = label(invoice?.invoice_no) || label(payload.invoice_no) || "račun";
+    const number = label(invoice?.invoice_no) || label(payload.invoice_no) || "account";
     const project = projectName(invoice?.projects);
     return {
       id: `activity-${row.id}`,
-      title: row.action === "mark_paid" ? `Naplaćen je račun ${number}` : `Izdan je račun ${number}`,
-      message: project ? `Projekt: ${project}` : "Izlazni račun",
+      title: row.action === "mark_paid" ? `Account ${number} has been charged` : `Account ${number} has been issued`,
+      message: project ? `Project: ${project}` : "Exit account",
       link: invoice ? `/receipts/${invoice.id}` : null,
       created_at: row.created_at
     };

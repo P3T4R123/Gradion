@@ -42,7 +42,7 @@ export async function createChangeOrder(formData: FormData) {
     payload: { project_id, title, amount, status }
   });
 
-  await setSuccessToast("Aneks je spremljen.");
+  await setSuccessToast("The change order has been saved.");
   revalidatePath("/change-orders");
   revalidatePath("/dashboard");
 }
@@ -79,7 +79,7 @@ export async function updateChangeOrder(formData: FormData) {
     payload: { title, amount, status }
   });
 
-  await setSuccessToast("Aneks je spremljen.");
+  await setSuccessToast("The change order has been saved.");
   revalidatePath("/change-orders");
   revalidatePath("/dashboard");
 }
@@ -98,7 +98,7 @@ export async function deleteChangeOrder(formData: FormData) {
     entityId: id,
     action: "delete"
   });
-  await setSuccessToast("Aneks je obrisan.");
+  await setSuccessToast("The change order has been deleted.");
   revalidatePath("/change-orders");
   revalidatePath("/dashboard");
 }

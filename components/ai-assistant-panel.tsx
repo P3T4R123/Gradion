@@ -37,10 +37,10 @@ type AiEntry = {
 };
 
 const quickPrompts = [
-  "Mjesečni pregled",
-  "Top projekti po profitu",
-  "Troškovi po kategoriji",
-  "Upozorenja: nagli rast troškova"
+  "Monthly review",
+  "Top projects by profit",
+  "Costs per category",
+  "Warnings: sharp rise in costs"
 ];
 
 function createEntryId() {
@@ -96,7 +96,7 @@ export function AIAssistantPanel() {
       };
       setHistory((prev) => [entry, ...prev].slice(0, 8));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Dogodila se greška.");
+      setError(err instanceof Error ? err.message : "An error occurred.");
     } finally {
       setIsRunning(false);
     }
@@ -107,8 +107,7 @@ export function AIAssistantPanel() {
       <article className="card space-y-4">
         <div>
           <h2 className="section-title">AI Assistant (OpenClaw)</h2>
-          <p className="section-subtitle">
-            Admin analiza profitabilnosti, troškova i poslovnih preporuka.
+          <p className="section-subtitle">Admin analysis of profitability, costs and business recommendations.
           </p>
         </div>
 
@@ -127,11 +126,11 @@ export function AIAssistantPanel() {
 
         <div className="grid gap-3 md:grid-cols-[1fr_220px]">
           <label className="field">
-            <span>Pitanje</span>
+            <span>Question</span>
             <textarea
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
-              placeholder="Npr. Koji projekti imaju najveći profit i zašto?"
+              placeholder="For example Which projects have the highest profit and why?"
             />
           </label>
 
@@ -142,9 +141,9 @@ export function AIAssistantPanel() {
                 value={preset}
                 onChange={(e) => setPreset((e.target.value as RangePreset) || "30d")}
               >
-                <option value="7d">Zadnjih 7 dana</option>
-                <option value="30d">Zadnjih 30 dana</option>
-                <option value="90d">Zadnjih 90 dana</option>
+                <option value="7d">Last 7 days</option>
+                <option value="30d">Last 30 days</option>
+                <option value="90d">Last 90 days</option>
                 <option value="custom">Custom</option>
               </select>
             </label>
@@ -152,7 +151,7 @@ export function AIAssistantPanel() {
             {preset === "custom" ? (
               <>
                 <label className="field">
-                  <span>Od</span>
+                  <span>Of</span>
                   <input
                     type="date"
                     value={customFrom}
@@ -173,11 +172,10 @@ export function AIAssistantPanel() {
         </div>
 
         <div className="row-between">
-          <p className="small">
-            Rezultati su bazirani na agregatima iz baze, bez slanja osjetljivih ključeva u browser.
+          <p className="small">The results are based on aggregates from the database, without sending sensitive keys to the browser.
           </p>
           <button type="button" disabled={!canRun || isRunning} onClick={runAnalysis}>
-            {isRunning ? "Analiziram..." : "Run analysis"}
+            {isRunning ? "Analyzing..." : "Run analysis"}
           </button>
         </div>
 
@@ -186,14 +184,14 @@ export function AIAssistantPanel() {
 
       {history.length === 0 ? (
         <article className="card">
-          <p className="small">Još nema AI odgovora. Pokreni prvu analizu.</p>
+          <p className="small">No AI response yet. Start the first analysis.</p>
         </article>
       ) : null}
 
       {history.map((entry) => (
         <article key={entry.id} className="card space-y-4">
           <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-            <p className="text-sm font-medium text-slate-700">Pitanje</p>
+            <p className="text-sm font-medium text-slate-700">Question</p>
             <p className="mt-1 text-sm text-slate-800">{entry.question}</p>
           </div>
 
@@ -240,7 +238,7 @@ export function AIAssistantPanel() {
 
           {entry.analysis.follow_up_questions?.length > 0 ? (
             <div>
-              <h4 className="text-sm font-semibold text-slate-900">Follow-up pitanja</h4>
+              <h4 className="text-sm font-semibold text-slate-900">Follow-up questions</h4>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
                 {entry.analysis.follow_up_questions.map((item, idx) => (
                   <li key={`${entry.id}-follow-up-${idx}`}>{item}</li>
@@ -252,11 +250,10 @@ export function AIAssistantPanel() {
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
             <h4 className="text-sm font-semibold text-slate-900">Data used</h4>
             <p className="small mt-1">{entry.meta.timeRange.label}</p>
-            <p className="small mt-1">
-              Tablice: {entry.meta.dataUsed.tables.length > 0 ? entry.meta.dataUsed.tables.join(", ") : "-"}
+            <p className="small mt-1">Tables: {entry.meta.dataUsed.tables.length > 0 ? entry.meta.dataUsed.tables.join(", ") : "-"}
             </p>
             <p className="small mt-1">
-              Filteri: {entry.meta.dataUsed.filters.length > 0 ? entry.meta.dataUsed.filters.join(", ") : "-"}
+              Filters: {entry.meta.dataUsed.filters.length > 0 ? entry.meta.dataUsed.filters.join(", ") : "-"}
             </p>
           </div>
         </article>

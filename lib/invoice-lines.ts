@@ -30,7 +30,7 @@ export function invoiceLinesFromRecap(
     if (item.item_type === "category") {
       currentCategory = item.id;
       categoryByItem.set(item.id, item.id);
-      labelByCategory.set(item.id, `${item.code ? `${item.code} ` : ""}${item.description || "Grupa radova"}`.trim());
+      labelByCategory.set(item.id, `${item.code ? `${item.code}` : ""}${item.description || "Grupa radova"}`.trim());
       orderedCategories.push(item.id);
     } else if (item.item_type === "subitem" && item.parent_item_id) {
       categoryByItem.set(item.id, categoryByItem.get(item.parent_item_id) ?? currentCategory);
@@ -53,7 +53,7 @@ export function invoiceLinesFromRecap(
     .map((id) => ({ id, sourceCents: totals.get(id) ?? 0 }));
   const sourceTotal = groups.reduce((sum, group) => sum + group.sourceCents, 0);
   if (!sourceTotal || !groups.length) {
-    return [{ description: fallbackDescription || "Građevinski radovi prema situaciji", amountCents: invoiceNetCents }];
+    return [{ description: fallbackDescription || "Construction works according to the progress certificate", amountCents: invoiceNetCents }];
   }
 
   let remaining = invoiceNetCents;
@@ -64,7 +64,7 @@ export function invoiceLinesFromRecap(
     remaining -= amountCents;
     return {
       description: group.id === ungrouped
-        ? "Ostali radovi prema rekapitulaciji"
+        ? "Other work from the summary"
         : labelByCategory.get(group.id) ?? "Grupa radova",
       amountCents
     };

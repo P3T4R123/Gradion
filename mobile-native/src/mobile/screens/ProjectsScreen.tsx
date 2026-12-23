@@ -54,7 +54,7 @@ export function ProjectsScreen({
         const { data } = await supabase.auth.getSession();
         const accessToken = data.session?.access_token;
         if (!accessToken) {
-          Alert.alert("Sesija je istekla", "Prijavi se ponovno pa pokušaj otvoriti dokument.");
+          Alert.alert("Sesija je istekla", "Log in again and try to open the document.");
           return;
         }
 
@@ -72,7 +72,7 @@ export function ProjectsScreen({
         });
 
         if (!(await Sharing.isAvailableAsync())) {
-          Alert.alert("Dokument je preuzet", `Datoteka je spremljena u privremenu memoriju: ${downloaded.name}`);
+          Alert.alert("The document has been downloaded", `File has been cached: ${downloaded.name}`);
           return;
         }
 
@@ -80,7 +80,7 @@ export function ProjectsScreen({
           mimeType: extension === "xlsx"
             ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             : "application/pdf",
-          dialogTitle: `Otvori ${document.title}`,
+          dialogTitle: `Open ${document.title}`,
         });
         return;
       }
@@ -96,35 +96,35 @@ export function ProjectsScreen({
 
       const supported = await Linking.canOpenURL(url);
       if (!supported) {
-        Alert.alert("Ne mogu otvoriti dokument", "Mobitel nema aplikaciju za otvaranje ovog linka.");
+        Alert.alert("I can't open the document", "The mobile phone does not have an application to open this link.");
         return;
       }
       await Linking.openURL(url);
     } catch (error) {
       const message = error instanceof Error && error.message.includes("403")
-        ? "Nemaš dozvolu za ovaj dokument ili je sesija istekla. Prijavi se ponovno."
-        : "Pokušaj ponovno ili otvori dokument iz web aplikacije.";
-      Alert.alert("Ne mogu otvoriti dokument", message);
+        ? "You do not have permission for this document or the session has expired. Log in again."
+        : "Try again or open the document from the web application.";
+      Alert.alert("I can't open the document", message);
     }
   }
 
   return (
     <View style={styles.container}>
       <ScreenHeader
-        eyebrow="Terenski pregled"
-        title="Projekti"
-        subtitle="Pretrazi aktivne projekte i otvori sazetak bez desktop tablica."
+        eyebrow="Field inspection"
+        title="Projects"
+        subtitle="Search active projects and open a summary without desktop tables."
       />
 
       <AppTextInput
-        placeholder="Pretrazi po nazivu ili klijentu"
+        placeholder="Search by name or client"
         value={query}
         onChangeText={onQueryChange}
       />
 
       <View style={styles.projectList}>
         {projects.length === 0 ? (
-          <EmptyState title="Nema rezultata" subtitle="Probaj drugi pojam ili provjeri imas li aktivne projekte." />
+          <EmptyState title="No results" subtitle="Try another search or check your active projects." />
         ) : (
           projects.map((project) => (
             <Pressable key={project.id} style={styles.projectCard} onPress={() => onOpenProject(project)}>
@@ -136,21 +136,20 @@ export function ProjectsScreen({
                 <Text style={styles.projectTitle}>{project.name}</Text>
                 <Pill label={project.status} active={project.status === "aktivan"} />
               </View>
-              <Text style={styles.projectSubtitle}>{project.client || "Bez klijenta"}</Text>
+              <Text style={styles.projectSubtitle}>{project.client || "No client"}</Text>
                     <View style={styles.progressBlock}>
                       <View style={styles.progressLabels}>
-                        <Text style={styles.progressLabel}>Izvedeno {pct(projectFinancials?.executionPct ?? 0)}</Text>
+                        <Text style={styles.progressLabel}>Completed work {pct(projectFinancials?.executionPct ?? 0)}</Text>
                         <Text style={styles.progressValue}>
                           {formatCurrency(projectFinancials?.executedNet ?? 0)}
                         </Text>
                       </View>
                       <ProgressBar value={projectFinancials?.executionPct ?? 0} />
                     </View>
-              <Text style={styles.projectMeta}>
-                      Preostalo: {formatCurrency(projectFinancials?.remainingToBill ?? project.contract_value ?? 0)}
+              <Text style={styles.projectMeta}>Remaining: {formatCurrency(projectFinancials?.remainingToBill ?? project.contract_value ?? 0)}
                     </Text>
                     <Text style={styles.projectMeta}>
-                Start: {formatDateLong(project.start_date)} · Ugovor: {formatCurrency(project.contract_value || 0)}
+                Start: {formatDateLong(project.start_date)}· Contract: {formatCurrency(project.contract_value || 0)}
               </Text>
                   </>
                 );
@@ -163,23 +162,23 @@ export function ProjectsScreen({
       <Modal visible={Boolean(selectedProject)} animationType="slide" onRequestClose={onCloseProject}>
         <ScrollView style={styles.modalScreen} contentContainerStyle={styles.modalContent}>
           <ScreenHeader
-            eyebrow="Detalj projekta"
+            eyebrow="Project detail"
             title={selectedProject?.name ?? ""}
-            subtitle={selectedProject?.client || "Bez klijenta"}
-            rightAction={<Pill label="Zatvori" onPress={onCloseProject} />}
+            subtitle={selectedProject?.client || "No client"}
+            rightAction={<Pill label="Close" onPress={onCloseProject} />}
           />
 
-          <SectionCard title="Osnovno">
+          <SectionCard title="Basic">
             <View style={styles.detailStats}>
-              <StatCard label="Ugovor" value={formatCurrency(selectedProject?.contract_value || 0)} />
+              <StatCard label="Contract" value={formatCurrency(selectedProject?.contract_value || 0)} />
               <StatCard
-                label="Izvedeno"
+                label="Completed work"
                 value={formatCurrency(selectedFinancials?.executedNet ?? 0)}
                 meta={pct(selectedFinancials?.executionPct ?? 0)}
                 tone="ink"
               />
               <StatCard
-                label="Preostalo"
+                label="Remaining"
                 value={formatCurrency(selectedFinancials?.remainingToBill ?? selectedProject?.contract_value ?? 0)}
                 tone="accent"
               />
@@ -191,14 +190,14 @@ export function ProjectsScreen({
 
           <SectionCard>
             <Pressable style={styles.collapsibleHeader} onPress={() => setUnfinishedOpen((open) => !open)} accessibilityRole="button" accessibilityState={{ expanded: unfinishedOpen }}>
-              <Text style={styles.collapsibleTitle}>Nedovrsene stavke</Text>
-              <Text style={styles.collapsibleToggle}>{unfinishedOpen ? "Sakrij" : "Otvori"}</Text>
+              <Text style={styles.collapsibleTitle}>Incomplete items</Text>
+              <Text style={styles.collapsibleToggle}>{unfinishedOpen ? "Hide" : "Open it"}</Text>
             </Pressable>
             {unfinishedOpen ? <>
             {unfinishedItems.length === 0 ? (
               <EmptyState
-                title="Nema nedovršenih stavki"
-                subtitle="Sve su stavke izvedene ili skrivene."
+                title="There are no unfinished items"
+                subtitle="All items are displayed or hidden."
               />
             ) : (
               <View style={styles.todoList}>
@@ -209,13 +208,13 @@ export function ProjectsScreen({
                       <Text style={styles.todoTitle}>{item.description}</Text>
                       <Text style={styles.todoSubtitle}>{item.sheet_name}</Text>
                       <Text style={styles.todoMeta}>
-                        {item.display_code} · preostalo {item.remaining_quantity.toLocaleString("hr-HR")} {item.unit}
+                        {item.display_code}· remaining {item.remaining_quantity.toLocaleString("en-GB")} {item.unit}
                         {item.remaining_amount > 0 ? ` · ${formatCurrency(item.remaining_amount)}` : ""}
                       </Text>
                     </View>
                     <Pressable
                       accessibilityRole="button"
-                      accessibilityLabel={`Sakrij nedovršenu stavku ${item.description}`}
+                      accessibilityLabel={`Hide unfinished item ${item.description}`}
                       hitSlop={10}
                       style={({ pressed }) => [styles.todoDismiss, pressed ? styles.todoDismissPressed : null]}
                       onPress={() => onDismissUnfinishedItem(item.id)}
@@ -228,15 +227,15 @@ export function ProjectsScreen({
             )}
             {unfinishedDocument ? (
               <Pressable style={styles.pdfButton} onPress={() => openDocument(unfinishedDocument)}>
-                <Text style={styles.pdfButtonText}>Izvezi PDF</Text>
+                <Text style={styles.pdfButtonText}>Export PDF</Text>
               </Pressable>
             ) : null}
             </> : null}
           </SectionCard>
 
-          <SectionCard title="Dokumenti">
+          <SectionCard title="Documents">
             {regularDocuments.length === 0 ? (
-              <EmptyState title="Nema dokumenata" subtitle="Za ovaj projekt jos nema dostupnih PDF/export dokumenata." />
+              <EmptyState title="No documents" subtitle="There are no PDF/export documents available for this project yet." />
             ) : (
               <View style={styles.documentList}>
                 {regularDocuments.map((document) => (
@@ -249,7 +248,7 @@ export function ProjectsScreen({
                       <Text style={styles.documentSubtitle}>{document.subtitle}</Text>
                     </View>
                     <Pressable style={styles.documentButton} onPress={() => openDocument(document)}>
-                      <Text style={styles.documentButtonText}>Otvori / preuzmi</Text>
+                      <Text style={styles.documentButtonText}>Open / download</Text>
                     </Pressable>
                   </View>
                 ))}
@@ -257,9 +256,9 @@ export function ProjectsScreen({
             )}
           </SectionCard>
 
-          <SectionCard title="Zadnji troskovi">
+          <SectionCard title="Last expenses">
             {projectExpenses.length === 0 ? (
-              <EmptyState title="Nema troskova" subtitle="Ovaj projekt jos nema mobilno vidljive troskove." />
+              <EmptyState title="There are no costs" subtitle="This project does not yet have mobile visible costs." />
             ) : (
               <View style={styles.detailList}>
                 {projectExpenses.slice(0, 6).map((expense) => (
@@ -273,9 +272,9 @@ export function ProjectsScreen({
             )}
           </SectionCard>
 
-          <SectionCard title="Zadnji sati">
+          <SectionCard title="The last hours">
             {projectLogs.length === 0 ? (
-              <EmptyState title="Nema satnica" subtitle="Za ovaj projekt joÅ¡ nema zadnjih unosa sati." />
+              <EmptyState title="There are no hourly rates" subtitle="There are no recent hours entries for this project yet." />
             ) : (
               <View style={styles.detailList}>
                 {projectLogs.slice(0, 6).map((log) => (

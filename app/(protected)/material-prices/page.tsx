@@ -80,25 +80,21 @@ export default async function MaterialPricesPage() {
 
         <div className="row-between">
           <div>
-            <h2 className="section-title">Cijene materijala</h2>
-            <p className="section-subtitle">
-              Katalog materijala za auto-izracun u predvidenim troskovima i BOM izvjestaju.
+            <h2 className="section-title">Material prices</h2>
+            <p className="section-subtitle">Catalog of materials for auto-calculation in estimated costs and BOM report.
             </p>
           </div>
           <div className="row">
-            <Link href="/cost-sheets/estimates" className="button secondary">
-              Predvideni trosak
+            <Link href="/cost-sheets/estimates" className="button secondary">Estimated cost
             </Link>
-            <Link href="/cost-sheets" className="button secondary">
-              Troskovnici
+            <Link href="/cost-sheets" className="button secondary">Bills of quantities
             </Link>
           </div>
         </div>
 
         {error ? (
           <article className="card border border-red-200 bg-red-50">
-            <p className="danger">
-              Tablica kataloga materijala nije dostupna ({error.message}). Pokreni DB migracije:
+            <p className="danger">The material catalog table is not available ({error.message}). Start DB migrations:
               <code className="ml-1">20260312_material_price_catalog.sql</code>
               <code className="ml-1">20260312_material_price_catalog_supplier_source.sql</code>
               <code className="ml-1">20260312_material_price_catalog_pieces_unit.sql</code>
@@ -109,19 +105,19 @@ export default async function MaterialPricesPage() {
 
         <div className="stat-grid">
           <article className="stat-card">
-            <p className="stat-label">Ukupno materijala</p>
+            <p className="stat-label">Total material</p>
             <p className="stat-value">{(rows ?? []).length}</p>
-            <p className="stat-meta">Ukupno unosa u katalogu</p>
+            <p className="stat-meta">Total catalog entries</p>
           </article>
           <article className="stat-card">
-            <p className="stat-label">Aktivni materijali</p>
+            <p className="stat-label">Active materials</p>
             <p className="stat-value">{activeCount}</p>
-            <p className="stat-meta">Aktivni za odabir u procjenama</p>
+            <p className="stat-meta">Active for selection in assessments</p>
           </article>
           <article className="stat-card">
-            <p className="stat-label">Neaktivni materijali</p>
+            <p className="stat-label">Inactive materials</p>
             <p className="stat-value">{inactiveCount}</p>
-            <p className="stat-meta">Povijesni zapisi</p>
+            <p className="stat-meta">Historical records</p>
           </article>
         </div>
 
@@ -134,25 +130,25 @@ export default async function MaterialPricesPage() {
 
       <article className="card w-full max-w-5xl">
         <div className="mb-3">
-          <h3 className="section-title">Katalog materijala</h3>
-          <p className="section-subtitle">Materijali koje biras u tabu Predvideni trosak.</p>
+          <h3 className="section-title">Catalog of materials</h3>
+          <p className="section-subtitle">The materials you choose in the Estimated cost tab.</p>
         </div>
         <div className="table-wrap">
           <table className="app-table min-w-[1760px]">
             <thead>
               <tr>
-                <th>Ikona</th>
-                <th>Naziv</th>
-                <th>JM</th>
-                <th className="text-right">Cijena neto/JM</th>
-                <th className="text-right">PDV 25%</th>
-                <th className="text-right">Cijena s PDV-om/JM</th>
-                <th className="text-right">Kom/JM</th>
-                <th>Jedinica za kom/JM</th>
-                <th>Dobavljac</th>
-                <th>Izvor</th>
-                <th>Napomena</th>
-                <th>Uredi</th>
+                <th>Icon</th>
+                <th>Name</th>
+                <th>Unit</th>
+                <th className="text-right">Price net/JM</th>
+                <th className="text-right">VAT 25%</th>
+                <th className="text-right">Price with VAT/JM</th>
+                <th className="text-right">Pieces per unit</th>
+                <th>Unit for pc/JM</th>
+                <th>Supplier</th>
+                <th>Source</th>
+                <th>Remark</th>
+                <th>Edit</th>
               </tr>
             </thead>
             <tbody>
@@ -199,15 +195,14 @@ export default async function MaterialPricesPage() {
                             target="_blank"
                             rel="noreferrer"
                             className="button secondary !px-2.5 !py-1.5 !text-xs"
-                          >
-                            Otvori link
+                          >Open the link
                           </a>
                         ) : (
                           "-"
                         )}
                       </td>
                       <td>{row.note ?? "-"}</td>
-                      <td className="text-xs text-slate-500">Panel ispod</td>
+                      <td className="text-xs text-slate-500">See the panel below</td>
                     </tr>
                   );
 
@@ -215,8 +210,7 @@ export default async function MaterialPricesPage() {
                     <tr key={`${row.id}-edit`} className="bg-white">
                       <td colSpan={12} className="!p-3">
                         <details className="details-shell w-full">
-                          <summary className="!inline-flex !w-auto !min-w-0 !rounded-md !border-slate-200 !bg-slate-100 !px-2.5 !py-1 !text-xs !font-medium !text-slate-700">
-                            Uredi
+                          <summary className="!inline-flex !w-auto !min-w-0 !rounded-md !border-slate-200 !bg-slate-100 !px-2.5 !py-1 !text-xs !font-medium !text-slate-700">Edit
                           </summary>
                           <div className="mt-3 space-y-3">
                             <form
@@ -225,11 +219,11 @@ export default async function MaterialPricesPage() {
                             >
                               <input type="hidden" name="id" value={row.id} />
                               <label className="field">
-                                <span>Naziv</span>
+                                <span>Name</span>
                                 <input name="name" defaultValue={row.name} required />
                               </label>
                               <label className="field">
-                                <span>Ikona materijala</span>
+                                <span>Material icon</span>
                                 <select name="icon_key" defaultValue={iconKey}>
                                   {MATERIAL_ICON_OPTIONS.map((option) => (
                                     <option key={`edit-icon-${row.id}-${option.key}`} value={option.key}>
@@ -239,7 +233,7 @@ export default async function MaterialPricesPage() {
                                 </select>
                               </label>
                               <label className="field">
-                                <span>Jedinica mjere</span>
+                                <span>Unit of measure</span>
                                 <select
                                   name="unit"
                                   defaultValue={normalizeMaterialUnit(String(row.unit ?? ""), "kom")}
@@ -252,7 +246,7 @@ export default async function MaterialPricesPage() {
                                 </select>
                               </label>
                               <label className="field">
-                                <span>Cijena bez PDV-a/JM</span>
+                                <span>Price without VAT/JM</span>
                                 <input
                                   name="unit_price"
                                   type="number"
@@ -263,7 +257,7 @@ export default async function MaterialPricesPage() {
                                 />
                               </label>
                               <label className="field">
-                                <span>Komada po jedinici (opcionalno)</span>
+                                <span>Pieces per unit (optional)</span>
                                 <input
                                   name="pieces_per_unit"
                                   type="number"
@@ -277,7 +271,7 @@ export default async function MaterialPricesPage() {
                                 />
                               </label>
                               <label className="field">
-                                <span>Jedinica za kom/JM</span>
+                                <span>Unit for pc/JM</span>
                                 <select
                                   name="pieces_unit"
                                   defaultValue={normalizeMaterialUnit(
@@ -293,12 +287,12 @@ export default async function MaterialPricesPage() {
                                 </select>
                               </label>
                               <label className="field">
-                                <span>Dobavljac (postojeci)</span>
+                                <span>Existing supplier</span>
                                 <select
                                   name="supplier_select"
                                   defaultValue={supplierInList ? selectedSupplier : ""}
                                 >
-                                  <option value="">-- bez odabira --</option>
+                                  <option value="">-- no selection --</option>
                                   {supplierOptions.map((supplier) => (
                                     <option key={`edit-supplier-${row.id}-${supplier}`} value={supplier}>
                                       {supplier}
@@ -307,15 +301,15 @@ export default async function MaterialPricesPage() {
                                 </select>
                               </label>
                               <label className="field">
-                                <span>Novi dobavljac (opcionalno)</span>
+                                <span>New supplier (optional)</span>
                                 <input
                                   name="supplier_custom"
                                   defaultValue={supplierInList ? "" : selectedSupplier}
-                                  placeholder="upisi ako nije na listi"
+                                  placeholder="entries if not on the list"
                                 />
                               </label>
                               <label className="field">
-                                <span>Link izvora (opcionalno)</span>
+                                <span>Source URL (optional)</span>
                                 <input
                                   name="source_url"
                                   type="url"
@@ -324,11 +318,11 @@ export default async function MaterialPricesPage() {
                                 />
                               </label>
                               <label className="field md:col-span-2">
-                                <span>Napomena</span>
+                                <span>Remark</span>
                                 <input name="note" defaultValue={row.note ?? ""} />
                               </label>
                               <div className="md:col-span-2">
-                                <button type="submit">Spremi izmjene</button>
+                                <button type="submit">Save changes</button>
                               </div>
                             </form>
                             <form
@@ -336,8 +330,7 @@ export default async function MaterialPricesPage() {
                               className="rounded-xl border border-slate-200 bg-white p-3"
                             >
                               <input type="hidden" name="id" value={row.id} />
-                              <button type="submit" className="secondary !w-full">
-                                Obrisi
+                              <button type="submit" className="secondary !w-full">Outlines
                               </button>
                             </form>
                           </div>

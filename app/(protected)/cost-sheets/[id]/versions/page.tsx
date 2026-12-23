@@ -72,7 +72,7 @@ export default async function CostSheetVersionsPage(
   if (!sheet) {
     return (
       <section className="card">
-        <p className="small">Troškovnik nije pronađen.</p>
+        <p className="small">The bill of costs was not found.</p>
       </section>
     );
   }
@@ -149,8 +149,7 @@ export default async function CostSheetVersionsPage(
       <div className="row-between">
         <div>
           <h2 className="section-title">Version compare</h2>
-          <p className="section-subtitle">
-            Troškovnik: {sheet.name} | Usporedba snapshot verzija i rollback.
+          <p className="section-subtitle">Bill of quantities: {sheet.name}| Comparison of snapshot versions and rollback.
           </p>
         </div>
         <div className="row">
@@ -161,8 +160,7 @@ export default async function CostSheetVersionsPage(
               versionNo={right.version_no}
             />
           ) : null}
-          <Link href={`/cost-sheets/${sheet.id}`} className="button secondary">
-            Natrag u editor
+          <Link href={`/cost-sheets/${sheet.id}`} className="button secondary">Back to the editor
           </Link>
         </div>
       </div>
@@ -170,7 +168,7 @@ export default async function CostSheetVersionsPage(
       <article className="form-shell">
         <form method="get" className="form-grid">
           <label className="field">
-            <span>Usporedi od (left)</span>
+            <span>Compare from (left)</span>
             <select name="left" defaultValue={left?.id ?? ""}>
               {versionList.map((row) => (
                 <option key={`left-${row.id}`} value={row.id}>
@@ -180,7 +178,7 @@ export default async function CostSheetVersionsPage(
             </select>
           </label>
           <label className="field">
-            <span>Usporedi do (right)</span>
+            <span>Compare to (right)</span>
             <select name="right" defaultValue={right?.id ?? ""}>
               {versionList.map((row) => (
                 <option key={`right-${row.id}`} value={row.id}>
@@ -190,7 +188,7 @@ export default async function CostSheetVersionsPage(
             </select>
           </label>
           <div className="flex items-end gap-2">
-            <button type="submit">Usporedi</button>
+            <button type="submit">Compare</button>
           </div>
         </form>
       </article>
@@ -199,24 +197,24 @@ export default async function CostSheetVersionsPage(
         <article className="stat-card">
           <p className="stat-label">Left</p>
           <p className="stat-value">{left ? `v${left.version_no}` : "-"}</p>
-          <p className="stat-meta">{left ? formatDateHR(left.created_at) : "Nema verzije"}</p>
+          <p className="stat-meta">{left ? formatDateHR(left.created_at) : "There is no version"}</p>
         </article>
         <article className="stat-card">
           <p className="stat-label">Right</p>
           <p className="stat-value">{right ? `v${right.version_no}` : "-"}</p>
-          <p className="stat-meta">{right ? formatDateHR(right.created_at) : "Nema verzije"}</p>
+          <p className="stat-meta">{right ? formatDateHR(right.created_at) : "There is no version"}</p>
         </article>
         <article className="stat-card">
-          <p className="stat-label">Promijenjeno</p>
+          <p className="stat-label">Changed</p>
           <p className="stat-value">{diffRows.filter((row) => row.status === "changed").length}</p>
-          <p className="stat-meta">Stavki</p>
+          <p className="stat-meta">Items</p>
         </article>
         <article className="stat-card">
-          <p className="stat-label">Dodano/Uklonjeno</p>
+          <p className="stat-label">Added/Removed</p>
           <p className="stat-value">
             {diffRows.filter((row) => row.status === "added" || row.status === "removed").length}
           </p>
-          <p className="stat-meta">Stavki</p>
+          <p className="stat-meta">Items</p>
         </article>
       </div>
 
@@ -226,15 +224,15 @@ export default async function CostSheetVersionsPage(
             <thead>
               <tr>
                 <th>Status</th>
-                <th>Šifra</th>
-                <th>Opis</th>
-                <th>JM</th>
+                <th>Code</th>
+                <th>Description</th>
+                <th>Unit</th>
                 <th className="text-right">Qty (left)</th>
                 <th className="text-right">Qty (right)</th>
-                <th className="text-right">Cijena (left)</th>
-                <th className="text-right">Cijena (right)</th>
-                <th className="text-right">Iznos (left)</th>
-                <th className="text-right">Iznos (right)</th>
+                <th className="text-right">Price (left)</th>
+                <th className="text-right">Price (right)</th>
+                <th className="text-right">Amount (left)</th>
+                <th className="text-right">Amount (right)</th>
               </tr>
             </thead>
             <tbody>

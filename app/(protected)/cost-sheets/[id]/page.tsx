@@ -35,19 +35,19 @@ export default async function CostSheetEditorPage(
   return (
     <section className="space-y-4">
       <PageHeader
-        eyebrow="Dokumenti / Editor troškovnika"
+        eyebrow="Documents / bill of quantities editor"
         title={sheet.name}
-        description={`Projekt: ${(sheet.projects as { name?: string } | null)?.name ?? "-"}. U ovom editoru fokus je na bržem unosu, validaciji i lakšem radu s većim tablicama.`}
-        focusText="Koristi sažetak za brzu kontrolu, tablicu za unos i help sekciju za tipkovničke prečace i paste iz Excela."
+        description={`Project: ${(sheet.projects as { name?: string } | null)?.name ?? "-"} . In this editor, the focus is on faster input, validation and easier work with larger tables.`}
+        focusText="It uses a summary for quick control, an input table and a help section for keyboard shortcuts and pastes from Excel."
         meta={[
           `Status: ${sheet.status}`,
-          `Stavki: ${(items ?? []).length}`,
-          `Projekt: ${(sheet.projects as { name?: string } | null)?.name ?? "-"}`
+          `Items: ${(items ?? []).length}`,
+          `Project: ${(sheet.projects as { name?: string } | null)?.name ?? "-"}`
         ]}
         tabs={[
-          { href: "#editor-summary", label: "Sažetak" },
-          { href: "#editor-table", label: "Tablica" },
-          { href: "#editor-help", label: "Pomoć" }
+          { href: "#editor-summary", label: "Summary" },
+          { href: "#editor-table", label: "Table" },
+          { href: "#editor-help", label: "Help" }
         ]}
         actions={
           <>
@@ -57,8 +57,7 @@ export default async function CostSheetEditorPage(
             <Link href={`/cost-sheets/${sheet.id}/versions`} className="button secondary">
               Version compare
             </Link>
-            <Link href="/cost-sheets" className="button secondary">
-              Natrag na listu
+            <Link href="/cost-sheets" className="button secondary">Back to list
             </Link>
           </>
         }
@@ -68,21 +67,19 @@ export default async function CostSheetEditorPage(
 
       <section className="guide-grid">
         <article className="guide-card">
-          <p className="page-focus-title">Rad po redovima</p>
+          <p className="page-focus-title">Editing rows</p>
           <p className="mt-1 text-sm text-slate-700">
-            U tablici radi Enter/strelice kretanje, a dodatni shortcuti ubrzavaju umetanje i duplikate.
+            Use Enter or the arrow keys to navigate. Keyboard shortcuts also let you insert or duplicate rows.
           </p>
         </article>
         <article className="guide-card">
-          <p className="page-focus-title">Paste iz Excela</p>
-          <p className="mt-1 text-sm text-slate-700">
-            Ako već imaš više stavki, koristi paste panel umjesto ručnog unosa svakog retka.
+          <p className="page-focus-title">Paste from Excel</p>
+          <p className="mt-1 text-sm text-slate-700">If you already have multiple items, use the paste panel instead of manually entering each line.
           </p>
         </article>
         <article className="guide-card">
-          <p className="page-focus-title">Sažetak</p>
-          <p className="mt-1 text-sm text-slate-700">
-            Ukupan iznos, greške i nespremljene promjene moraju biti vidljivi bez skrolanja do vrha.
+          <p className="page-focus-title">Summary</p>
+          <p className="mt-1 text-sm text-slate-700">The total amount, errors and unsaved changes must be visible without scrolling to the top.
           </p>
         </article>
       </section>

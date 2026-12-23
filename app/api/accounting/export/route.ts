@@ -105,7 +105,7 @@ export async function GET(request: Request) {
       scope: row.scope ?? "project",
       project:
         row.scope === "overhead"
-          ? "Opći trošak"
+          ? "Overhead"
           : (row.projects as { name?: string } | null)?.name ?? row.project_id,
       amount: Number(row.amount ?? 0),
       category: row.category,

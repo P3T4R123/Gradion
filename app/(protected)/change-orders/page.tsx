@@ -38,44 +38,44 @@ export default async function ChangeOrdersPage() {
   return (
     <section className="space-y-5">
       <div>
-        <h2 className="section-title">Aneksi ugovora</h2>
-        <p className="section-subtitle">Promjene opsega i cijene po projektu.</p>
+        <h2 className="section-title">Contract change orders</h2>
+        <p className="section-subtitle">Changes in scope and price per project.</p>
       </div>
 
       <div className="stat-grid">
         <article className="stat-card">
-          <p className="stat-label">Ukupno aneksa</p>
+          <p className="stat-label">Total change orders</p>
           <p className="stat-value">{(rows ?? []).length}</p>
-          <p className="stat-meta">Svi statusi</p>
+          <p className="stat-meta">All statuses</p>
         </article>
         <article className="stat-card">
-          <p className="stat-label">Odobrena vrijednost</p>
+          <p className="stat-label">Approved value</p>
           <p className="stat-value">{money(approvedTotal)}</p>
-          <p className="stat-meta">Samo approved aneksi</p>
+          <p className="stat-meta">Only approved change orders</p>
         </article>
       </div>
 
       <form action={createChangeOrder} className="form-shell">
         <div>
-          <h3 className="section-title">Novi aneks</h3>
-          <p className="section-subtitle">Dodaj promjenu ugovora za projekt.</p>
+          <h3 className="section-title">New change order</h3>
+          <p className="section-subtitle">Add a contract change for the project.</p>
         </div>
         <div className="form-grid">
           <label className="field">
-            <span>Projekt</span>
+            <span>Project</span>
             <select name="project_id" required>
-              <option value="">Odaberi projekt</option>
+              <option value="">Select a project</option>
               {(projects ?? []).map((project) => (
                 <option key={project.id} value={project.id}>{project.name}</option>
               ))}
             </select>
           </label>
           <label className="field">
-            <span>Naziv</span>
+            <span>Name</span>
             <input name="title" required />
           </label>
           <label className="field">
-            <span>Iznos</span>
+            <span>Amount</span>
             <input name="amount" type="number" step="0.01" min="0" />
           </label>
           <label className="field">
@@ -87,31 +87,31 @@ export default async function ChangeOrdersPage() {
             </select>
           </label>
           <label className="field">
-            <span>Datum učinka</span>
+            <span>Effective date</span>
             <input name="effective_date" type="date" />
           </label>
         </div>
         <label className="field">
-          <span>Opis</span>
+          <span>Description</span>
           <textarea name="description" />
         </label>
-        <button type="submit">Spremi aneks</button>
+        <button type="submit">Save the change order</button>
       </form>
 
       <article className="card">
         <div className="mb-4">
-          <h3 className="section-title">Lista aneksa</h3>
+          <h3 className="section-title">List of change orders</h3>
         </div>
         <div className="table-wrap">
           <table className="app-table">
             <thead>
               <tr>
-                <th>Projekt</th>
-                <th>Naziv</th>
-                <th>Datum</th>
-                <th className="text-right">Iznos</th>
+                <th>Project</th>
+                <th>Name</th>
+                <th>Date</th>
+                <th className="text-right">Amount</th>
                 <th>Status</th>
-                <th>Uredi</th>
+                <th>Edit</th>
               </tr>
             </thead>
             <tbody>
@@ -126,15 +126,15 @@ export default async function ChangeOrdersPage() {
                   </td>
                   <td>
                     <details className="details-shell">
-                      <summary>Uredi</summary>
+                      <summary>Edit</summary>
                       <form action={updateChangeOrder} className="mt-3 grid gap-2">
                         <input type="hidden" name="id" value={row.id} />
                         <label className="field">
-                          <span>Naziv</span>
+                          <span>Name</span>
                           <input name="title" defaultValue={row.title} required />
                         </label>
                         <label className="field">
-                          <span>Iznos</span>
+                          <span>Amount</span>
                           <input name="amount" type="number" step="0.01" min="0" defaultValue={Number(row.amount ?? 0)} />
                         </label>
                         <label className="field">
@@ -146,18 +146,18 @@ export default async function ChangeOrdersPage() {
                           </select>
                         </label>
                         <label className="field">
-                          <span>Datum učinka</span>
+                          <span>Effective date</span>
                           <input name="effective_date" type="date" defaultValue={row.effective_date ?? ""} />
                         </label>
                         <label className="field">
-                          <span>Opis</span>
+                          <span>Description</span>
                           <textarea name="description" defaultValue={row.description ?? ""} />
                         </label>
-                        <button type="submit">Spremi</button>
+                        <button type="submit">Save</button>
                       </form>
                       <form action={deleteChangeOrder} className="action-stack">
                         <input type="hidden" name="id" value={row.id} />
-                        <button type="submit" className="secondary">Obriši</button>
+                        <button type="submit" className="secondary">Delete</button>
                       </form>
                     </details>
                   </td>

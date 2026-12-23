@@ -16,15 +16,15 @@ type WorkflowStep = {
 
 const managerSteps: WorkflowStep[] = [
   {
-    label: "Projekt",
-    shortLabel: "Projekt",
+    label: "Project",
+    shortLabel: "Project",
     href: "/projects",
     match: ["/projects"],
     permission: "projects",
     feature: "projects",
   },
   {
-    label: "Troškovnik",
+    label: "Bill of quantities",
     shortLabel: "Plan",
     href: "/cost-sheets",
     match: ["/cost-sheets", "/material-prices", "/change-orders"],
@@ -32,24 +32,24 @@ const managerSteps: WorkflowStep[] = [
     feature: "cost_sheets",
   },
   {
-    label: "Situacija",
-    shortLabel: "Situacija",
+    label: "Progress certificate",
+    shortLabel: "Progress certificate",
     href: "/situations",
     match: ["/situations"],
     permission: "situations",
     feature: "situations",
   },
   {
-    label: "Faktura",
-    shortLabel: "Faktura",
+    label: "Invoice",
+    shortLabel: "Invoice",
     href: "/receipts#outgoing",
     match: ["/receipts"],
     permission: "receipts",
     feature: "receipts",
   },
   {
-    label: "Naplata",
-    shortLabel: "Naplata",
+    label: "Payments",
+    shortLabel: "Payments",
     href: "/income",
     match: ["/income"],
     permission: "income",
@@ -59,24 +59,24 @@ const managerSteps: WorkflowStep[] = [
 
 const fieldSteps: WorkflowStep[] = [
   {
-    label: "Odaberi projekt",
-    shortLabel: "Projekt",
+    label: "Select a project",
+    shortLabel: "Project",
     href: "/projects",
     match: ["/projects"],
     permission: "projects",
     feature: "projects",
   },
   {
-    label: "Brzi unos",
-    shortLabel: "Unos",
+    label: "Quick entry",
+    shortLabel: "Input",
     href: "/quick-entry",
     match: ["/quick-entry", "/expenses"],
     permission: "quick_entry",
     feature: "quick_entry",
   },
   {
-    label: "Radni sati",
-    shortLabel: "Sati",
+    label: "Time logs",
+    shortLabel: "Hours",
     href: "/work-logs",
     match: ["/work-logs"],
     permission: "work_logs",
@@ -112,12 +112,12 @@ export function WorkflowRail({
   const activeIndex = steps.findIndex((step) => isStepActive(pathname, step));
 
   return (
-    <nav className="workflow-rail" aria-label="Redoslijed rada">
+    <nav className="workflow-rail" aria-label="Workflow order">
       <div className="workflow-rail-heading">
         <span className="workflow-rail-kicker">
-          {role === "radnik" ? "Dnevni tijek" : "Projektni tijek"}
+          {role === "radnik" ? "Daily routine" : "Project workflow"}
         </span>
-        <span className="workflow-rail-help">Brzi skok kroz faze rada</span>
+        <span className="workflow-rail-help">Jump to a workflow stage</span>
       </div>
       <ol className="workflow-rail-list">
         {steps.map((step, index) => {

@@ -100,13 +100,13 @@ export default async function WorkLogsPage(
   return (
     <section className="space-y-5">
       <div>
-        <h2 className="section-title">Radni sati</h2>
-        <p className="section-subtitle">Evidencija angažmana radnika po projektima i datumima.</p>
+        <h2 className="section-title">Time logs</h2>
+        <p className="section-subtitle">Records of employee engagement by projects and dates.</p>
       </div>
       {restorableWorkLogs && restorableWorkLogs.length > 0 ? (
         <article className="card border-amber-200 bg-amber-50/60">
-          <h3 className="section-title text-amber-900">Nedavno obrisani unosi sati</h3>
-          <p className="section-subtitle text-amber-700">Vraćanje je moguće unutar 10 sekundi.</p>
+          <h3 className="section-title text-amber-900">Recently deleted hours entries</h3>
+          <p className="section-subtitle text-amber-700">Recovery is possible within 10 seconds.</p>
           <div className="mt-3 grid gap-2">
             {restorableWorkLogs.map((row) => (
               <form key={row.id} action={restoreWorkLog} className="row-between rounded-xl border border-amber-200 bg-white px-3 py-2">
@@ -114,8 +114,7 @@ export default async function WorkLogsPage(
                 <p className="text-sm text-slate-700">
                   {formatDateHR(row.date)} | {(row.workers as { name?: string } | null)?.name ?? "-"} | {(row.projects as { name?: string } | null)?.name ?? "-"} | {Number(row.hours ?? 0).toFixed(2)} h
                 </p>
-                <button type="submit" className="secondary">
-                  Vrati
+                <button type="submit" className="secondary">Bring it back
                 </button>
               </form>
             ))}
@@ -124,24 +123,24 @@ export default async function WorkLogsPage(
       ) : null}
       <div className="stat-grid">
         <article className="stat-card">
-          <p className="stat-label">Ukupno sati</p>
+          <p className="stat-label">Total hours</p>
           <p className="stat-value">{totalHours.toFixed(1)} h</p>
-          <p className="stat-meta">Prema aktivnom filteru</p>
+          <p className="stat-meta">Based on the current filter</p>
         </article>
         <article className="stat-card">
-          <p className="stat-label">Prosjecno sati</p>
+          <p className="stat-label">Average hours</p>
           <p className="stat-value">{avgHours.toFixed(1)} h</p>
-          <p className="stat-meta">Po unosu</p>
+          <p className="stat-meta">Per entry</p>
         </article>
         <article className="stat-card">
-          <p className="stat-label">Radnici</p>
+          <p className="stat-label">Workers</p>
           <p className="stat-value">{uniqueWorkers}</p>
-          <p className="stat-meta">Sa evidentiranim satima</p>
+          <p className="stat-meta">With recorded hours</p>
         </article>
         <article className="stat-card">
-          <p className="stat-label">Projekti</p>
+          <p className="stat-label">Projects</p>
           <p className="stat-value">{uniqueProjects}</p>
-          <p className="stat-meta">U prikazanom periodu</p>
+          <p className="stat-meta">In the selected period</p>
         </article>
       </div>
       <SavedViewBar
@@ -154,14 +153,14 @@ export default async function WorkLogsPage(
         }}
         presets={[
           {
-            label: "Ovaj tjedan",
+            label: "This week",
             params: {
               from: new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10),
               to: new Date().toISOString().slice(0, 10)
             }
           },
           {
-            label: "Ovaj mjesec",
+            label: "This month",
             params: {
               from: new Date(new Date().getFullYear(), new Date().getMonth(), 1)
                 .toISOString()
@@ -169,26 +168,25 @@ export default async function WorkLogsPage(
               to: new Date().toISOString().slice(0, 10)
             }
           },
-          { label: "Svi zapisi", params: {} }
+          { label: "All records", params: {} }
         ]}
       />
       {role === "admin" || role === "voditelj" ? (
         <WorkLogForm action={createBulkWorkLogs} className="form-shell" resetOnSuccess>
           <div>
-            <h3 className="section-title">Grupni unos sati</h3>
-            <p className="section-subtitle">
-              Označi radnike i odaberi početak i kraj rada za isti datum i projekt.
+            <h3 className="section-title">Group entry of hours</h3>
+            <p className="section-subtitle">Mark the workers and select the start and end of work for the same date and project.
             </p>
           </div>
           <div className="form-grid">
             <label className="field">
-              <span>Datum</span>
+              <span>Date</span>
               <input name="date" type="date" required />
             </label>
             <label className="field">
-              <span>Projekt</span>
+              <span>Project</span>
               <select name="project_id" required>
-                <option value="">Odaberi projekt</option>
+                <option value="">Select a project</option>
                 {(projects ?? []).map((project) => (
                   <option key={project.id} value={project.id}>
                     {project.name}
@@ -203,36 +201,35 @@ export default async function WorkLogsPage(
           <WorkerBulkPicker workers={availableWorkers} />
 
           <label className="field">
-            <span>Napomena</span>
+            <span>Remark</span>
             <input name="note" />
           </label>
 
-          <button type="submit">Spremi sate za označene radnike</button>
+          <button type="submit">Save hours for marked workers</button>
         </WorkLogForm>
       ) : (
         <article className="card">
-          <p className="small">Upravljanje radnim satima je dostupno samo admin korisniku.</p>
+          <p className="small">Management of working hours is available only to the admin user.</p>
         </article>
       )}
 
       {role === "admin" || role === "voditelj" ? (
         <WorkLogForm action={createWorkLog} className="form-shell" resetOnSuccess>
           <div>
-            <h3 className="section-title">Pojedinačni unos</h3>
-            <p className="section-subtitle">
-              Odaberi početak i kraj rada za jednog radnika.
+            <h3 className="section-title">Single entry</h3>
+            <p className="section-subtitle">Select the start and end of work for one worker.
             </p>
           </div>
           <div className="form-grid">
             <label className="field">
-              <span>Datum</span>
+              <span>Date</span>
               <input name="date" type="date" required />
             </label>
 
             <label className="field">
-              <span>Radnik</span>
+              <span>Worker</span>
               <select name="worker_id" required>
-                <option value="">Odaberi radnika</option>
+                <option value="">Choose a worker</option>
                 {availableWorkers.map((worker) => (
                   <option key={worker.id} value={worker.id}>
                     {worker.name}
@@ -242,9 +239,9 @@ export default async function WorkLogsPage(
             </label>
 
             <label className="field">
-              <span>Projekt</span>
+              <span>Project</span>
               <select name="project_id" required>
-                <option value="">Odaberi projekt</option>
+                <option value="">Select a project</option>
                 {(projects ?? []).map((project) => (
                   <option key={project.id} value={project.id}>
                     {project.name}
@@ -257,24 +254,24 @@ export default async function WorkLogsPage(
           </div>
 
           <label className="field">
-            <span>Napomena</span>
+            <span>Remark</span>
             <input name="note" />
           </label>
 
-          <button type="submit" className="secondary">Spremi pojedinačni unos</button>
+          <button type="submit" className="secondary">Save individual entry</button>
         </WorkLogForm>
       ) : null}
 
       <article className="form-shell">
         <div>
           <h3 className="section-title">Filter</h3>
-          <p className="section-subtitle">Brzo filtriranje po radniku, projektu i periodu.</p>
+          <p className="section-subtitle">Quick filtering by worker, project and period.</p>
         </div>
         <form className="form-grid" method="get">
           <label className="field">
-            <span>Radnik</span>
+            <span>Worker</span>
             <select name="worker_id" defaultValue={workerFilter}>
-              <option value="">Svi radnici</option>
+              <option value="">All workers</option>
               {(workers ?? []).map((worker) => (
                 <option key={worker.id} value={worker.id}>
                   {worker.name}
@@ -284,9 +281,9 @@ export default async function WorkLogsPage(
           </label>
 
           <label className="field">
-            <span>Projekt</span>
+            <span>Project</span>
             <select name="project_id" defaultValue={projectFilter}>
-              <option value="">Svi projekti</option>
+              <option value="">All projects</option>
               {(projects ?? []).map((project) => (
                 <option key={project.id} value={project.id}>
                   {project.name}
@@ -296,17 +293,17 @@ export default async function WorkLogsPage(
           </label>
 
           <label className="field">
-            <span>Od datuma</span>
+            <span>From the date</span>
             <input name="from" type="date" defaultValue={fromFilter} />
           </label>
 
           <label className="field">
-            <span>Do datuma</span>
+            <span>To date</span>
             <input name="to" type="date" defaultValue={toFilter} />
           </label>
 
           <div className="flex items-end gap-2">
-            <button type="submit">Primijeni filter</button>
+            <button type="submit">Apply filter</button>
             <a className="button secondary" href="/work-logs">
               Reset
             </a>
@@ -317,14 +314,14 @@ export default async function WorkLogsPage(
       {(role === "admin" || role === "voditelj") ? (
         <WorkLogForm action={bulkEditWorkLogs} className="form-shell">
           <div>
-            <h3 className="section-title">Masovno uređivanje satnica</h3>
-            <p className="section-subtitle">Promijeni projekt/datum/sate za više unosa po scope filteru.</p>
+            <h3 className="section-title">Mass editing of timesheets</h3>
+            <p className="section-subtitle">Change project/date/hours for multiple entries per scope filter.</p>
           </div>
           <div className="form-grid">
             <label className="field">
-              <span>Scope radnik</span>
+              <span>Scope worker</span>
               <select name="scope_worker_id">
-                <option value="">Svi radnici</option>
+                <option value="">All workers</option>
                 {(workers ?? []).map((worker) => (
                   <option key={`scope-worker-${worker.id}`} value={worker.id}>
                     {worker.name}
@@ -333,9 +330,9 @@ export default async function WorkLogsPage(
               </select>
             </label>
             <label className="field">
-              <span>Scope projekt</span>
+              <span>Scope project</span>
               <select name="scope_project_id">
-                <option value="">Svi projekti</option>
+                <option value="">All projects</option>
                 {(projects ?? []).map((project) => (
                   <option key={`scope-project-${project.id}`} value={project.id}>
                     {project.name}
@@ -344,17 +341,17 @@ export default async function WorkLogsPage(
               </select>
             </label>
             <label className="field">
-              <span>Od datuma</span>
+              <span>From the date</span>
               <input type="date" name="from" />
             </label>
             <label className="field">
-              <span>Do datuma</span>
+              <span>To date</span>
               <input type="date" name="to" />
             </label>
             <label className="field">
-              <span>Novi projekt</span>
+              <span>New project</span>
               <select name="project_id">
-                <option value="">Ne mijenjaj</option>
+                <option value="">Leave unchanged</option>
                 {(projects ?? []).map((project) => (
                   <option key={`target-project-${project.id}`} value={project.id}>
                     {project.name}
@@ -363,25 +360,25 @@ export default async function WorkLogsPage(
               </select>
             </label>
             <label className="field">
-              <span>Novi datum</span>
+              <span>New date</span>
               <input type="date" name="date" />
             </label>
             <WorkTimeRange optional />
             <label className="field">
-              <span>Napomena (override)</span>
+              <span>Note (override)</span>
               <input name="note" />
             </label>
           </div>
           <button type="submit" className="secondary">
-            Primijeni masovno
+            Apply to selected
           </button>
         </WorkLogForm>
       ) : null}
 
       <article className="card">
         <div className="mb-4">
-          <h3 className="section-title">Lista radnih sati po datumu</h3>
-          <p className="section-subtitle">Otvori datum i pogledaj unose po radniku.</p>
+          <h3 className="section-title">List of working hours by date</h3>
+          <p className="section-subtitle">Open the date and look at the entries by worker.</p>
         </div>
         <div className="space-y-3">
           {dateGroups.map((group, index) => (
@@ -391,7 +388,7 @@ export default async function WorkLogsPage(
                   <div>
                     <p className="font-semibold text-slate-900">{formatDateHR(group.date)}</p>
                     <p className="small">
-                      {group.items.length} unosa | {group.workersCount} radnika
+                      {group.items.length}of entry | {group.workersCount}workers
                     </p>
                   </div>
                   <p className="text-sm font-semibold text-slate-900">
@@ -404,12 +401,12 @@ export default async function WorkLogsPage(
                   <table className="app-table">
                     <thead>
                       <tr>
-                        <th>Radnik</th>
-                        <th>Projekt</th>
-                        <th>Radno vrijeme</th>
-                        <th className="text-right">Sati</th>
-                        <th>Napomena</th>
-                        {role === "admin" || role === "voditelj" ? <th>Akcije</th> : null}
+                        <th>Worker</th>
+                        <th>Project</th>
+                        <th>Working hours</th>
+                        <th className="text-right">Hours</th>
+                        <th>Remark</th>
+                        {role === "admin" || role === "voditelj" ? <th>Actions</th> : null}
                       </tr>
                     </thead>
                     <tbody>
@@ -429,15 +426,15 @@ export default async function WorkLogsPage(
                           {role === "admin" || role === "voditelj" ? (
                             <td>
                               <details className="details-shell">
-                                <summary>Uredi</summary>
+                                <summary>Edit</summary>
                                 <WorkLogForm action={updateWorkLog} className="mt-3 grid gap-2">
                                   <input name="id" type="hidden" value={item.id} />
                                   <label className="field">
-                                    <span>Datum</span>
+                                    <span>Date</span>
                                     <input name="date" type="date" defaultValue={item.date} required />
                                   </label>
                                   <label className="field">
-                                    <span>Radnik</span>
+                                    <span>Worker</span>
                                     <select name="worker_id" defaultValue={item.worker_id} required>
                                       {(workers ?? []).map((worker) => (
                                         <option key={worker.id} value={worker.id}>
@@ -447,7 +444,7 @@ export default async function WorkLogsPage(
                                     </select>
                                   </label>
                                   <label className="field">
-                                    <span>Projekt</span>
+                                    <span>Project</span>
                                     <select name="project_id" defaultValue={item.project_id} required>
                                       {(projects ?? []).map((project) => (
                                         <option key={project.id} value={project.id}>
@@ -458,16 +455,15 @@ export default async function WorkLogsPage(
                                   </label>
                                   <WorkTimeRange defaultStart={item.start_time} defaultEnd={item.end_time} defaultHours={Number(item.hours ?? 0)} />
                                   <label className="field">
-                                    <span>Napomena</span>
+                                    <span>Remark</span>
                                     <input name="note" defaultValue={item.note ?? ""} />
                                   </label>
-                                  <button type="submit">Spremi</button>
+                                  <button type="submit">Save</button>
                                 </WorkLogForm>
 
                                 <form action={deleteWorkLog} className="action-stack">
                                   <input name="id" type="hidden" value={item.id} />
-                                  <button className="secondary" type="submit">
-                                    Obrisi
+                                  <button className="secondary" type="submit">Outlines
                                   </button>
                                 </form>
                               </details>
@@ -483,8 +479,7 @@ export default async function WorkLogsPage(
             </details>
           ))}
           {dateGroups.length === 0 ? (
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
-              Nema radnih sati za prikaz po trenutnim filterima.
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">There are no business hours to display by current filters.
             </div>
           ) : null}
         </div>

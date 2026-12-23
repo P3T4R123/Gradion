@@ -85,8 +85,7 @@ export function GlobalToast() {
           type="button"
           className="tertiary app-toast-dismiss !px-2.5 !py-1 text-xs"
           onClick={() => setVisible(false)}
-        >
-          Zatvori
+        >Close
         </button>
       </div>
     </div>

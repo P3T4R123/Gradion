@@ -18,7 +18,7 @@ export function CostSheetVersionRollbackButton({
 
   async function rollback() {
     const confirmed = window.confirm(
-      `Vrati troškovnik na verziju v${versionNo}? Trenutne nespremljene izmjene će biti izgubljene.`
+      `Return the bill of quantities to version v ${versionNo} ? Current unsaved changes will be lost.`
     );
     if (!confirmed) return;
 
@@ -32,17 +32,17 @@ export function CostSheetVersionRollbackButton({
       });
       const payload = (await response.json().catch(() => ({}))) as { error?: string };
       if (!response.ok) {
-        throw new Error(String(payload.error ?? "Rollback nije uspio."));
+        throw new Error(String(payload.error ?? "Rollback failed."));
       }
 
       window.dispatchEvent(
         new CustomEvent("gbm:toast", {
-          detail: { message: `Rollback na verziju v${versionNo} je završen.` }
+          detail: { message: `Rollback to version v ${versionNo} is complete.` }
         })
       );
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Rollback nije uspio.");
+      setError(err instanceof Error ? err.message : "Rollback failed.");
     } finally {
       setPending(false);
     }
@@ -51,7 +51,7 @@ export function CostSheetVersionRollbackButton({
   return (
     <div className="row">
       <button type="button" className="secondary" onClick={rollback} disabled={pending}>
-        {pending ? "Vraćam..." : `Rollback na v${versionNo}`}
+        {pending ? "I return..." : `Rollback na v${versionNo}`}
       </button>
       {error ? <span className="small text-red-600">{error}</span> : null}
     </div>

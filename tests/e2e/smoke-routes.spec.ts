@@ -16,6 +16,8 @@ const protectedRoutes = [
 test("login page is reachable", async ({ page }) => {
   await page.goto("/login");
   await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
 
 test.describe("protected routes redirect to login when unauthenticated", () => {
@@ -32,4 +34,10 @@ test("/billing redirects to /receipts", async ({ request }) => {
   expect(response.status()).toBe(307);
   const location = response.headers()["location"] ?? "";
   expect(location).toContain("/receipts");
+});
+
+test("worker settlement API returns 401 for a missing session", async ({ request }) => {
+  const response = await request.get("/api/workers/settlements");
+  expect(response.status()).toBe(401);
+  expect(await response.json()).toEqual({ error: "Sign in again." });
 });

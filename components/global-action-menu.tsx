@@ -16,32 +16,32 @@ type ActionItem = {
 
 const actions: ActionItem[] = [
   {
-    label: "Novi projekt",
-    description: "Postavi klijenta, ugovor i porezni režim",
+    label: "New project",
+    description: "Set up the client, contract and tax regime",
     href: "/projects?new=1",
     permission: "projects",
     feature: "projects",
     managerOnly: true,
   },
   {
-    label: "Novi troškovnik",
-    description: "Kreni od projekta ili uvezi postojeći dokument",
+    label: "New bill of quantities",
+    description: "Start from a project or import an existing document",
     href: "/cost-sheets?new=1",
     permission: "cost_sheets",
     feature: "cost_sheets",
     managerOnly: true,
   },
   {
-    label: "Nova situacija",
-    description: "Obračunaj trenutno izvedene količine",
+    label: "New progress certificate",
+    description: "Calculate the currently derived quantities",
     href: "/situations?new=1",
     permission: "situations",
     feature: "situations",
     managerOnly: true,
   },
   {
-    label: "Trošak ili sati",
-    description: "Brzi terenski unos u nekoliko koraka",
+    label: "Cost or hours",
+    description: "Quick field entry in a few steps",
     href: "/quick-entry",
     permission: "quick_entry",
     feature: "quick_entry",
@@ -108,11 +108,11 @@ export function GlobalActionMenu({
         aria-expanded={open}
       >
         <PlusIcon className="h-4 w-4" />
-        <span>Nova radnja</span>
+        <span>New action</span>
       </button>
       {open ? (
-        <div className="global-action-menu" role="group" aria-label="Nova radnja">
-          <p className="global-action-title">Što želiš napraviti?</p>
+        <div className="global-action-menu" role="group" aria-label="New action">
+          <p className="global-action-title">What do you want to do?</p>
           {visibleActions.map((item) => (
             <Link
               key={item.href}

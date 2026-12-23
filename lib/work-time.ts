@@ -30,11 +30,11 @@ export function resolveWorkTime(input: { start_time?: unknown; end_time?: unknow
     const start_time = normalizeWorkTime(input.start_time);
     const end_time = normalizeWorkTime(input.end_time);
     const duration = getWorkDuration(start_time, end_time);
-    if (!duration) throw new Error("Odaberi različito vrijeme početka i kraja rada.");
+    if (!duration) throw new Error("Choose a different start and end time.");
     return { start_time, end_time, hours: duration.hours };
   }
   const hours = Number(String(input.hours ?? "").replace(",", "."));
-  if (!Number.isFinite(hours) || hours <= 0) throw new Error("Unesi valjan broj radnih sati.");
+  if (!Number.isFinite(hours) || hours <= 0) throw new Error("Enter a valid number of working hours.");
   return { start_time: null, end_time: null, hours };
 }
 

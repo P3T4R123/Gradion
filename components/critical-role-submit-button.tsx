@@ -22,8 +22,8 @@ export function CriticalRoleSubmitButton({ className, label, mode = "save" }: Pr
 
         const message =
           role === "admin"
-            ? "Potvrdi postavljanje role ADMIN. Korisnik dobiva puni pristup svim modulima."
-            : "Potvrdi postavljanje role RADNIK. Korisniku će biti ograničen pristup.";
+            ? "Confirm the setting of the ADMIN role. The user gets full access to all modules."
+            : "Confirm the placement of the WORKER role. The user will have limited access.";
         if (!window.confirm(message)) {
           event.preventDefault();
         }

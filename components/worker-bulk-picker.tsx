@@ -15,28 +15,26 @@ export function WorkerBulkPicker({ workers }: { workers: Worker[] }) {
   return (
     <div className="field">
       <div className="row-between">
-        <span>Radnici</span>
+        <span>Workers</span>
         <div className="row">
           <button
             type="button"
             className="secondary"
             onClick={() => setSelected(workers.map((worker) => worker.id))}
             disabled={workers.length === 0}
-          >
-            Odaberi sve
+          >Select all
           </button>
           <button
             type="button"
             className="secondary"
             onClick={() => setSelected([])}
             disabled={selected.length === 0}
-          >
-            Poništi sve
+          >Undo everything
           </button>
         </div>
       </div>
 
-      <p className="small">Odabrano: {selected.length}</p>
+      <p className="small">Selected: {selected.length}</p>
 
       {selected.map((workerId) => (
         <input key={workerId} type="hidden" name="worker_ids" value={workerId} />

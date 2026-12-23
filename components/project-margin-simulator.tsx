@@ -62,8 +62,8 @@ export function ProjectMarginSimulator({
   if (projects.length === 0) {
     return (
       <article className="card">
-        <h3 className="section-title">What-if marža simulator</h3>
-        <p className="small">Nema dovoljno podataka za simulaciju.</p>
+        <h3 className="section-title">What-if margin simulator</h3>
+        <p className="small">There is not enough data to simulate.</p>
       </article>
     );
   }
@@ -71,15 +71,14 @@ export function ProjectMarginSimulator({
   return (
     <article className="card space-y-4">
       <div>
-        <h3 className="section-title">What-if marža simulator</h3>
-        <p className="section-subtitle">
-          Brza simulacija promjene prihoda, troška i satnice po projektu.
+        <h3 className="section-title">What-if margin simulator</h3>
+        <p className="section-subtitle">Quick simulation of changes in income, cost and hourly rate per project.
         </p>
       </div>
 
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
         <label className="field xl:col-span-1">
-          <span>Projekt</span>
+          <span>Project</span>
           <select value={selectedId} onChange={(event) => setSelectedId(event.target.value)}>
             {projects.map((project) => (
               <option key={project.id} value={project.id}>
@@ -89,7 +88,7 @@ export function ProjectMarginSimulator({
           </select>
         </label>
         <label className="field">
-          <span>Promjena prihoda (%)</span>
+          <span>Change in income (%)</span>
           <input
             type="number"
             step="1"
@@ -98,7 +97,7 @@ export function ProjectMarginSimulator({
           />
         </label>
         <label className="field">
-          <span>Promjena troška (%)</span>
+          <span>Cost Change (%)</span>
           <input
             type="number"
             step="1"
@@ -107,7 +106,7 @@ export function ProjectMarginSimulator({
           />
         </label>
         <label className="field">
-          <span>Promjena satnice/rada (%)</span>
+          <span>Change in hourly rate/work (%)</span>
           <input
             type="number"
             step="1"
@@ -120,21 +119,21 @@ export function ProjectMarginSimulator({
       {selected && result ? (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <article className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-            <p className="kpi-label">Baza profit</p>
+            <p className="kpi-label">Baseline profit</p>
             <p className="kpi-value">{money(result.baseProfit)}</p>
-            <p className="kpi-meta">Marža: {result.baseMargin.toFixed(1)}%</p>
+            <p className="kpi-meta">Margin: {result.baseMargin.toFixed(1)}%</p>
           </article>
           <article className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-            <p className="kpi-label">Simulirani profit</p>
+            <p className="kpi-label">Projected profit</p>
             <p className="kpi-value">{money(result.simulatedProfit)}</p>
-            <p className="kpi-meta">Marža: {result.simulatedMargin.toFixed(1)}%</p>
+            <p className="kpi-meta">Margin: {result.simulatedMargin.toFixed(1)}%</p>
           </article>
           <article className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-            <p className="kpi-label">Simulirani prihod</p>
+            <p className="kpi-label">Simulated income</p>
             <p className="kpi-value">{money(result.simulatedRevenue)}</p>
           </article>
           <article className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-            <p className="kpi-label">Simulirani trošak + rad</p>
+            <p className="kpi-label">Simulated cost + labor</p>
             <p className="kpi-value">{money(result.simulatedExpense + result.simulatedLabor)}</p>
           </article>
         </div>

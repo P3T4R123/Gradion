@@ -108,5 +108,5 @@ test('a lost payment response allows identical retry but rejects changed amount 
  const query={upsert(){return {select:async()=>({data:[],error:null})}},select(){return query},eq(){return query},single:async()=>({data:existing,error:null})};
  const client={from:()=>query};const input={action:'payment',payment_date:'2026-10-01',amount:50,kind:'advance',note:'Gotovina',request_id:'payment-retry-123'};
  await serverModule.exports.changeWorkerSettlement(client,'u','w',input);
- await assert.rejects(()=>serverModule.exports.changeWorkerSettlement(client,'u','w',{...input,amount:60}),/Prethodni pokušaj već je spremljen/);
+ await assert.rejects(()=>serverModule.exports.changeWorkerSettlement(client,'u','w',{...input,amount:60}),/A payment has already been recorded with this request ID and different details/);
 });

@@ -137,7 +137,7 @@ export default async function AlertsPage() {
         description: row.description ?? "-",
         projectName:
           row.scope === "overhead"
-            ? "Opći trošak"
+            ? "Overhead"
             : Array.isArray(row.projects)
             ? (row.projects[0]?.name ?? "-")
             : ((row.projects as { name?: string } | null)?.name ?? "-")
@@ -157,9 +157,8 @@ export default async function AlertsPage() {
   return (
     <section className="space-y-5">
       <div>
-        <h2 className="section-title">Upozorenja</h2>
-        <p className="section-subtitle">
-          Kašnjenja naplate, prekoračenja budžeta i operativni signali.
+        <h2 className="section-title">Alerts</h2>
+        <p className="section-subtitle">Billing delays, budget overruns and operational signals.
         </p>
         <div className="mt-2">
           <RunRemindersButton />
@@ -168,47 +167,47 @@ export default async function AlertsPage() {
 
       <div className="stat-grid">
         <article className="stat-card">
-          <p className="stat-label">Kašnjenje naplate</p>
+          <p className="stat-label">Payment delay</p>
           <p className="stat-value">{overdueInvoices.length}</p>
-          <p className="stat-meta">Izdani računi preko roka</p>
+          <p className="stat-meta">Invoices issued overdue</p>
         </article>
         <article className="stat-card">
-          <p className="stat-label">Budžet prekoračen</p>
+          <p className="stat-label">Budget exceeded</p>
           <p className="stat-value">{budgetWarnings.length}</p>
-          <p className="stat-meta">Projekti s viškom troška</p>
+          <p className="stat-meta">Cost overrun projects</p>
         </article>
         <article className="stat-card">
-          <p className="stat-label">Nedostaju satnice</p>
+          <p className="stat-label">Hourly rates are missing</p>
           <p className="stat-value">{missingLogs.length}</p>
-          <p className="stat-meta">Aktivni projekti bez unosa 3 dana</p>
+          <p className="stat-meta">Active projects without input for 3 days</p>
         </article>
         <article className="stat-card">
-          <p className="stat-label">Otvorena potraživanja</p>
+          <p className="stat-label">Open claims</p>
           <p className="stat-value">
             {money(collectionWarnings.reduce((acc, row) => acc + row.outstanding, 0), 0)}
           </p>
-          <p className="stat-meta">Izdano, još nenaplaćeno</p>
+          <p className="stat-meta">Issued, not yet collected</p>
         </article>
         <article className="stat-card">
-          <p className="stat-label">Anomalije troškova</p>
+          <p className="stat-label">Cost anomalies</p>
           <p className="stat-value">{expenseAnomalies.length}</p>
-          <p className="stat-meta">Statistički outlier zapisi</p>
+          <p className="stat-meta">Statistical outlier records</p>
         </article>
       </div>
 
       <article className="card">
-        <h3 className="section-title">Anomalije troškova (outlier)</h3>
+        <h3 className="section-title">Cost anomalies (outlier)</h3>
         <div className="table-wrap mt-3">
           <table className="app-table">
             <thead>
               <tr>
-                <th>Datum</th>
-                <th>Projekt</th>
-                <th>Kategorija</th>
-                <th>Opis</th>
-                <th className="text-right">Iznos</th>
-                <th className="text-right">Prosjek kategorije</th>
-                <th className="text-right">Prag outliera</th>
+                <th>Date</th>
+                <th>Project</th>
+                <th>Category</th>
+                <th>Description</th>
+                <th className="text-right">Amount</th>
+                <th className="text-right">Category average</th>
+                <th className="text-right">Outlier threshold</th>
               </tr>
             </thead>
             <tbody>
@@ -230,15 +229,15 @@ export default async function AlertsPage() {
       </article>
 
       <article className="card">
-        <h3 className="section-title">Kašnjenje naplate</h3>
+        <h3 className="section-title">Payment delay</h3>
         <div className="table-wrap mt-3">
           <table className="app-table">
             <thead>
               <tr>
-                <th>Račun</th>
-                <th>Projekt</th>
-                <th>Dospijeće</th>
-                <th className="text-right">Iznos</th>
+                <th>Invoice</th>
+                <th>Project</th>
+                <th>It will be due</th>
+                <th className="text-right">Amount</th>
               </tr>
             </thead>
             <tbody>
@@ -259,15 +258,15 @@ export default async function AlertsPage() {
       </article>
 
       <article className="card">
-        <h3 className="section-title">Budžet prekoračenja</h3>
+        <h3 className="section-title">Budget overrun</h3>
         <div className="table-wrap mt-3">
           <table className="app-table">
             <thead>
               <tr>
-                <th>Projekt</th>
+                <th>Project</th>
                 <th className="text-right">Plan</th>
-                <th className="text-right">Potrošeno</th>
-                <th className="text-right">Prekoračenje</th>
+                <th className="text-right">Spent</th>
+                <th className="text-right">Exceeding</th>
               </tr>
             </thead>
             <tbody>
@@ -288,7 +287,7 @@ export default async function AlertsPage() {
       </article>
 
       <article className="card">
-        <h3 className="section-title">Nedostaju unosi satnica (3 dana)</h3>
+        <h3 className="section-title">Hourly rate entries are missing (3 days)</h3>
         <div className="mt-3 grid gap-2">
           {missingLogs.length > 0 ? (
             missingLogs.map((project) => (
@@ -297,7 +296,7 @@ export default async function AlertsPage() {
               </div>
             ))
           ) : (
-            <p className="small">Svi aktivni projekti imaju recentne unose satnica.</p>
+            <p className="small">All active projects have recent entries of hourly rates.</p>
           )}
         </div>
       </article>

@@ -16,7 +16,7 @@ export function vatRateForProject(project: { reverse_charge?: boolean | null } |
 }
 
 export function vatLabelForProject(project: { reverse_charge?: boolean | null } | null | undefined) {
-  return projectUsesReverseCharge(project) ? "Prijenos porezne obveze" : "PDV 25%";
+  return projectUsesReverseCharge(project) ? "VAT reverse charge" : "VAT 25%";
 }
 
 export function vatRateForProjectId(
@@ -30,5 +30,5 @@ export function vatLabelForProjectId(
   projectId: string | null | undefined,
   settings: { reverse_charge_project_ids?: string[] } | null | undefined
 ) {
-  return projectIdUsesReverseCharge(projectId, settings) ? "Prijenos porezne obveze" : "PDV 25%";
+  return projectIdUsesReverseCharge(projectId, settings) ? "VAT reverse charge" : "VAT 25%";
 }

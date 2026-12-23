@@ -66,29 +66,29 @@ const COLUMN_DEFS: Array<{
   maxWidth: number;
   defaultWidth: number;
 }> = [
-  { key: "position", label: "Red.", minWidth: 72, maxWidth: 160, defaultWidth: 84 },
-  { key: "code", label: "Sifra", minWidth: 110, maxWidth: 260, defaultWidth: 132 },
-  { key: "description", label: "Opis", minWidth: 260, maxWidth: 980, defaultWidth: 540 },
+  { key: "position", label: "Row", minWidth: 72, maxWidth: 160, defaultWidth: 84 },
+  { key: "code", label: "Code", minWidth: 110, maxWidth: 260, defaultWidth: 132 },
+  { key: "description", label: "Description", minWidth: 260, maxWidth: 980, defaultWidth: 540 },
   { key: "unit", label: "JM", minWidth: 84, maxWidth: 180, defaultWidth: 96 },
-  { key: "quantity", label: "Kolicina", minWidth: 110, maxWidth: 260, defaultWidth: 132 },
-  { key: "unit_price", label: "Cijena/jm", minWidth: 120, maxWidth: 280, defaultWidth: 142 },
-  { key: "total", label: "Ukupno", minWidth: 130, maxWidth: 300, defaultWidth: 152 },
-  { key: "actions", label: "Akcije", minWidth: 220, maxWidth: 540, defaultWidth: 304 }
+  { key: "quantity", label: "Amount", minWidth: 110, maxWidth: 260, defaultWidth: 132 },
+  { key: "unit_price", label: "Price/unit", minWidth: 120, maxWidth: 280, defaultWidth: 142 },
+  { key: "total", label: "In total", minWidth: 130, maxWidth: 300, defaultWidth: 152 },
+  { key: "actions", label: "Actions", minWidth: 220, maxWidth: 540, defaultWidth: 304 }
 ];
 
-const UNIT_SUGGESTIONS = ["kom", "m", "m2", "m3", "kg", "sat", "dan", "paušal"];
+const UNIT_SUGGESTIONS = ["kom", "m", "m2", "m3", "kg", "sat", "dan", "lump sum"];
 
 const DESCRIPTION_SUGGESTIONS = [
-  "Pripremni radovi",
-  "Demontaža i odvoz",
-  "Zemljani radovi",
+  "Preparatory work",
+  "Dismantling and removal",
+  "Earthworks",
   "Betonski i armiranobetonski radovi",
   "Zidarski radovi",
-  "Tesarski i krovopokrivački radovi",
+  "Carpentry and roofing works",
   "Izolaterski radovi",
   "Elektroinstalacije",
-  "Vodovod i odvodnja",
-  "Završni obrtnički radovi"
+  "Plumbing and drainage",
+  "Final craftsmanship works"
 ];
 
 function defaultColumnLayout(): ColumnLayoutState {
@@ -526,7 +526,7 @@ export function CostSheetEditor({
 
     for (const row of ordered) {
       if (row.item_type === "category") {
-        const label = `${row.code ? `${row.code} ` : ""}${row.description || "Kategorija"}`.trim();
+        const label = `${row.code ? `${row.code}` : ""}${row.description || "Category"}`.trim();
         totals.set(row.id, { label, amountCents: 0 });
         continue;
       }
@@ -535,7 +535,7 @@ export function CostSheetEditor({
 
       const categoryId = topRowMeta.get(row.id)?.categoryId ?? "uncategorized";
       if (!totals.has(categoryId)) {
-        const fallbackLabel = categoryId === "uncategorized" ? "Nekategorizirano" : "Kategorija";
+        const fallbackLabel = categoryId === "uncategorized" ? "Uncategorized" : "Category";
         totals.set(categoryId, { label: fallbackLabel, amountCents: 0 });
       }
       const current = totals.get(categoryId);
@@ -710,8 +710,8 @@ export function CostSheetEditor({
 
     return [
       {
-        label: "Naziv",
-        value: initialName.trim() === name.trim() ? "Bez promjene" : "Promijenjen",
+        label: "Name",
+        value: initialName.trim() === name.trim() ? "No change" : "Changed",
         tone: initialName.trim() === name.trim() ? "neutral" : "good"
       },
       {
@@ -720,33 +720,33 @@ export function CostSheetEditor({
         tone: initialStatus === status ? "neutral" : "warn"
       },
       {
-        label: "Dodani redovi",
+        label: "Added rows",
         value: String(addedRows),
         tone: addedRows > 0 ? "good" : "neutral"
       },
       {
-        label: "Promijenjeni redovi",
+        label: "Changed rows",
         value: String(changedRows),
         tone: changedRows > 0 ? "warn" : "neutral"
       },
       {
-        label: "Obrisani redovi",
+        label: "Deleted rows",
         value: String(removedRows),
         tone: removedRows > 0 ? "warn" : "neutral"
       },
       {
-        label: "Delta ukupno",
+        label: "Delta total",
         value: formatFromCents(deltaCents, amountFormat, currency),
         tone: deltaCents === 0 ? "neutral" : deltaCents > 0 ? "warn" : "good"
       },
       {
-        label: "Validacija",
-        value: invalidLeafCount > 0 ? `${invalidLeafCount} stavki traži popravak` : "Bez blokirajućih grešaka",
+        label: "Validation",
+        value: invalidLeafCount > 0 ? ` ${invalidLeafCount} items require repair` : "No blocking errors",
         tone: invalidLeafCount > 0 ? "warn" : "good"
       },
       {
-        label: "Bilješke",
-        value: notesChanged ? "Promijenjene" : "Bez promjene",
+        label: "Notes",
+        value: notesChanged ? "Changed" : "No change",
         tone: notesChanged ? "good" : "neutral"
       }
     ] as Array<{ label: string; value: string; tone?: "neutral" | "warn" | "good" }>;
@@ -810,7 +810,7 @@ export function CostSheetEditor({
       const previousRows = stack[stack.length - 1];
       setItems(reindex(snapshotRows(previousRows)));
       setHasUnsavedChanges(true);
-      setMessage("Vraćena zadnja akcija.");
+      setMessage("Last action returned.");
       return stack.slice(0, -1);
     });
   }
@@ -1024,14 +1024,14 @@ export function CostSheetEditor({
   }
 
   function importPastedRows() {
-    let feedback = "Nisam prepoznao nijedan red za import. Koristi TSV iz Excela.";
+    let feedback = "I didn't recognize any import line. It uses TSV from Excel.";
     let imported = false;
     setReindexed((prev) => {
       const result = buildRowsFromPaste(pasteBuffer, prev);
       if (result.rows.length === 0) return prev;
       feedback =
         result.skipped > 0
-          ? `Uvezeno: ${result.rows.length} redova. Preskočeno: ${result.skipped}.`
+          ? `Imported: ${result.rows.length} rows. Skipped: ${result.skipped} .`
           : `Uvezeno: ${result.rows.length} redova.`;
       imported = true;
       return [...prev, ...result.rows];
@@ -1133,7 +1133,7 @@ export function CostSheetEditor({
 
   async function saveAll(options?: { silent?: boolean; autosave?: boolean }) {
     if (isReadOnly) {
-      setError("Editor je zaključan za uređivanje.");
+      setError("The editor is locked for editing.");
       return;
     }
     const silent = !!options?.silent;
@@ -1153,7 +1153,7 @@ export function CostSheetEditor({
 
       if (!response.ok) {
         const payload = await response.json().catch(() => ({}));
-        throw new Error(payload?.error || "Neuspjelo spremanje troškovnika.");
+        throw new Error(payload?.error || "Failed to save bill of quantities.");
       }
 
       setItems(ordered);
@@ -1161,15 +1161,15 @@ export function CostSheetEditor({
       setUndoStack([]);
       lastSavedHashRef.current = JSON.stringify(body);
       if (autosave) {
-        setMessage("Autosave spremljen.");
+        setMessage("Autosave saved.");
       } else if (!silent) {
-        setMessage("Spremljeno.");
+        setMessage("Saved.");
         window.dispatchEvent(
-          new CustomEvent("gbm:toast", { detail: { message: "Troškovnik je spremljen." } })
+          new CustomEvent("gbm:toast", { detail: { message: "The bill has been saved." } })
         );
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Greška pri spremanju.");
+      setError(err instanceof Error ? err.message : "Error saving.");
     } finally {
       setIsSaving(false);
     }
@@ -1177,7 +1177,7 @@ export function CostSheetEditor({
 
   function requestManualSave() {
     if (isReadOnly) {
-      setError("Editor je zaključan za uređivanje.");
+      setError("The editor is locked for editing.");
       return;
     }
     if (!hasUnsavedChanges) {
@@ -1328,18 +1328,15 @@ export function CostSheetEditor({
   function renderInsertButtons(position: "top" | "bottom") {
     return (
       <div className={`row ${position === "bottom" ? "justify-end" : ""}`}>
-        <button type="button" className="secondary cost-action-btn" onClick={addCategory} disabled={isReadOnly}>
-          Dodaj kategoriju
+        <button type="button" className="secondary cost-action-btn" onClick={addCategory} disabled={isReadOnly}>Add category
         </button>
-        <button type="button" className="secondary cost-action-btn" onClick={addSection} disabled={isReadOnly}>
-          Dodaj podkategoriju
+        <button type="button" className="secondary cost-action-btn" onClick={addSection} disabled={isReadOnly}>Add subcategory
         </button>
-        <button type="button" className="secondary cost-action-btn" onClick={addMainItem} disabled={isReadOnly}>
-          Dodaj stavku
+        <button type="button" className="secondary cost-action-btn" onClick={addMainItem} disabled={isReadOnly}>Add item
         </button>
         {recentlyRemoved ? (
           <button type="button" className="secondary cost-action-btn" onClick={restoreRemovedRows} disabled={isReadOnly}>
-            Undo brisanje (10s)
+            Undo deletion (10s)
           </button>
         ) : null}
       </div>
@@ -1359,20 +1356,20 @@ export function CostSheetEditor({
       <article id="editor-summary" className="card space-y-4">
         <div className="row-between">
           <div>
-            <h2 className="section-title">Editor troškovnika</h2>
-            <p className="section-subtitle">Projekt: {projectName}</p>
+            <h2 className="section-title">Bill of quantities editor</h2>
+            <p className="section-subtitle">Project: {projectName}</p>
           </div>
           <div className="row">
             <StatusBadge status={status} />
             <button type="button" onClick={requestManualSave} disabled={isSaving || isReadOnly}>
-              {isSaving ? "Spremam..." : "Spremi"}
+              {isSaving ? "Saving..." : "Save"}
             </button>
           </div>
         </div>
 
         <div className="form-grid">
           <label className="field">
-            <span>Naziv troškovnika</span>
+            <span>Bill of quantities name</span>
             <input
               value={name}
               onChange={(e) => {
@@ -1392,14 +1389,14 @@ export function CostSheetEditor({
               }}
               disabled={isReadOnly}
             >
-              <option value="draft">draft</option>
-              <option value="final">final</option>
+              <option value="draft">Draft</option>
+              <option value="final">Final</option>
             </select>
           </label>
         </div>
 
         <label className="field">
-          <span>Bilješke</span>
+          <span>Notes</span>
           <textarea
             value={notes}
             onChange={(e) => {
@@ -1411,8 +1408,7 @@ export function CostSheetEditor({
         </label>
 
         <div className="row-between">
-          <p className="kpi-meta">
-            Ukupno redova: <span className="font-semibold text-slate-700">{items.length}</span>
+          <p className="kpi-meta">Total rows: <span className="font-semibold text-slate-700">{items.length}</span>
           </p>
           <p className="kpi-meta">
             Total: <span className="text-base font-semibold text-slate-900">{formatFromCents(sheetTotalCents, amountFormat, currency)}</span>
@@ -1425,12 +1421,11 @@ export function CostSheetEditor({
               hasUnsavedChanges ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700"
             }`}
           >
-            {hasUnsavedChanges ? "Nespremljene promjene" : "Sve spremljeno"}
+            {hasUnsavedChanges ? "Unsaved changes" : "All saved"}
           </span>
           <div className="row">
             {externalLock ? (
-              <span className="rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-700">
-                Zaključano od drugog korisnika
+              <span className="rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-700">Locked by another user
               </span>
             ) : null}
             {message ? <p className="small text-emerald-600">{message}</p> : null}
@@ -1446,15 +1441,15 @@ export function CostSheetEditor({
             >
               Undo
             </button>
-            <span className="small">Ctrl+D duplikat, Ctrl+Enter novi red ispod, Ctrl+Shift+Enter iznad, Alt+Delete briše red.</span>
+            <span className="small">Ctrl+D duplicate, Ctrl+Enter new line below, Ctrl+Shift+Enter above, Alt+Delete delete line.</span>
             <span
               className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
                 invalidLeafCount > 0 ? "bg-red-100 text-red-700" : "bg-emerald-100 text-emerald-700"
               }`}
             >
               {invalidLeafCount > 0
-                ? `Validacija: ${invalidLeafCount} stavki`
-                : "Validacija: OK"}
+                ? `Validation: ${invalidLeafCount} items`
+                : "Validation passed"}
             </span>
           </div>
           <div className="row">
@@ -1471,25 +1466,24 @@ export function CostSheetEditor({
 
       <article id="editor-table" className={`card cost-sheet-editor-shell space-y-4 ${isReadOnly ? "opacity-70 pointer-events-none" : ""}`}>
         <div className="row-between">
-          <h3 className="section-title">Stavke troškovnika</h3>
+          <h3 className="section-title">Bill of quantities items</h3>
           <div className="row">
             <button
               type="button"
               className="secondary"
               onClick={() => setLayoutEditMode((prev) => !prev)}
             >
-              {layoutEditMode ? "Zatvori edit mode" : "Edit mode tablice"}
+              {layoutEditMode ? "Close edit mode" : "Edit table"}
             </button>
             {renderInsertButtons("top")}
           </div>
         </div>
 
         <details className="details-shell">
-          <summary>Paste iz Excela i brzi unos</summary>
+          <summary>Paste from Excel</summary>
           <div className="mt-4 space-y-3">
-            <p className="small">
-              Zalijepi TSV iz Excela. Podržani oblici: `item_type	code	opis	jm	količina	cijena`
-              ili `code	opis	jm	količina	cijena`.
+            <p className="small">Paste TSV from Excel. Supported forms: `item_type code description jm quantity price`
+              or `code description jm quantity price`.
             </p>
             <textarea
               value={pasteBuffer}
@@ -1498,7 +1492,7 @@ export function CostSheetEditor({
             />
             <div className="row">
               <button type="button" className="secondary" onClick={importPastedRows} disabled={isReadOnly}>
-                Uvezi zalijepljene retke
+                Import pasted rows
               </button>
               {pasteFeedback ? <span className="small">{pasteFeedback}</span> : null}
             </div>
@@ -1509,13 +1503,12 @@ export function CostSheetEditor({
           <div className="rounded-2xl border border-slate-200 bg-white p-4">
             <div className="row-between mb-3 items-start">
               <div>
-                <h4 className="text-sm font-semibold text-slate-900">Postavke stupaca</h4>
-                <p className="small">
-                  Možeš sakriti stupce i podesiti njihove širine. Sprema se lokalno na ovom browseru.
+                <h4 className="text-sm font-semibold text-slate-900">Column settings</h4>
+                <p className="small">You can hide columns and adjust their widths. It is saved locally on this browser.
                 </p>
               </div>
               <button type="button" className="secondary" onClick={resetColumnLayout}>
-                Reset layouta
+                Reset layout
               </button>
             </div>
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
@@ -1534,7 +1527,7 @@ export function CostSheetEditor({
                   </label>
                   <div className="mt-3 space-y-1">
                     <div className="row-between">
-                      <span className="small">Širina</span>
+                      <span className="small">Width</span>
                       <span className="small">{columnLayout[column.key].width}px</span>
                     </div>
                     <input
@@ -1560,26 +1553,23 @@ export function CostSheetEditor({
           >
             <thead>
               <tr>
-                {isColumnVisible("position") ? <th style={getColumnStyle("position")}>Red.</th> : null}
-                {isColumnVisible("code") ? <th style={getColumnStyle("code")}>Šifra</th> : null}
-                {isColumnVisible("description") ? <th style={getColumnStyle("description")}>Opis</th> : null}
-                {isColumnVisible("unit") ? <th style={getColumnStyle("unit")}>JM</th> : null}
+                {isColumnVisible("position") ? <th style={getColumnStyle("position")}>Row</th> : null}
+                {isColumnVisible("code") ? <th style={getColumnStyle("code")}>Code</th> : null}
+                {isColumnVisible("description") ? <th style={getColumnStyle("description")}>Description</th> : null}
+                {isColumnVisible("unit") ? <th style={getColumnStyle("unit")}>Unit</th> : null}
                 {isColumnVisible("quantity") ? (
-                  <th style={getColumnStyle("quantity")} className="text-right">
-                    Količina
+                  <th style={getColumnStyle("quantity")} className="text-right">Amount
                   </th>
                 ) : null}
                 {isColumnVisible("unit_price") ? (
-                  <th style={getColumnStyle("unit_price")} className="text-right">
-                    Cijena/jm
+                  <th style={getColumnStyle("unit_price")} className="text-right">Price/unit
                   </th>
                 ) : null}
                 {isColumnVisible("total") ? (
-                  <th style={getColumnStyle("total")} className="text-right">
-                    Ukupno
+                  <th style={getColumnStyle("total")} className="text-right">In total
                   </th>
                 ) : null}
-                {isColumnVisible("actions") ? <th style={getColumnStyle("actions")}>Akcije</th> : null}
+                {isColumnVisible("actions") ? <th style={getColumnStyle("actions")}>Actions</th> : null}
               </tr>
             </thead>
             <tbody>
@@ -1618,7 +1608,7 @@ export function CostSheetEditor({
                         <td style={getColumnStyle("code")}>
                           <input
                             value={row.code}
-                            placeholder={isCategory ? "npr. 1." : "npr. 1.1"}
+                            placeholder={isCategory ? "eg 1." : "eg 1.1"}
                             onChange={(e) => updateRow(row.id, { code: e.target.value })}
                           />
                         </td>
@@ -1628,7 +1618,7 @@ export function CostSheetEditor({
                           <input
                             value={row.description}
                             list="costsheet-description-options"
-                            placeholder={isCategory ? "Naziv kategorije" : "Naziv podkategorije"}
+                            placeholder={isCategory ? "Category name" : "Subcategory name"}
                             onChange={(e) => updateRow(row.id, { description: e.target.value })}
                           />
                         </td>
@@ -1671,10 +1661,9 @@ export function CostSheetEditor({
                               ↓
                             </button>
                             <button type="button" className="secondary cost-action-btn" onClick={() => duplicateTopRow(row.id)}>
-                              Dupliraj
+                              Duplicate
                             </button>
-                            <button type="button" className="secondary cost-action-btn" onClick={() => removeRow(row.id)}>
-                              Obriši
+                            <button type="button" className="secondary cost-action-btn" onClick={() => removeRow(row.id)}>Delete
                             </button>
                           </div>
                         </td>
@@ -1693,7 +1682,7 @@ export function CostSheetEditor({
                         <td style={getColumnStyle("code")}>
                           <input
                             value={row.code}
-                            placeholder="npr. 1.1.1 ili 3.2"
+                            placeholder="eg 1.1.1 or 3.2"
                             onChange={(e) => updateRow(row.id, { code: e.target.value })}
                           />
                         </td>
@@ -1712,7 +1701,7 @@ export function CostSheetEditor({
                             value={row.unit}
                             list="costsheet-unit-options"
                             className={invalidInputClass(unitInvalid)}
-                            placeholder="kom/m2/m3..."
+                            placeholder="pcs, m², m³…"
                             onChange={(e) => updateRow(row.id, { unit: e.target.value })}
                           />
                         </td>
@@ -1749,7 +1738,7 @@ export function CostSheetEditor({
                               +Ispod
                             </button>
                             <button type="button" className="secondary cost-action-btn" onClick={() => toggleExpanded(row.id)}>
-                              {expanded ? "Sakrij" : "a/b/c"}
+                              {expanded ? "Hide" : "a/b/c"}
                             </button>
                             <button type="button" className="secondary cost-action-btn" onClick={() => moveTop(row.id, "up")}>
                               ↑
@@ -1758,15 +1747,14 @@ export function CostSheetEditor({
                               ↓
                             </button>
                             <button type="button" className="secondary cost-action-btn" onClick={() => duplicateTopRow(row.id)}>
-                              Dupliraj
+                              Duplicate
                             </button>
-                            <button type="button" className="secondary cost-action-btn" onClick={() => removeRow(row.id)}>
-                              Obriši
+                            <button type="button" className="secondary cost-action-btn" onClick={() => removeRow(row.id)}>Delete
                             </button>
                             {hasConflict ? (
                               <span
                                 className="cost-warning-badge"
-                                title="Unesena je količina/cijena i na glavnoj stavci i u a/b/c podstavkama."
+                                title="The quantity/price is entered both on the main item and in the a/b/c sub-items."
                               >
                                 !
                               </span>
@@ -1774,7 +1762,7 @@ export function CostSheetEditor({
                             {isLeafItem && (unitInvalid || priceInvalid) ? (
                               <span
                                 className="cost-warning-badge"
-                                title="Nedostaje JM ili je cijena/jm manja ili jednaka 0."
+                                title="JM is missing or price/jm is less than or equal to 0."
                               >
                                 !
                               </span>
@@ -1789,11 +1777,9 @@ export function CostSheetEditor({
                         <td colSpan={visibleColumnCount}>
                           <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
                             <div className="row-between mb-3">
-                              <p className="small">
-                                Podstavke za <span className="font-semibold">{row.code || "stavku"}</span>
+                              <p className="small">Pads for <span className="font-semibold">{row.code || "stavku"}</span>
                               </p>
-                              <button type="button" className="secondary cost-action-btn" onClick={() => addSubItem(row.id)}>
-                                Dodaj podstavku
+                              <button type="button" className="secondary cost-action-btn" onClick={() => addSubItem(row.id)}>Add a footer
                               </button>
                             </div>
 
@@ -1801,13 +1787,13 @@ export function CostSheetEditor({
                               <table className="app-table min-w-[900px]">
                                 <thead>
                                   <tr>
-                                    <th>Oznaka</th>
-                                    <th>Opis</th>
-                                    <th>JM</th>
-                                    <th className="text-right">Količina</th>
-                                    <th className="text-right">Cijena/jm</th>
-                                    <th className="text-right">Ukupno</th>
-                                    <th>Akcije</th>
+                                    <th>Label</th>
+                                    <th>Description</th>
+                                    <th>Unit</th>
+                                    <th className="text-right">Quantity</th>
+                                    <th className="text-right">Price/unit</th>
+                                    <th className="text-right">In total</th>
+                                    <th>Actions</th>
                                   </tr>
                                 </thead>
                                 <tbody>
@@ -1885,15 +1871,14 @@ export function CostSheetEditor({
                                               className="secondary cost-action-btn"
                                               onClick={() => duplicateSubRow(row.id, sub.id)}
                                             >
-                                              Dupliraj
+                                              Duplicate
                                             </button>
-                                            <button type="button" className="secondary cost-action-btn" onClick={() => removeRow(sub.id)}>
-                                              Obriši
+                                            <button type="button" className="secondary cost-action-btn" onClick={() => removeRow(sub.id)}>Delete
                                             </button>
                                             {(subUnitInvalid || subPriceInvalid) ? (
                                               <span
                                                 className="cost-warning-badge"
-                                                title="Nedostaje JM ili je cijena/jm manja ili jednaka 0."
+                                                title="JM is missing or price/jm is less than or equal to 0."
                                               >
                                                 !
                                               </span>
@@ -1925,8 +1910,7 @@ export function CostSheetEditor({
                     const afterCount = Math.max(0, visibleColumnKeys.length - totalIndex - 1);
                     return (
                       <>
-                        <td colSpan={beforeCount} className="num font-semibold text-slate-900">
-                          Total troškovnika
+                        <td colSpan={beforeCount} className="num font-semibold text-slate-900">Total bill of costs
                         </td>
                         <td className="num font-semibold text-slate-900">
                           {formatFromCents(sheetTotalCents, amountFormat, currency)}
@@ -1936,8 +1920,7 @@ export function CostSheetEditor({
                     );
                   })()
                 ) : (
-                  <td colSpan={visibleColumnCount} className="num font-semibold text-slate-900">
-                    Total troškovnika: {formatFromCents(sheetTotalCents, amountFormat, currency)}
+                  <td colSpan={visibleColumnCount} className="num font-semibold text-slate-900">Total bill of costs: {formatFromCents(sheetTotalCents, amountFormat, currency)}
                   </td>
                 )}
               </tr>
@@ -1974,11 +1957,11 @@ export function CostSheetEditor({
                 <div className="grid gap-2">
                   <div className="grid grid-cols-2 gap-2">
                     <label className="field">
-                      <span>Red.</span>
+                      <span>Row</span>
                       <input value={String(row.position)} readOnly />
                     </label>
                     <label className="field">
-                      <span>Šifra</span>
+                      <span>Code</span>
                       <input
                         value={row.code}
                         placeholder={isCategory ? "1." : isSection ? "1.1" : "1.1.1"}
@@ -1988,7 +1971,7 @@ export function CostSheetEditor({
                   </div>
 
                     <label className="field">
-                      <span>Opis</span>
+                      <span>Description</span>
                       {isCategory || isSection ? (
                         <input
                           value={row.description}
@@ -2006,7 +1989,7 @@ export function CostSheetEditor({
                   {!isCategory && !isSection ? (
                     <div className="grid grid-cols-3 gap-2">
                       <label className="field">
-                        <span>JM</span>
+                        <span>Unit</span>
                         <input
                           value={row.unit}
                           list="costsheet-unit-options"
@@ -2015,7 +1998,7 @@ export function CostSheetEditor({
                         />
                       </label>
                       <label className="field">
-                        <span>Količina</span>
+                        <span>Quantity</span>
                         <input
                           inputMode="decimal"
                           value={row.quantity}
@@ -2023,7 +2006,7 @@ export function CostSheetEditor({
                         />
                       </label>
                       <label className="field">
-                        <span>Cijena</span>
+                        <span>Price</span>
                         <input
                           inputMode="decimal"
                           value={row.unit_price}
@@ -2035,14 +2018,13 @@ export function CostSheetEditor({
                   ) : null}
 
                   <div className="row-between">
-                    <p className="kpi-meta">
-                      Iznos: <span className="font-semibold text-slate-900">{isCategory || isSection ? "-" : formatFromCents(totalCents, amountFormat, currency)}</span>
+                    <p className="kpi-meta">Amount: <span className="font-semibold text-slate-900">{isCategory || isSection ? "-" : formatFromCents(totalCents, amountFormat, currency)}</span>
                     </p>
                     <div className="row">
                       {hasConflict ? (
                         <span
                           className="cost-warning-badge"
-                          title="Unesena je količina/cijena i na glavnoj stavci i u a/b/c podstavkama."
+                          title="The quantity/price is entered both on the main item and in the a/b/c sub-items."
                         >
                           !
                         </span>
@@ -2050,7 +2032,7 @@ export function CostSheetEditor({
                       {leafInvalid ? (
                         <span
                           className="cost-warning-badge"
-                          title="Nedostaje JM ili je cijena/jm manja ili jednaka 0."
+                          title="JM is missing or price/jm is less than or equal to 0."
                         >
                           !
                         </span>
@@ -2067,7 +2049,7 @@ export function CostSheetEditor({
                       ) : null}
                       {!isCategory && !isSection ? (
                         <button type="button" className="secondary" onClick={() => toggleExpanded(row.id)}>
-                          {expanded ? "Sakrij a/b/c" : "a/b/c"}
+                          {expanded ? "Hide a/b/c" : "a/b/c"}
                         </button>
                       ) : null}
                       <button type="button" className="secondary" onClick={() => insertTopRelative(row.id, "above")}>
@@ -2083,10 +2065,9 @@ export function CostSheetEditor({
                         ↓
                       </button>
                       <button type="button" className="secondary" onClick={() => duplicateTopRow(row.id)}>
-                        Dupliraj
+                        Duplicate
                       </button>
-                      <button type="button" className="secondary" onClick={() => removeRow(row.id)}>
-                        Obriši
+                      <button type="button" className="secondary" onClick={() => removeRow(row.id)}>Delete
                       </button>
                     </div>
                   </div>
@@ -2094,28 +2075,26 @@ export function CostSheetEditor({
                   {!isCategory && !isSection && expanded ? (
                     <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-2">
                       <div className="row-between">
-                        <p className="small">
-                          Podstavke za <span className="font-semibold">{row.code || "stavku"}</span>
+                        <p className="small">Pads for <span className="font-semibold">{row.code || "stavku"}</span>
                         </p>
-                        <button type="button" className="secondary" onClick={() => addSubItem(row.id)}>
-                          Dodaj podstavku
+                        <button type="button" className="secondary" onClick={() => addSubItem(row.id)}>Add a footer
                         </button>
                       </div>
                       {subRows.length === 0 ? (
-                        <p className="small">Nema podstavki.</p>
+                        <p className="small">No padding.</p>
                       ) : (
                         subRows.map((sub) => (
                           <div key={sub.id} className="rounded-lg border border-slate-200 bg-white p-2" data-row-id={sub.id}>
                             <div className="grid grid-cols-4 gap-2">
                               <label className="field">
-                                <span>Oznaka</span>
+                                <span>Label</span>
                                 <input
                                   value={sub.sub_label ?? ""}
                                   onChange={(e) => updateRow(sub.id, { sub_label: e.target.value.toLowerCase() })}
                                 />
                               </label>
                               <label className="field col-span-3">
-                                <span>Opis</span>
+                                <span>Description</span>
                                 <input
                                   value={sub.description}
                                   list="costsheet-description-options"
@@ -2125,7 +2104,7 @@ export function CostSheetEditor({
                             </div>
                             <div className="grid grid-cols-3 gap-2">
                               <label className="field">
-                                <span>JM</span>
+                                <span>Unit</span>
                                 <input
                                   value={sub.unit}
                                   list="costsheet-unit-options"
@@ -2134,7 +2113,7 @@ export function CostSheetEditor({
                                 />
                               </label>
                               <label className="field">
-                                <span>Količina</span>
+                                <span>Quantity</span>
                                 <input
                                   inputMode="decimal"
                                   value={sub.quantity}
@@ -2142,7 +2121,7 @@ export function CostSheetEditor({
                                 />
                               </label>
                               <label className="field">
-                                <span>Cijena</span>
+                                <span>Price</span>
                                 <input
                                   inputMode="decimal"
                                   value={sub.unit_price}
@@ -2152,7 +2131,7 @@ export function CostSheetEditor({
                               </label>
                             </div>
                             <div className="row-between">
-                              <p className="kpi-meta">Iznos: {formatFromCents(lineTotalCents(sub), amountFormat, currency)}</p>
+                              <p className="kpi-meta">Amount: {formatFromCents(lineTotalCents(sub), amountFormat, currency)}</p>
                               <div className="row">
                                 <button
                                   type="button"
@@ -2175,10 +2154,9 @@ export function CostSheetEditor({
                                   ↓
                                 </button>
                                 <button type="button" className="secondary" onClick={() => duplicateSubRow(row.id, sub.id)}>
-                                  Dupliraj
+                                  Duplicate
                                 </button>
-                                <button type="button" className="secondary" onClick={() => removeRow(sub.id)}>
-                                  Obriši
+                                <button type="button" className="secondary" onClick={() => removeRow(sub.id)}>Delete
                                 </button>
                               </div>
                             </div>
@@ -2192,14 +2170,13 @@ export function CostSheetEditor({
             );
           })}
           <article className="rounded-xl border border-slate-200 bg-white p-3">
-            <p className="kpi-meta">
-              Total troškovnika: <span className="font-semibold text-slate-900">{formatFromCents(sheetTotalCents, amountFormat, currency)}</span>
+            <p className="kpi-meta">Total bill of costs: <span className="font-semibold text-slate-900">{formatFromCents(sheetTotalCents, amountFormat, currency)}</span>
             </p>
           </article>
         </div>
 
         <div className="row-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-          <p className="small">Brzi unos novih redaka je dostupan na vrhu i dnu editora.</p>
+          <p className="small">Quick entry of new lines is available at the top and bottom of the editor.</p>
           {renderInsertButtons("bottom")}
         </div>
       </article>
@@ -2208,18 +2185,18 @@ export function CostSheetEditor({
         <div className="row-between">
           <div className="row">
             <span className="helper-chip">Total: {formatFromCents(sheetTotalCents, amountFormat, currency)}</span>
-            <span className="helper-chip">Redaka: {items.length}</span>
+            <span className="helper-chip">Rows: {items.length}</span>
             <span className={`helper-chip ${invalidLeafCount > 0 ? "!border-red-200 !text-red-700" : "!border-emerald-200 !text-emerald-700"}`}>
-              {invalidLeafCount > 0 ? `Greške: ${invalidLeafCount}` : "Validacija: OK"}
+              {invalidLeafCount > 0 ? `Errors: ${invalidLeafCount}` : "Validation passed"}
             </span>
             <span className={`helper-chip ${hasUnsavedChanges ? "!border-amber-200 !text-amber-700" : "!border-emerald-200 !text-emerald-700"}`}>
-              {hasUnsavedChanges ? "Nespremljene promjene" : "Sve spremljeno"}
+              {hasUnsavedChanges ? "Unsaved changes" : "All saved"}
             </span>
           </div>
           <div className="row">
             {message ? <span className="small text-emerald-600">{message}</span> : null}
             <button type="button" onClick={requestManualSave} disabled={isSaving || isReadOnly}>
-              {isSaving ? "Spremam..." : "Spremi"}
+              {isSaving ? "Saving..." : "Save"}
             </button>
           </div>
         </div>
@@ -2227,9 +2204,9 @@ export function CostSheetEditor({
 
       <ReviewSaveDialog
         open={reviewOpen}
-        title="Provjeri promjene na troškovniku"
-        subtitle="Ručni save sada ide kroz kratki pregled promjena prije slanja prema API-ju."
-        confirmLabel="Potvrdi spremanje"
+        title="Check the changes on the bill of quantities"
+        subtitle="A manual save now goes through a brief review of changes before sending to the API."
+        confirmLabel="Confirm save"
         items={reviewItems}
         busy={isSaving}
         onCancel={() => setReviewOpen(false)}
@@ -2242,22 +2219,22 @@ export function CostSheetEditor({
       <article className="card space-y-3">
         <div className="row-between">
           <div>
-            <h3 className="section-title">Rekapitulacija troškovnika</h3>
-            <p className="section-subtitle">Sažetak iznosa po kategorijama.</p>
+            <h3 className="section-title">Recapitulation of the bill of costs</h3>
+            <p className="section-subtitle">Summary of amounts by category.</p>
           </div>
         </div>
         <div className="table-wrap">
           <table className="app-table min-w-[640px]">
             <thead>
               <tr>
-                <th>Kategorija</th>
-                <th className="text-right">Ukupno</th>
+                <th>Category</th>
+                <th className="text-right">In total</th>
               </tr>
             </thead>
             <tbody>
               {recapRows.map((entry) => (
                 <tr key={entry.id}>
-                  <td className="font-semibold text-slate-900">{`${entry.label.toUpperCase()} UKUPNO:`}</td>
+                  <td className="font-semibold text-slate-900">{` ${entry.label.toUpperCase()} TOTAL:`}</td>
                   <td className="num font-semibold text-slate-900">
                     {formatFromCents(entry.amountCents, amountFormat, currency)}
                   </td>
@@ -2267,7 +2244,7 @@ export function CostSheetEditor({
             </tbody>
             <tfoot>
               <tr>
-                <td className="font-semibold text-slate-900">Ukupno troškovnik</td>
+                <td className="font-semibold text-slate-900">Total bill of costs</td>
                 <td className="num font-semibold text-slate-900">
                   {formatFromCents(sheetTotalCents, amountFormat, currency)}
                 </td>
@@ -2279,26 +2256,23 @@ export function CostSheetEditor({
 
       <article id="editor-help" className="card space-y-3">
         <div>
-          <h3 className="section-title">Pomoć za unos</h3>
-          <p className="section-subtitle">Sažetak najvažnijih obrazaca rada za brži unos stavki.</p>
+          <h3 className="section-title">Input help</h3>
+          <p className="section-subtitle">Summary of the most important work forms for faster entry of items.</p>
         </div>
         <div className="guide-grid">
           <article className="guide-card">
-            <p className="page-focus-title">Tipkovnica</p>
-            <p className="mt-1 text-sm text-slate-700">
-              `Enter` i strelice pomiču fokus. `Ctrl+D` duplikat. `Ctrl+Enter` umeće novi red ispod.
+            <p className="page-focus-title">Keyboard shortcuts</p>
+            <p className="mt-1 text-sm text-slate-700">`Enter&apos; and arrows move the focus. `Ctrl+D&apos; duplicate. `Ctrl+Enter&apos; inserts a new line below.
             </p>
           </article>
           <article className="guide-card">
-            <p className="page-focus-title">Bulk unos</p>
-            <p className="mt-1 text-sm text-slate-700">
-              Paste panel služi za više redova odjednom. Koristi ga kad podatke već imaš u Excelu.
+            <p className="page-focus-title">Bulk input</p>
+            <p className="mt-1 text-sm text-slate-700">Paste panel is used for several lines at once. Use it when you already have the data in Excel.
             </p>
           </article>
           <article className="guide-card">
-            <p className="page-focus-title">Kontrola</p>
-            <p className="mt-1 text-sm text-slate-700">
-              Drži pogled na sticky sažetku: total, broj grešaka i status spremanja ne smiju nestati sa skrola.
+            <p className="page-focus-title">Control</p>
+            <p className="mt-1 text-sm text-slate-700">Keep an eye on the sticky summary: the total, the number of errors and the save status must not disappear from the scroll.
             </p>
           </article>
         </div>

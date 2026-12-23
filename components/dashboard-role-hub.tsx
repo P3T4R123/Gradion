@@ -11,22 +11,22 @@ function roleItems(role: string): RoleHubItem[] {
   if (role === "admin") {
     return [
       {
-        title: "Nastavi projekt",
-        body: "Odaberi projekt i odmah vidi sljedeći nedovršeni korak, dokumente i financije.",
+        title: "Continue the project",
+        body: "Select a project and immediately see the next unfinished step, documents and finances.",
         href: "/projects",
-        cta: "Otvori projekte"
+        cta: "Open projects"
       },
       {
-        title: "Situacije za obradu",
-        body: "Nastavi unos izvedenih količina, zaključi situaciju ili preuzmi dokumente.",
+        title: "Progress certificates to process",
+        body: "Continue entering derived quantities, close the progress certificate or download documents.",
         href: "/situations",
-        cta: "Otvori situacije"
+        cta: "Open progress certificates"
       },
       {
-        title: "Fakture i naplata",
-        body: "Provjeri što čeka slanje, što je dospjelo i što treba označiti naplaćenim.",
+        title: "Invoices and billing",
+        body: "Check what is waiting to be sent, what is due and what needs to be marked as paid.",
         href: "/receipts#outgoing",
-        cta: "Otvori fakture"
+        cta: "Open invoices"
       }
     ];
   }
@@ -34,42 +34,42 @@ function roleItems(role: string): RoleHubItem[] {
   if (role === "voditelj") {
     return [
       {
-        title: "Nastavi projekt",
-        body: "Kreni iz projekta i nastavi točno na koraku koji još nije dovršen.",
+        title: "Continue the project",
+        body: "Start from the project and continue exactly at the step that is not yet completed.",
         href: "/projects",
-        cta: "Otvori projekte"
+        cta: "Open projects"
       },
       {
-        title: "Situacije",
-        body: "Unesi trenutno izvedeno, provjeri stanje i pripremi dokumente za obračun.",
+        title: "Progress certificates",
+        body: "Enter the current performance, check the balance and prepare the documents for calculation.",
         href: "/situations",
-        cta: "Otvori situacije"
+        cta: "Open progress certificates"
       },
       {
-        title: "Danas na terenu",
-        body: "Pregledaj i unesi radne sate za današnji dan.",
+        title: "Today on the field",
+        body: "View and enter working hours for today.",
         href: "/work-logs",
-        cta: "Radni sati"
+        cta: "Time logs"
       }
     ];
   }
 
   return [
     {
-      title: "Dnevni unos",
-      body: "Pregledaj i unesi sate za današnji dan.",
+      title: "Daily intake",
+      body: "Browse and enter hours for today.",
       href: "/work-logs",
-      cta: "Unesi sate"
+      cta: "Enter the hours"
     },
     {
-      title: "Troškovi",
-      body: "Pregledaj i evidentiraj troškove na projektu.",
+      title: "Expenses",
+      body: "View and record costs on the project.",
       href: "/expenses",
-      cta: "Otvori troškove"
+      cta: "Open expenses"
     },
     {
-      title: "Moji projekti",
-      body: "Kad trazis kontekst, koristi projekte i globalnu pretragu umjesto cijelog menija.",
+      title: "My projects",
+      body: "When looking for context, use projects and global search instead of the whole menu.",
       href: "/projects",
       cta: "Pogledaj projekte"
     }
@@ -80,10 +80,10 @@ export function DashboardRoleHub({ role }: { role: string }) {
   const items = roleItems(role);
 
   return (
-      <section className="role-hub-grid" aria-label="Preporučene sljedeće radnje">
+      <section className="role-hub-grid" aria-label="Recommended next actions">
       {items.map((item) => (
         <article key={item.title} className="role-hub-card">
-          <p className="role-hub-kicker">Sljedeci korak</p>
+          <p className="role-hub-kicker">Next step</p>
           <h3 className="role-hub-title">{item.title}</h3>
           <p className="role-hub-body">{item.body}</p>
           <Link href={item.href} className="button secondary mt-3 w-full justify-center sm:w-auto">

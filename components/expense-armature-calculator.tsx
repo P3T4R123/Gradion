@@ -54,9 +54,9 @@ function lineLabel(line: ArmatureLine) {
   const pieces = Math.max(0, toNumber(line.pieces));
   const kg = roundWeight(lineWeight(line));
   if (line.kind === "rebar") {
-    return `${pieces} kom rebrasta šipka fi ${line.diameter}, ${toNumber(line.lengthM)} m (${kg} kg)`;
+    return ` ${pieces} pc ribbed bar fi ${line.diameter} , ${toNumber(line.lengthM)} m ( ${kg} kg)`;
   }
-  return `${pieces} kom mreža ${line.meshType} (${kg} kg)`;
+  return ` ${pieces} piece net ${line.meshType} ( ${kg} kg)`;
 }
 
 export function ExpenseArmatureCalculator({
@@ -81,7 +81,7 @@ export function ExpenseArmatureCalculator({
   const description = useMemo(() => {
     const filled = lines.filter((line) => toNumber(line.pieces) > 0);
     if (filled.length === 0) return "";
-    return `Armatura: ${filled.map(lineLabel).join("; ")}. Ukupno ${totalKg} kg.`;
+    return `Armature: ${filled.map(lineLabel).join("; ")} . Total ${totalKg} kg.`;
   }, [lines, totalKg]);
 
   useEffect(() => {
@@ -131,7 +131,7 @@ export function ExpenseArmatureCalculator({
   return (
     <div ref={rootRef} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
       {fixedPriceMaterialId ? (
-        <p className="text-sm font-semibold text-slate-800">Kalkulator armature po kg</p>
+        <p className="text-sm font-semibold text-slate-800">Rebar weight calculator</p>
       ) : (
         <label className="row w-fit text-sm font-semibold text-slate-800">
           <input
@@ -140,7 +140,7 @@ export function ExpenseArmatureCalculator({
             checked={enabled}
             onChange={(event) => setEnabled(event.target.checked)}
           />
-          <span>Kalkulator armature po kg</span>
+          <span>Rebar weight calculator</span>
         </label>
       )}
 
@@ -148,9 +148,9 @@ export function ExpenseArmatureCalculator({
         <div className="mt-3 grid gap-3">
           {fixedPriceMaterialId ? null : (
             <label className="field">
-              <span>Cijena armature iz kataloga</span>
+              <span>The price of fittings from the catalog</span>
               <select value={priceMaterialId} onChange={(event) => setPriceMaterialId(event.target.value)}>
-                <option value="">Odaberi stavku s cijenom po kg</option>
+                <option value="">Select an item with a price per kg</option>
                 {materials.map((material) => (
                   <option key={`arm-${material.id}`} value={material.id}>
                     {material.name} ({Number(material.unit_price ?? 0).toFixed(2)} {currency}/{material.unit ?? "kg"})
@@ -164,7 +164,7 @@ export function ExpenseArmatureCalculator({
             {lines.map((line) => (
               <div key={line.id} className="grid gap-2 rounded-lg border border-slate-200 bg-white p-2 md:grid-cols-5">
                 <label className="field">
-                  <span>Tip</span>
+                  <span>Type</span>
                   <select
                     value={line.kind}
                     onChange={(event) => {
@@ -177,8 +177,8 @@ export function ExpenseArmatureCalculator({
                       );
                     }}
                   >
-                    <option value="rebar">Rebrasta šipka</option>
-                    <option value="mesh">Q mreža</option>
+                    <option value="rebar">Ribbed bar</option>
+                    <option value="mesh">Q network</option>
                   </select>
                 </label>
                 {line.kind === "rebar" ? (
@@ -197,31 +197,31 @@ export function ExpenseArmatureCalculator({
                       </select>
                     </label>
                     <label className="field">
-                      <span>Komada</span>
+                      <span>Pieces</span>
                       <input value={line.pieces} onChange={(event) => updateLine(line.id, { pieces: event.target.value })} />
                     </label>
                     <label className="field">
-                      <span>Dužina/kom (m)</span>
+                      <span>Length/pc (m)</span>
                       <input value={line.lengthM} onChange={(event) => updateLine(line.id, { lengthM: event.target.value })} />
                     </label>
                   </>
                 ) : (
                   <>
                     <label className="field md:col-span-2">
-                      <span>Q mreža</span>
+                      <span>Q network</span>
                       <select
                         value={line.meshType}
                         onChange={(event) => updateLine(line.id, { meshType: event.target.value as QMeshType })}
                       >
                         {MESH_TYPES.map((meshType) => (
                           <option key={meshType} value={meshType}>
-                            {meshType} ({Q_MESH_KG_PER_PIECE[meshType]} kg/kom)
+                            {meshType} ({Q_MESH_KG_PER_PIECE[meshType]} kg/pc)
                           </option>
                         ))}
                       </select>
                     </label>
                     <label className="field">
-                      <span>Komada</span>
+                      <span>Pieces</span>
                       <input value={line.pieces} onChange={(event) => updateLine(line.id, { pieces: event.target.value })} />
                     </label>
                   </>
@@ -230,7 +230,7 @@ export function ExpenseArmatureCalculator({
                   <p className="small">{roundWeight(lineWeight(line))} kg</p>
                   {lines.length > 1 ? (
                     <button type="button" className="secondary !px-2.5 !py-1 text-xs" onClick={() => setLines((current) => current.filter((item) => item.id !== line.id))}>
-                      Makni
+                      Remove
                     </button>
                   ) : null}
                 </div>
@@ -239,16 +239,14 @@ export function ExpenseArmatureCalculator({
           </div>
 
           <div className="row">
-            <button type="button" className="secondary !px-3 !py-1.5 text-xs" onClick={() => addLine("rebar")}>
-              Dodaj šipku
+            <button type="button" className="secondary !px-3 !py-1.5 text-xs" onClick={() => addLine("rebar")}>Add a bar
             </button>
-            <button type="button" className="secondary !px-3 !py-1.5 text-xs" onClick={() => addLine("mesh")}>
-              Dodaj Q mrežu
+            <button type="button" className="secondary !px-3 !py-1.5 text-xs" onClick={() => addLine("mesh")}>Add Q network
             </button>
           </div>
 
           <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800">
-            <strong>Ukupno:</strong> {totalKg} kg
+            <strong>Total:</strong> {totalKg} kg
             {unitPrice > 0 ? ` × ${unitPrice.toFixed(2)} ${currency}/kg = ${totalAmount.toFixed(2)} ${currency}` : ""}
           </div>
         </div>

@@ -66,7 +66,7 @@ export function ActionModalButton({
           <button
             type="button"
             className="app-modal-backdrop"
-            aria-label={`Zatvori ${title.toLowerCase()}`}
+            aria-label={`Close ${title.toLowerCase()}`}
             onClick={() => setOpen(false)}
           />
           <div
@@ -78,7 +78,7 @@ export function ActionModalButton({
               type="button"
               className="app-modal-close quick-add-modal-close"
               onClick={close}
-              aria-label={`Zatvori ${title.toLowerCase()}`}
+              aria-label={`Close ${title.toLowerCase()}`}
             >
               <CloseIcon className="h-5 w-5" />
             </button>

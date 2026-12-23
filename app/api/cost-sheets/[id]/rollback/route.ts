@@ -83,7 +83,7 @@ export async function POST(
 
   if (items.length === 0) {
     return NextResponse.json(
-      { error: "Version snapshot nema stavke za rollback." },
+      { error: "Version snapshot has no items to rollback." },
       { status: 400 }
     );
   }
@@ -123,7 +123,7 @@ export async function POST(
           : null,
       sub_label: item.sub_label ? String(item.sub_label) : null,
       code: item.code ? String(item.code) : null,
-      description: String(item.description ?? "").trim() || "Stavka",
+      description: String(item.description ?? "").trim() || "Item",
       unit: String(item.unit ?? "-").trim() || "-",
       quantity: Math.max(0, Number(item.quantity ?? 0)),
       unit_price: Math.max(0, Number(item.unit_price ?? 0)),
@@ -135,7 +135,7 @@ export async function POST(
 
   if (normalizedItems.length === 0) {
     return NextResponse.json(
-      { error: "Version snapshot nema valjane stavke za rollback." },
+      { error: "Version snapshot has no valid rollback items." },
       { status: 400 }
     );
   }

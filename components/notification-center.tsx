@@ -89,7 +89,7 @@ export function NotificationCenter() {
         type="button"
         className="secondary !px-2.5 !py-2"
         onClick={() => setOpen((v) => !v)}
-        aria-label={unread > 0 ? `Notifikacije, ${unread} nepročitanih` : "Notifikacije"}
+        aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
         aria-expanded={open}
         aria-haspopup="dialog"
       >
@@ -107,26 +107,23 @@ export function NotificationCenter() {
         <div
           className="fixed left-2 right-2 top-14 z-40 rounded-xl border border-slate-200 bg-white/95 p-3 shadow-xl backdrop-blur sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-[360px] sm:max-w-[88vw]"
           role="dialog"
-          aria-label="Centar notifikacija"
+          aria-label="Notification center"
         >
           <div className="row-between">
-            <h3 className="text-sm font-semibold text-slate-900">
-              Notifikacije i aktivnosti
+            <h3 className="text-sm font-semibold text-slate-900">Notifications and activities
             </h3>
             <div className="row">
               <button
                 type="button"
                 className="secondary !px-2 !py-1 text-xs"
                 onClick={markAllRead}
-              >
-                Sve pročitano
+              >All read
               </button>
               <Link
                 href="/notifications"
                 className="button secondary !px-2 !py-1 text-xs"
                 onClick={() => setOpen(false)}
-              >
-                Otvori inbox
+              >Open inbox
               </Link>
             </div>
           </div>
@@ -146,20 +143,19 @@ export function NotificationCenter() {
                 </p>
                 <p className="text-xs text-slate-600">{item.message}</p>
                 <time dateTime={item.created_at} className="mt-1 block text-[11px] text-slate-500">
-                  {new Intl.DateTimeFormat("hr-HR", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Zagreb" }).format(new Date(item.created_at))}
+                  {new Intl.DateTimeFormat("en-GB", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Zagreb" }).format(new Date(item.created_at))}
                 </time>
                 {item.link ? (
                   <a
                     href={item.link}
                     className="mt-1 inline-flex text-xs font-semibold"
-                  >
-                    Otvori
+                  >Open it
                   </a>
                 ) : null}
               </article>
             ))}
             {items.length === 0 ? (
-              <p className="small">Nema novih obavijesti.</p>
+              <p className="small">There are no new notifications.</p>
             ) : null}
           </div>
         </div>

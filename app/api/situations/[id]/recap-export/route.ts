@@ -77,7 +77,7 @@ export async function GET(
 
   if (certificateError || !certificate) {
     return NextResponse.json(
-      { error: certificateError?.message ?? "Situacija nije pronađena." },
+      { error: certificateError?.message ?? "No progress certificate found." },
       { status: 404 }
     );
   }
@@ -116,8 +116,8 @@ export async function GET(
     if (itemType === "category") {
       currentCategoryId = itemId;
       categoryIdByItemId.set(itemId, itemId);
-      const codePrefix = raw.code ? `${raw.code} ` : "";
-      categoryLabelById.set(itemId, `${codePrefix}${raw.description ?? "Kategorija"}`.trim());
+      const codePrefix = raw.code ? `${raw.code}` : "";
+      categoryLabelById.set(itemId, `${codePrefix}${raw.description ?? "Category"}`.trim());
       orderedCategoryIds.push(itemId);
       continue;
     }
@@ -171,14 +171,14 @@ export async function GET(
 
     const categoryLabel =
       categoryId === uncategorizedId
-        ? "Nedefinirana kategorija"
-        : categoryLabelById.get(categoryId) ?? "Kategorija";
-    const subPrefix = item?.sub_label ? `${String(item.sub_label).toUpperCase()}) ` : "";
-    const codePrefix = item?.code ? `${item.code} ` : "";
+        ? "Undefined category"
+        : categoryLabelById.get(categoryId) ?? "Category";
+    const subPrefix = item?.sub_label ? `${String(item.sub_label).toUpperCase()})` : "";
+    const codePrefix = item?.code ? `${item.code}` : "";
 
     detailRows.push({
       kategorija: categoryLabel,
-      stavka: `${codePrefix}${subPrefix}${item?.description ?? "Stavka"}`.trim(),
+      stavka: `${codePrefix}${subPrefix}${item?.description ?? "Item"}`.trim(),
       jm: String(item?.unit ?? "-"),
       kolicina: qty,
       cijena: price,
@@ -200,8 +200,8 @@ export async function GET(
     return {
       kategorija:
         categoryId === uncategorizedId
-          ? "Nedefinirana kategorija"
-          : categoryLabelById.get(categoryId) ?? "Kategorija",
+          ? "Undefined category"
+          : categoryLabelById.get(categoryId) ?? "Category",
       iznos_eur: amount,
       udio_posto: totalAmount > 0 ? Number(((amount / totalAmount) * 100).toFixed(2)) : 0
     };
@@ -221,13 +221,13 @@ export async function GET(
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(metaRows), "META");
   XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(recapRows), "REKAPITULACIJA");
-  XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(detailRows), "STAVKE");
+  XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(detailRows), "ITEMS");
 
   const buffer = XLSX.write(workbook, { type: "buffer", bookType: "xlsx" });
-  const safeName = `situacija-rekap-${String(certificate.name ?? "dokument")
+  const safeName = `progress certificate-recap- ${String(certificate.name ?? "dokument")
     .replace(/[^\w\d-]+/g, "_")
     .replace(/^_+|_+$/g, "")
-    .slice(0, 64) || "export"}.xlsx`;
+    .slice(0, 64) || "export"} .xlsx`;
 
   await Promise.all([
     logDownload({

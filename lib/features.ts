@@ -31,28 +31,28 @@ export type FeatureToggles = Record<FeatureKey, boolean>;
 export const FEATURE_LABELS: Record<FeatureKey, string> = {
   grouped_navigation: "Grupirana navigacija",
   command_palette: "Command palette (Ctrl+K)",
-  mobile_quick_actions: "Mobilne quick akcije",
+  mobile_quick_actions: "Mobile quick actions",
   dashboard: "Dashboard",
-  notifications: "Notifikacije",
-  search: "Pretraga",
-  projects: "Projekti",
-  quick_entry: "Brzi unos",
-  cost_sheets: "Troškovnici",
-  cost_sheet_progress: "Nedovršene stavke",
-  situations: "Privremene situacije",
-  change_orders: "Aneksi",
-  alerts: "Upozorenja",
+  notifications: "Notifications",
+  search: "Search",
+  projects: "Projects",
+  quick_entry: "Quick entry",
+  cost_sheets: "Bills of quantities",
+  cost_sheet_progress: "Unfinished items",
+  situations: "Progress certificates",
+  change_orders: "Change orders",
+  alerts: "Alerts",
   audit: "Audit log",
-  expenses: "Troškovi",
-  income: "Prihodi",
-  workers: "Radnici",
-  work_logs: "Radni sati",
+  expenses: "Expenses",
+  income: "Income",
+  workers: "Workers",
+  work_logs: "Time logs",
   ai: "AI Assistant",
-  accounting_export: "Knjigovodstvo",
-  receipts: "Računi i fakture",
+  accounting_export: "Accounting",
+  receipts: "Invoices",
   export: "Export",
   project_timeline: "Project timeline",
-  margin_simulator: "What-if marža simulator"
+  margin_simulator: "What-if margin simulator"
 };
 
 export const DEFAULT_FEATURE_TOGGLES: FeatureToggles = {
@@ -89,27 +89,27 @@ export const FEATURE_GROUPS: Array<{
 }> = [
   {
     key: "ui",
-    label: "UI i produktivnost",
+    label: "Interface and productivity",
     keys: ["grouped_navigation", "command_palette", "mobile_quick_actions"]
   },
   {
     key: "core",
-    label: "Osnovni moduli",
+    label: "Core modules",
     keys: ["dashboard", "notifications", "search", "projects", "quick_entry"]
   },
   {
     key: "operations",
-    label: "Operativa gradilišta",
+    label: "Operational construction sites",
     keys: ["workers", "work_logs", "cost_sheets", "cost_sheet_progress", "situations", "change_orders", "project_timeline", "margin_simulator"]
   },
   {
     key: "finance",
-    label: "Financije",
+    label: "Finance",
     keys: ["expenses", "income", "receipts", "accounting_export", "export"]
   },
   {
     key: "analytics",
-    label: "Analitika i kontrola",
+    label: "Analytics and control",
     keys: ["alerts", "audit", "ai"]
   }
 ];

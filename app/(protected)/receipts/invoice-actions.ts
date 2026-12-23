@@ -40,7 +40,7 @@ export async function createInvoiceFromCertificate(formData: FormData) {
     .maybeSingle();
 
   if (existing?.id) {
-    redirect(`/situations?error=${encodeURIComponent("Situacija već ima račun.")}`);
+    redirect(`/situations?error=${encodeURIComponent("The progress certificate already has an account.")}`);
   }
 
   let { data: certificate, error: certError } = await supabase
@@ -62,13 +62,13 @@ export async function createInvoiceFromCertificate(formData: FormData) {
   }
 
   if (certError || !certificate) {
-    redirect(`/situations?error=${encodeURIComponent(certError?.message ?? "Situacija nije pronađena.")}`);
+    redirect(`/situations?error=${encodeURIComponent(certError?.message ?? "No progress certificate found.")}`);
   }
 
   if (certificate.status !== "final") {
     redirect(
       `/situations/${certificate.id}?error=${encodeURIComponent(
-        "Prvo zaključite situaciju. Faktura se izrađuje tek iz finalne situacije."
+        "First, conclude the progress certificate. The invoice is created only from the final progress certificate."
       )}`
     );
   }
@@ -116,14 +116,14 @@ export async function createInvoiceFromCertificate(formData: FormData) {
       due_date: dueDate,
       amount,
       status: "issued",
-      note: `Automatski generirano iz situacije: ${certificate.name} (neto ${netForInvoice.toFixed(2)}, ${vatLabel} ${vatAmount.toFixed(2)}, ukupno ${amount.toFixed(2)})`,
+      note: `Automatically generated from progress certificate: ${certificate.name} (net ${netForInvoice.toFixed(2)} , ${vatLabel} ${vatAmount.toFixed(2)} , total ${amount.toFixed(2)} )`,
       created_by: user.id
     })
     .select("id")
     .single();
 
   if (createError || !created) {
-    redirect(`/situations?error=${encodeURIComponent(createError?.message ?? "Neuspjelo kreiranje računa.")}`);
+    redirect(`/situations?error=${encodeURIComponent(createError?.message ?? "Account creation failed.")}`);
   }
 
   await writeAuditLog({
@@ -142,7 +142,7 @@ export async function createInvoiceFromCertificate(formData: FormData) {
     }
   });
 
-  await setSuccessToast("Račun je spremljen.");
+  await setSuccessToast("The account has been saved.");
   revalidatePath("/receipts");
   revalidatePath("/situations");
   revalidatePath("/dashboard");
@@ -163,7 +163,7 @@ export async function updateInvoiceFromCertificate(formData: FormData) {
     .maybeSingle();
 
   if (!existingInvoice?.id) {
-    redirect(`/situations/${certificateId}?error=${encodeURIComponent("Situacija nema vezani račun.")}`);
+    redirect(`/situations/${certificateId}?error=${encodeURIComponent("The progress certificate does not have a linked account.")}`);
   }
 
   let { data: certificate, error: certError } = await supabase
@@ -185,7 +185,7 @@ export async function updateInvoiceFromCertificate(formData: FormData) {
   }
 
   if (certError || !certificate) {
-    redirect(`/situations/${certificateId}?error=${encodeURIComponent(certError?.message ?? "Situacija nije pronađena.")}`);
+    redirect(`/situations/${certificateId}?error=${encodeURIComponent(certError?.message ?? "No progress certificate found.")}`);
   }
 
   const { data: totalRows } = await supabase
@@ -212,7 +212,7 @@ export async function updateInvoiceFromCertificate(formData: FormData) {
     .from("invoices")
     .update({
       amount,
-      note: `Ažurirano iz situacije: ${certificate.name} (neto ${netForInvoice.toFixed(2)}, ${vatLabel} ${vatAmount.toFixed(2)}, ukupno ${amount.toFixed(2)})`
+      note: `Updated from progress certificate: ${certificate.name} (net ${netForInvoice.toFixed(2)} , ${vatLabel} ${vatAmount.toFixed(2)} , total ${amount.toFixed(2)} )`
     })
     .eq("id", existingInvoice.id);
 
@@ -233,7 +233,7 @@ export async function updateInvoiceFromCertificate(formData: FormData) {
     }
   });
 
-  await setSuccessToast("Račun je ažuriran prema zadnjoj verziji situacije.");
+  await setSuccessToast("The account has been updated according to the latest version of the progress certificate.");
   revalidatePath(`/situations/${certificateId}`);
   revalidatePath("/situations");
   revalidatePath("/receipts");
@@ -267,12 +267,12 @@ export async function markInvoicePaid(formData: FormData) {
   );
 
   if (paymentError) {
-    await setSuccessToast(`Naplata nije spremljena: ${paymentError.message}`);
+    await setSuccessToast(`Billing not saved: ${paymentError.message}`);
     return;
   }
 
   if (!markedPaid) {
-    await setSuccessToast("Račun je već označen kao naplaćen.");
+    await setSuccessToast("The account has already been marked as charged.");
     return;
   }
 
@@ -284,7 +284,7 @@ export async function markInvoicePaid(formData: FormData) {
     payload: { payment_date: paymentDate, amount: invoice.amount, invoice_no: invoice.invoice_no, project_id: invoice.project_id }
   });
 
-  await setSuccessToast("Račun je označen kao naplaćen.");
+  await setSuccessToast("The account is marked as charged.");
   revalidatePath("/receipts");
   revalidatePath(`/receipts/${invoiceId}`);
   revalidatePath("/income");
@@ -309,7 +309,7 @@ export async function updateInvoiceStatus(formData: FormData) {
     action: "status_update",
     payload: { status }
   });
-  await setSuccessToast("Status računa je spremljen.");
+  await setSuccessToast("Account status has been saved.");
   revalidatePath("/receipts");
   revalidatePath(`/receipts/${id}`);
   revalidatePath("/dashboard");
@@ -329,7 +329,7 @@ export async function deleteInvoice(formData: FormData) {
     .maybeSingle();
 
   if (invoice?.status === "paid") {
-    await setSuccessToast("Naplaćena faktura se ne može obrisati jer je vezana uz prihod.");
+    await setSuccessToast("The billed invoice cannot be deleted because it is related to income.");
     return;
   }
 
@@ -344,8 +344,8 @@ export async function deleteInvoice(formData: FormData) {
   if (deleteError || !deleted) {
     await setSuccessToast(
       deleteError
-        ? `Brisanje nije uspjelo: ${deleteError.message}`
-        : "Faktura se više ne može obrisati."
+        ? `Delete failed: ${deleteError.message}`
+        : "The invoice can no longer be deleted."
     );
     return;
   }
@@ -355,7 +355,7 @@ export async function deleteInvoice(formData: FormData) {
     entityId: id,
     action: "delete"
   });
-  await setSuccessToast("Račun je obrisan.");
+  await setSuccessToast("The account has been deleted.");
   revalidatePath("/receipts");
   revalidatePath("/dashboard");
   redirect("/receipts#outgoing");
@@ -385,7 +385,7 @@ export async function addInvoiceComment(formData: FormData) {
     payload: { has_attachment: !!attachmentUrl }
   });
 
-  await setSuccessToast("Komentar na računu je spremljen.");
+  await setSuccessToast("The comment on the account has been saved.");
   revalidatePath("/receipts");
   revalidatePath(`/receipts/${invoiceId}`);
 }

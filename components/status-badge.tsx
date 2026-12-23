@@ -6,67 +6,67 @@ type StatusTone = {
 const statusMap: Record<string, StatusTone> = {
   draft: {
     className: "badge-outline",
-    label: "Nacrt",
+    label: "Draft",
   },
   final: {
     className: "badge-default",
-    label: "Zaključeno",
+    label: "Closed",
   },
   issued: {
     className: "badge-secondary",
-    label: "Poslano",
+    label: "Sent",
   },
   paid: {
     className: "badge-default",
-    label: "Plaćeno",
+    label: "Paid",
   },
   cancelled: {
     className: "badge-outline",
-    label: "Otkaženo",
+    label: "Cancelled",
   },
   overdue: {
     className: "badge-destructive",
-    label: "Zakašnjelo",
+    label: "Overdue",
   },
   proposed: {
     className: "badge-warning",
-    label: "Predloženo",
+    label: "Suggested",
   },
   approved: {
     className: "badge-default",
-    label: "Odobreno",
+    label: "Approved",
   },
   rejected: {
     className: "badge-destructive",
-    label: "Odbijeno",
+    label: "Rejected",
   },
   aktivan: {
     className: "badge-default",
-    label: "Aktivan",
+    label: "Active",
   },
   zavrsen: {
     className: "badge-outline",
-    label: "Završen",
+    label: "Finished",
   },
   arhiviran: {
     className: "badge-outline",
-    label: "Arhiviran",
+    label: "Archived",
   },
   active: {
     className: "badge-secondary",
-    label: "U upotrebi",
+    label: "In use",
   },
   inactive: {
     className: "badge-default",
-    label: "Dostupno",
+    label: "Available",
   },
   damaged: {
     className: "badge-outline",
-    label: "Na servisu",
+    label: "In maintenance",
   },
   sold: {
     className: "badge-destructive",
-    label: "Otpisano",
+    label: "Written off",
   },
 };
 

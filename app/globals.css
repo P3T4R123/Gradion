@@ -5,7 +5,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Operativno sučelje koristi nazive, podatke i radnje bez opisnih blokova. */
+/* Workflow screens prioritize labels, data, and actions. */
 .section-subtitle:not(.text-red-700):not(.text-amber-700),
 .page-header-description,
 .page-focus-card,
@@ -4398,4 +4398,18 @@ summary:focus-visible,
   .workspace-loading-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.login-brand-lockup img,
+.login-mobile-brand img {
+  width: 3rem;
+  height: 3rem;
+  object-fit: contain;
+}
+
+.login-brand-name {
+  color: #0c2e4e;
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: -0.035em;
 }

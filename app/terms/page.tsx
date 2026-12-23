@@ -1,24 +1,21 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Uvjeti koristenja | Gradion",
-  description: "Uvjeti koristenja aplikacije Gradion.",
+  title: "Terms of use | Gradion",
+  description: "Gradion Terms of Use.",
 };
 
 export default function TermsPage() {
   return (
     <main className="mx-auto min-h-screen max-w-3xl px-6 py-14 text-slate-900">
-      <h1 className="text-3xl font-semibold">Uvjeti koristenja</h1>
-      <p className="mt-6 leading-7">
-        Gradion je alat za upravljanje projektima, troskovima i evidencijama rada. Koristenjem aplikacije prihvacate odgovornost za tocnost podataka koje unosite i za zastitu pristupa vlastitom racunu.
+      <h1 className="text-3xl font-semibold">Terms of use</h1>
+      <p className="mt-6 leading-7">Gradion is a tool for managing projects, costs and work records. By using the application, you accept responsibility for the accuracy of the data you enter and for the protection of access to your own account.
       </p>
-      <p className="mt-4 leading-7">
-        Aplikaciju je potrebno koristiti u skladu s vazecim propisima. Nije dopusteno pokusavati neovlasteno pristupiti tudim racunima ili podacima.
+      <p className="mt-4 leading-7">The application must be used in accordance with the applicable regulations. Attempting to gain unauthorized access to other people&apos;s accounts or data is not allowed.
       </p>
-      <p className="mt-4 leading-7">
-        Za pitanja o uvjetima koristenja obratite se administratoru ove instalacije Gradiona.
+      <p className="mt-4 leading-7">For questions about the terms of use, please contact the administrator of this installation of Gradion.
       </p>
-      <p className="mt-8 text-sm text-slate-500">Zadnje azuriranje: 18. rujna 2026.</p>
+      <p className="mt-8 text-sm text-slate-500">Last updated 18 September 2026.</p>
     </main>
   );
 }

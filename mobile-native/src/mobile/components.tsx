@@ -245,7 +245,7 @@ export function OptionField({
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>{label}</Text>
               <Pressable onPress={() => setOpen(false)}>
-                <Text style={styles.modalClose}>Zatvori</Text>
+                <Text style={styles.modalClose}>Close</Text>
               </Pressable>
             </View>
             <ScrollView contentContainerStyle={styles.modalOptions}>

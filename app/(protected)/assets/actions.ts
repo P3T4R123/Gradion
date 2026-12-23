@@ -54,7 +54,7 @@ export async function createAssetItem(formData: FormData) {
     .select("id")
     .single();
   if (error) {
-    await setSuccessToast(`Spremanje nije uspjelo: ${error.message}`);
+    await setSuccessToast(`Failed to save: ${error.message}`);
     revalidatePath(`/assets/${category}`);
     return;
   }
@@ -67,7 +67,7 @@ export async function createAssetItem(formData: FormData) {
     payload
   });
 
-  await setSuccessToast("Stavka imovine je spremljena.");
+  await setSuccessToast("The asset item has been saved.");
   revalidatePath("/assets");
   revalidatePath(`/assets/${category}`);
   revalidatePath("/dashboard");
@@ -95,7 +95,7 @@ export async function updateAssetItem(formData: FormData) {
 
   const { error } = await supabase.from("asset_items").update(payload).eq("id", id);
   if (error) {
-    await setSuccessToast(`Ažuriranje nije uspjelo: ${error.message}`);
+    await setSuccessToast(`Update failed: ${error.message}`);
     revalidatePath(`/assets/${category}`);
     return;
   }
@@ -108,7 +108,7 @@ export async function updateAssetItem(formData: FormData) {
     payload: { category, ...payload }
   });
 
-  await setSuccessToast("Stavka imovine je ažurirana.");
+  await setSuccessToast("The property item has been updated.");
   revalidatePath("/assets");
   revalidatePath(`/assets/${category}`);
   revalidatePath("/dashboard");
@@ -124,7 +124,7 @@ export async function deleteAssetItem(formData: FormData) {
   const supabase = await createClient();
   const { error } = await supabase.from("asset_items").delete().eq("id", id);
   if (error) {
-    await setSuccessToast(`Brisanje nije uspjelo: ${error.message}`);
+    await setSuccessToast(`Delete failed: ${error.message}`);
     revalidatePath(`/assets/${category}`);
     return;
   }
@@ -137,7 +137,7 @@ export async function deleteAssetItem(formData: FormData) {
     payload: { category }
   });
 
-  await setSuccessToast("Stavka imovine je obrisana.");
+  await setSuccessToast("The asset item has been deleted.");
   revalidatePath("/assets");
   revalidatePath(`/assets/${category}`);
   revalidatePath("/dashboard");

@@ -104,35 +104,35 @@ function TimePicker({ initialRange, initialTarget, onConfirm, onClose }: {
       <div className="work-time-sheet">
         <div className="work-time-sheet-handle" aria-hidden="true" />
         <div className="work-time-sheet-header">
-          <div><p className="work-time-eyebrow">RADNO VRIJEME · 24 H</p><h3 id={`${id}-title`}>Odaberi vrijeme</h3></div>
-          <button type="button" className="work-time-close" aria-label="Zatvori birač vremena" onClick={onClose}>×</button>
+          <div><p className="work-time-eyebrow">WORKING HOURS · 24 H</p><h3 id={`${id}-title`}>Choose a time</h3></div>
+          <button type="button" className="work-time-close" aria-label="Close the time picker" onClick={onClose}>×</button>
         </div>
-        <div className="work-time-picker-tabs" role="group" aria-label="Vrijeme koje uređuješ">
+        <div className="work-time-picker-tabs" role="group" aria-label="The time you edit">
           {(["start", "end"] as const).map((part) => (
             <button key={part} type="button" className={`work-time-picker-tab${target === part ? " is-active" : ""}`} aria-pressed={target === part} onClick={() => setTarget(part)}>
-              <span>{part === "start" ? "Početak rada" : "Kraj rada"}</span><strong>{range[part]}</strong>
+              <span>{part === "start" ? "Start of work" : "End of work"}</span><strong>{range[part]}</strong>
             </button>
           ))}
         </div>
         {manual ? (
-          <label className="field work-time-manual"><span>{target === "start" ? "Početak rada" : "Kraj rada"}</span><input type="time" value={time} step="60" onChange={(event) => { if (normalizeWorkTime(event.target.value)) updateTime(event.target.value); }} /></label>
+          <label className="field work-time-manual"><span>{target === "start" ? "Start of work" : "End of work"}</span><input type="time" value={time} step="60" onChange={(event) => { if (normalizeWorkTime(event.target.value)) updateTime(event.target.value); }} /></label>
         ) : (
           <div className="work-time-wheels" key={target}>
-            <WheelColumn label="Sat" value={hour} count={24} onChange={(next) => updateTime(`${pad(next)}:${pad(minute)}`)} />
+            <WheelColumn label="Hour" value={hour} count={24} onChange={(next) => updateTime(`${pad(next)}:${pad(minute)}`)} />
             <span className="work-time-wheel-colon" aria-hidden="true">:</span>
-            <WheelColumn label="Minuta" value={minute} count={60} onChange={(next) => updateTime(`${pad(hour)}:${pad(next)}`)} />
+            <WheelColumn label="Minute" value={minute} count={60} onChange={(next) => updateTime(`${pad(hour)}:${pad(next)}`)} />
           </div>
         )}
-        <div className="work-time-minute-shortcuts" role="group" aria-label="Brzi odabir minute">
+        <div className="work-time-minute-shortcuts" role="group" aria-label="Quick minute selection">
           {[0, 15, 30, 45].map((next) => <button type="button" key={next} aria-pressed={minute === next} onClick={() => updateTime(`${pad(hour)}:${pad(next)}`)}>{pad(next)}</button>)}
         </div>
         <div className="work-time-sheet-summary" aria-live="polite">
-          <ClockIcon /><span>{duration ? formatWorkDuration(duration.minutes) : "Početak i kraj moraju biti različiti"}</span>
-          {duration?.overnight ? <small>Kraj sljedeći dan</small> : null}
+          <ClockIcon /><span>{duration ? formatWorkDuration(duration.minutes) : "The beginning and the end must be different"}</span>
+          {duration?.overnight ? <small>End next day</small> : null}
         </div>
         <div className="work-time-sheet-actions">
-          <button type="button" className="work-time-keyboard" aria-pressed={manual} onClick={() => setManual((previous) => !previous)}>{manual ? "Vrati birač" : "Upiši vrijeme"}</button>
-          <button type="button" className="work-time-confirm" disabled={!duration} onClick={() => onConfirm(range)}>Potvrdi vrijeme <span aria-hidden="true">✓</span></button>
+          <button type="button" className="work-time-keyboard" aria-pressed={manual} onClick={() => setManual((previous) => !previous)}>{manual ? "Return the voter" : "Enter the time"}</button>
+          <button type="button" className="work-time-confirm" disabled={!duration} onClick={() => onConfirm(range)}>Confirm time <span aria-hidden="true">✓</span></button>
         </div>
       </div>
     </dialog>, document.body,
@@ -170,22 +170,22 @@ export function WorkTimeRange({ defaultStart, defaultEnd, defaultHours, optional
   return (
     <div className="work-time-range" ref={containerRef}>
       <div className="work-time-range-heading">
-        {optional ? <label className="work-time-optional"><input type="checkbox" checked={enabled} onChange={(event) => setEnabled(event.target.checked)} /><span id={`${id}-label`}>Promijeni radno vrijeme</span></label> : <span id={`${id}-label`}>Radno vrijeme</span>}
-        {enabled ? <button type="button" className="work-time-mode" onClick={() => setHoursOnly((previous) => !previous)}>{hoursOnly ? "Odaberi početak i kraj" : "Samo ukupni sati"}</button> : null}
+        {optional ? <label className="work-time-optional"><input type="checkbox" checked={enabled} onChange={(event) => setEnabled(event.target.checked)} /><span id={`${id}-label`}>Change working hours</span></label> : <span id={`${id}-label`}>Working hours</span>}
+        {enabled ? <button type="button" className="work-time-mode" onClick={() => setHoursOnly((previous) => !previous)}>{hoursOnly ? "Choose the beginning and the end" : "Total hours only"}</button> : null}
       </div>
       {enabled ? (
         <>
-          {hoursOnly ? <label className="field"><span>Ukupno sati</span><input name="hours" type="number" min="0.01" step="0.01" value={hours} onChange={(event) => setHours(event.target.value)} required /><input type="hidden" name="start_time" value="" /><input type="hidden" name="end_time" value="" /></label> : (
+          {hoursOnly ? <label className="field"><span>Total hours</span><input name="hours" type="number" min="0.01" step="0.01" value={hours} onChange={(event) => setHours(event.target.value)} required /><input type="hidden" name="start_time" value="" /><input type="hidden" name="end_time" value="" /></label> : (
             <>
               <div className="work-time-fields" role="group" aria-labelledby={`${id}-label`}>
                 {(["start", "end"] as const).map((part) => (
-                  <button key={part} type="button" className="work-time-field" aria-haspopup="dialog" aria-label={`${part === "start" ? "Početak rada" : "Kraj rada"}: ${range[part]}`} onClick={() => setEditing(part)}>
-                    <span className="work-time-field-label"><span className={`work-time-dot${part === "end" ? " is-end" : ""}`} />{part === "start" ? "Početak rada" : "Kraj rada"}</span>
+                  <button key={part} type="button" className="work-time-field" aria-haspopup="dialog" aria-label={`${part === "start" ? "Start of work" : "End of work"}: ${range[part]}`} onClick={() => setEditing(part)}>
+                    <span className="work-time-field-label"><span className={`work-time-dot${part === "end" ? " is-end" : ""}`} />{part === "start" ? "Start of work" : "End of work"}</span>
                     <span className="work-time-field-value">{range[part]}<ClockIcon /></span>
                   </button>
                 ))}
               </div>
-              <div className="work-time-total" aria-live="polite"><span>Ukupno rada{duration?.overnight ? <small> · Kraj sljedeći dan</small> : null}</span><strong>{duration ? formatWorkDuration(duration.minutes) : "Odaberi kraj"}</strong></div>
+              <div className="work-time-total" aria-live="polite"><span>Total work{duration?.overnight ? <small>· End next day</small> : null}</span><strong>{duration ? formatWorkDuration(duration.minutes) : "Choose an ending"}</strong></div>
               <input type="hidden" name="start_time" value={range.start} /><input type="hidden" name="end_time" value={range.end} /><input type="hidden" name="hours" value={duration?.hours ?? ""} />
             </>
           )}

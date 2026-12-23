@@ -23,12 +23,12 @@ export function MobileQuickActions({
 
   const items = [
     canUse("projects", "projects")
-      ? { href: "/projects", label: "Projekti", icon: ProjectsIcon }
+      ? { href: "/projects", label: "Projects", icon: ProjectsIcon }
       : null,
     canManage && canUse("situations", "situations")
-      ? { href: "/situations", label: "Situacije", icon: SituationsIcon }
+      ? { href: "/situations", label: "Progress certificates", icon: SituationsIcon }
       : canUse("work_logs", "work_logs")
-        ? { href: "/work-logs", label: "Radni sati", icon: HoursIcon }
+        ? { href: "/work-logs", label: "Time logs", icon: HoursIcon }
         : null,
   ].filter(
     (
@@ -37,7 +37,7 @@ export function MobileQuickActions({
   );
 
   return (
-    <nav className="mobile-quick-actions lg:hidden" aria-label="Brze mobilne radnje">
+    <nav className="mobile-quick-actions lg:hidden" aria-label="Quick actions">
       <div
         className="grid gap-2"
         style={{

@@ -72,7 +72,7 @@ function enhanceField(field: HTMLElement) {
   button.className = "field-hint-trigger";
   button.setAttribute(
     "aria-label",
-    `Pomoć za ${label.textContent?.trim() ?? "polje"}`,
+    `Help for ${label.textContent?.trim() ?? "polje"}`,
   );
 
   const popoverId = `field-hint-popover-${hintCounter++}`;

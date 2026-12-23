@@ -28,7 +28,7 @@ export type WorkerStatement = {
   cancelledPayments: WorkerPayment[];
 };
 
-export const settlementMoney = (cents: number) => new Intl.NumberFormat('hr-HR', {
+export const settlementMoney = (cents: number) => new Intl.NumberFormat('en-GB', {
   style: 'currency', currency: 'EUR', minimumFractionDigits: 2,
 }).format(cents / 100);
 
@@ -41,23 +41,23 @@ export function validDate(value: string) {
 }
 export function parseMoney(value: unknown, positive = false) {
   const text = String(value ?? '').trim().replace(',', '.');
-  if (!/^\d{1,9}(\.\d{1,2})?$/.test(text)) throw new Error('Unesi iznos s najviše dvije decimale.');
+  if (!/^\d{1,9}(\.\d{1,2})?$/.test(text)) throw new Error("Enter the amount with a maximum of two decimal places.");
   const amount = Number(text);
-  if (positive && amount <= 0) throw new Error('Iznos isplate mora biti veći od nule.');
+  if (positive && amount <= 0) throw new Error("The payout amount must be greater than zero.");
   return amount;
 }
 export function payTerms(input: Record<string, unknown>) {
   const pay_basis = input.pay_basis === 'daily' ? 'daily' : input.pay_basis === 'hourly' ? 'hourly' : null;
-  if (!pay_basis) throw new Error('Odaberi satnicu ili dnevnicu.');
+  if (!pay_basis) throw new Error("Choose an hourly or daily rate.");
   const rate = parseMoney(input.rate ?? (pay_basis === 'daily' ? input.daily_rate : input.hourly_rate));
   const daily_mode = input.daily_mode === 'proportional' ? 'proportional' : 'full';
   const daily_hours = Number(String(input.daily_hours ?? 8).replace(',', '.'));
-  if (!Number.isFinite(daily_hours) || daily_hours <= 0 || daily_hours > 24) throw new Error('Radni dan mora imati između 0 i 24 sata.');
+  if (!Number.isFinite(daily_hours) || daily_hours <= 0 || daily_hours > 24) throw new Error("A working day must have between 0 and 24 hours.");
   return { pay_basis, hourly_rate: pay_basis === 'hourly' ? rate : 0,
     daily_rate: pay_basis === 'daily' ? rate : 0, daily_mode, daily_hours };
 }
 export function balanceLabel(cents: number) {
-  return cents < 0 ? 'Predujam za budući rad' : cents > 0 ? 'Preostalo za isplatiti' : 'Podmireno';
+  return cents < 0 ? "Advance payment for future work" : cents > 0 ? "Remaining to be paid" : "Settled";
 }
 
 function dayEarnings(logs: Array<{hours:number}>, rate: PayRate) {
@@ -78,7 +78,7 @@ export function allocateWorkLogEarnings<T extends {id:string;worker_id:string;da
   for(const history of histories.values())history.sort((a,b)=>b.effective_from.localeCompare(a.effective_from));
   for(const group of groups.values()) {
     const rate=histories.get(group[0].worker_id)?.find(rate=>rate.effective_from<=group[0].date);
-    if(!rate)throw new Error('Nedostaje dogovorena cijena za radni dan.');
+    if(!rate)throw new Error("The agreed price for the working day is missing.");
     const {hoursHundredths,earnedCents}=dayEarnings(group,rate);
     const shares=group.map(log=>{const exact=earnedCents*Math.round(Number(log.hours)*100)/hoursHundredths;
       return {id:log.id,cents:Math.floor(exact),remainder:exact-Math.floor(exact)};});
@@ -93,19 +93,19 @@ export function allocateWorkLogEarnings<T extends {id:string;worker_id:string;da
 // across all projects and logs on that work date (including overnight shifts).
 export function buildWorkerStatement(worker: SettlementWorker, logs: SettlementLog[], payments: WorkerPayment[],
   rates: PayRate[], from = '', to = localToday()): WorkerStatement {
-  if ((from && !validDate(from)) || !validDate(to) || (from && from > to)) throw new Error('Provjeri razdoblje obračuna.');
+  if ((from && !validDate(from)) || !validDate(to) || (from && from > to)) throw new Error("Check the billing period.");
   const sortedRates = [...rates].sort((a,b) => a.effective_from.localeCompare(b.effective_from));
   const grouped = new Map<string, SettlementLog[]>();
   logs.filter(log => log.date <= to).forEach(log => grouped.set(log.date, [...(grouped.get(log.date) ?? []), log]));
   const entries: SettlementEntry[] = [...grouped].map(([date, dayLogs]) => {
     const rate = [...sortedRates].reverse().find(term => term.effective_from <= date);
-    if (!rate) throw new Error('Nedostaje dogovorena cijena za ovaj radni dan.');
+    if (!rate) throw new Error("There is no agreed price for this working day.");
     const {hoursHundredths,earnedCents}=dayEarnings(dayLogs,rate);
-    return { id: `work-${date}`, date, kind: 'work', description: rate.pay_basis === 'daily' ? 'Rad - dnevnica' : 'Rad - satnica',
+    return { id: `work-${date}`, date, kind: 'work', description: rate.pay_basis === 'daily' ? "Work - daily wage" : "Work - hourly rate",
       hours: hoursHundredths / 100, earnedCents, paidCents: 0, balanceCents: 0, logs: dayLogs, rate };
   });
   payments.filter(p => !p.cancelled_at && p.payment_date <= to).forEach(payment => entries.push({
-    id: payment.id, date: payment.payment_date, kind: payment.kind, description: payment.kind === 'advance' ? 'Predujam' : 'Isplata',
+    id: payment.id, date: payment.payment_date, kind: payment.kind, description: payment.kind === 'advance' ? "Advance" : "Payment",
     hours: 0, earnedCents: 0, paidCents: Math.round(Number(payment.amount) * 100), balanceCents: 0, logs: [], payment,
   }));
   entries.sort((a,b) => a.date.localeCompare(b.date) || (a.kind === 'work' ? -1 : b.kind === 'work' ? 1 :

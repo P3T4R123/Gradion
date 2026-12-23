@@ -10,7 +10,7 @@ export function PageHeader({
   eyebrow,
   title,
   description,
-  focusTitle = "Napomena",
+  focusTitle = "Remark",
   focusText,
   meta = [],
   tabs = [],

@@ -12,21 +12,21 @@ type ExpenseCategory = {
 export function ExpenseCategoryAdmin({ categories }: { categories: ExpenseCategory[] }) {
   return (
     <details className="details-shell">
-      <summary>Uredi kategorije troškova</summary>
+      <summary>Edit expense categories</summary>
       <div className="mt-3 grid gap-3">
         <form action={createExpenseCategory} className="grid gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 md:grid-cols-[1fr_auto]">
           <label className="field">
-            <span>Nova kategorija</span>
-            <input name="name" placeholder="npr. najam, prijevoz, usluga..." required />
+            <span>New category</span>
+            <input name="name" placeholder="eg rent, transport, service..." required />
           </label>
           <div className="flex items-end">
-            <button type="submit">Dodaj</button>
+            <button type="submit">Add</button>
           </div>
         </form>
 
         <div className="grid gap-2">
           {categories.length === 0 ? (
-            <p className="small">Još nema spremljenih kategorija.</p>
+            <p className="small">There are no saved categories yet.</p>
           ) : null}
           {categories.map((category) => (
             <div
@@ -37,19 +37,17 @@ export function ExpenseCategoryAdmin({ categories }: { categories: ExpenseCatego
                 <input type="hidden" name="id" value={category.id} />
                 <input type="hidden" name="previous_name" value={category.name} />
                 <label className="field">
-                  <span>Naziv</span>
+                  <span>Name</span>
                   <input name="name" defaultValue={category.name} required />
                 </label>
                 <div className="flex items-end">
-                  <button type="submit" className="secondary">
-                    Spremi
+                  <button type="submit" className="secondary">Save
                   </button>
                 </div>
               </form>
               <form action={deleteExpenseCategory} className="flex items-end">
                 <input type="hidden" name="id" value={category.id} />
-                <button type="submit" className="secondary">
-                  Obriši
+                <button type="submit" className="secondary">Delete
                 </button>
               </form>
             </div>

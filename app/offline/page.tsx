@@ -9,14 +9,12 @@ export default function OfflinePage() {
   return (
     <main className="container">
       <section className="card mx-auto mt-8 max-w-lg space-y-3 text-center">
-        <h1 className="page-title">Niste spojeni na internet</h1>
-        <p className="small">
-          Provjerite mrezu i pokusajte ponovno. Ako je aplikacija vec ucitana, neke
-          stranice mogu raditi i offline.
+        <h1 className="page-title">You are offline</h1>
+        <p className="small">Check the network and try again. If the application is already loaded, some
+          pages can also work offline.
         </p>
         <div className="row justify-center pt-2">
-          <Link href="/" className="button">
-            Pokusaj ponovno
+          <Link href="/" className="button">Try again
           </Link>
         </div>
       </section>

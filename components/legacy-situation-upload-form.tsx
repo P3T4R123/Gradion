@@ -43,24 +43,24 @@ export function LegacySituationUploadForm({
       const file = formData.get("archive_pdf");
 
       if (!projectId || !archiveTitle) {
-        setLocalError("Nedostaje projekt ili naziv stare situacije.");
+        setLocalError("Missing project or old progress certificate name.");
         setIsUploading(false);
         return;
       }
       if (!(file instanceof File) || file.size <= 0) {
-        setLocalError("Odaberi PDF dokument za upload.");
+        setLocalError("Select a PDF document to upload.");
         setIsUploading(false);
         return;
       }
       const lowerName = file.name.toLowerCase();
       const isPdf = lowerName.endsWith(".pdf") || String(file.type ?? "").toLowerCase().includes("pdf");
       if (!isPdf) {
-        setLocalError("Dozvoljen je samo PDF format.");
+        setLocalError("Only PDF format is allowed.");
         setIsUploading(false);
         return;
       }
       if (file.size > 100 * 1024 * 1024) {
-        setLocalError("PDF je prevelik. Maksimalno 100MB za direktni upload.");
+        setLocalError("The PDF is too large. Maximum 100MB for direct upload.");
         setIsUploading(false);
         return;
       }
@@ -81,14 +81,14 @@ export function LegacySituationUploadForm({
         .from("receipts")
         .upload(path, file, { cacheControl: "3600", upsert: false });
       if (uploadError) {
-        setLocalError(`Upload nije uspio: ${uploadError.message}`);
+        setLocalError(`Upload failed: ${uploadError.message}`);
         setIsUploading(false);
         return;
       }
 
       const { data: publicData } = supabase.storage.from("receipts").getPublicUrl(path);
       if (!publicData?.publicUrl) {
-        setLocalError("Upload je prosao, ali javni link dokumenta nije dostupan.");
+        setLocalError("The upload went through, but the public link of the document is not available.");
         setIsUploading(false);
         return;
       }
@@ -120,14 +120,14 @@ export function LegacySituationUploadForm({
         return;
       }
       if (!response.ok) {
-        setLocalError(result?.message || "Neuspjelo spremanje stare situacije.");
+        setLocalError(result?.message || "Failed to save old progress certificate.");
         setIsUploading(false);
         return;
       }
 
       window.location.assign("/situations?success=Stara+situacija+je+dodana+u+arhivu.");
     } catch (error) {
-      setLocalError(error instanceof Error ? error.message : "Neuspjelo spremanje stare situacije.");
+      setLocalError(error instanceof Error ? error.message : "Failed to save old progress certificate.");
       setIsUploading(false);
     }
   }
@@ -140,9 +140,8 @@ export function LegacySituationUploadForm({
     >
       {!embedded ? (
         <div>
-          <h3 className="section-title">Dodaj staru situaciju (PDF)</h3>
-          <p className="section-subtitle">
-            Stara situacija se veže na projekt. Polja za isplatu se računaju automatski.
+          <h3 className="section-title">Add old progress certificate (PDF)</h3>
+          <p className="section-subtitle">The old progress certificate is attached to the project. Payout fields are calculated automatically.
           </p>
         </div>
       ) : null}
@@ -155,10 +154,9 @@ export function LegacySituationUploadForm({
 
       <div className="form-grid">
         <label className="field">
-          <span>Projekt</span>
+          <span>Project</span>
           <select name="project_id" required defaultValue={selectedProjectId || ""} disabled={!hasProjects || isUploading}>
-            <option value="" disabled>
-              Odaberi projekt
+            <option value="" disabled>Select a project
             </option>
             {(projects ?? []).map((project) => (
               <option key={project.id} value={project.id}>
@@ -169,34 +167,33 @@ export function LegacySituationUploadForm({
         </label>
 
         <label className="field">
-          <span>Naziv stare situacije</span>
-          <input name="archive_title" required placeholder="npr. 2.PS" disabled={isUploading} />
+          <span>The name of the old progress certificate</span>
+          <input name="archive_title" required placeholder="eg 2. PS" disabled={isUploading} />
         </label>
 
         <label className="field">
-          <span>Ukupna neto vrijednost usluga (EUR)</span>
+          <span>Total net value of services (EUR)</span>
           <input name="total_net_amount" type="number" min="0" step="0.01" required placeholder="0.00" disabled={isUploading} />
         </label>
 
         <label className="field">
-          <span>Do sada plaćeno neto (EUR)</span>
+          <span>Net paid so far (EUR)</span>
           <input name="paid_to_date_net" type="number" min="0" step="0.01" defaultValue="0" placeholder="0.00" disabled={isUploading} />
         </label>
 
         <label className="field md:col-span-2">
-          <span>PDF dokument</span>
+          <span>PDF document</span>
           <input name="archive_pdf" type="file" accept="application/pdf,.pdf" required disabled={isUploading} />
         </label>
       </div>
 
       <div className={embedded ? "quick-add-form-footer" : ""}>
         {embedded ? (
-          <p className="quick-add-form-note">
-            PDF se veže na projekt i sprema u arhivu starih situacija, odvojeno od dnevne liste.
+          <p className="quick-add-form-note">The PDF is attached to the project and saved in the archive of old progress certificates, separately from the daily list.
           </p>
         ) : null}
         <button type="submit" disabled={isUploading || !hasProjects}>
-          {isUploading ? "Upload u tijeku..." : "Dodaj staru situaciju"}
+          {isUploading ? "Uploading..." : "Add the old progress certificate"}
         </button>
       </div>
     </form>

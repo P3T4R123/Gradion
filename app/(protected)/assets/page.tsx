@@ -92,15 +92,15 @@ export default async function AssetsPage(
   return (
     <section className="space-y-6">
       <PageHeader
-        title="Imovina"
-        description="Vozila, alati, materijali, oprema i ZZO na jednom mjestu."
-        meta={["Evidencija imovine", "Praćenje po kategorijama"]}
+        title="Assets"
+        description="Vehicles, tools, materials, equipment and PPE in one place."
+        meta={["Property records", "Tracking by category"]}
         actions={
           canManage ? (
             <ActionModalButton
-              label="Dodaj imovinu"
-              title="Dodaj imovinu"
-              subtitle="Dodaj novu stavku imovine i odmah je smjesti u odgovarajuću kategoriju."
+              label="Add property"
+              title="Add property"
+              subtitle="Add a new asset item and immediately place it in the appropriate category."
               eyebrow="Quick add"
             >
               <form
@@ -109,14 +109,13 @@ export default async function AssetsPage(
               >
                 <section className="quick-add-section">
                   <label className="field">
-                    <span>Kategorija</span>
+                    <span>Category</span>
                     <select
                       name="category"
                       defaultValue={activeCategory === "all" ? "" : activeCategory}
                       required
                     >
-                      <option value="" disabled>
-                        Odaberi kategoriju
+                      <option value="" disabled>Choose a category
                       </option>
                       {ASSET_CATEGORIES.map((category) => (
                         <option key={category.slug} value={category.slug}>
@@ -127,9 +126,9 @@ export default async function AssetsPage(
                   </label>
 
                   <label className="field">
-                    <span>Projekt (opcionalno)</span>
+                    <span>Project (optional)</span>
                     <select name="project_id" defaultValue="">
-                      <option value="">Bez projekta</option>
+                      <option value="">No project</option>
                       {(projects ?? []).map((project) => (
                         <option key={project.id} value={project.id}>
                           {project.name}
@@ -139,31 +138,31 @@ export default async function AssetsPage(
                   </label>
 
                   <label className="field md:col-span-2">
-                    <span>Naziv stavke</span>
+                    <span>The name of the item</span>
                     <input
                       name="name"
                       required
-                      placeholder="Npr. Mercedes Sprinter 316 CDI"
+                      placeholder="For example Mercedes Sprinter 316 CDI"
                     />
                   </label>
 
                   <label className="field">
                     <span>Status</span>
                     <select name="status" defaultValue="active">
-                      <option value="active">U upotrebi</option>
-                      <option value="inactive">Dostupno</option>
-                      <option value="sold">Prodano</option>
-                      <option value="damaged">Na servisu</option>
+                      <option value="active">In use</option>
+                      <option value="inactive">Available</option>
+                      <option value="sold">Sold</option>
+                      <option value="damaged">In maintenance</option>
                     </select>
                   </label>
 
                   <label className="field">
-                    <span>Jedinica mjere</span>
+                    <span>Unit of measure</span>
                     <input name="unit" defaultValue="kom" />
                   </label>
 
                   <label className="field">
-                    <span>Količina</span>
+                    <span>Amount</span>
                     <input
                       name="quantity"
                       type="number"
@@ -175,7 +174,7 @@ export default async function AssetsPage(
                   </label>
 
                   <label className="field">
-                    <span>Cijena po jedinici ({settings.default_currency})</span>
+                    <span>Price per unit ({settings.default_currency})</span>
                     <input
                       name="unit_price"
                       type="number"
@@ -187,25 +186,24 @@ export default async function AssetsPage(
                   </label>
 
                   <label className="field">
-                    <span>Datum nabave</span>
+                    <span>Date of acquisition</span>
                     <input name="purchase_date" type="date" />
                   </label>
 
                   <label className="field md:col-span-2">
-                    <span>Napomena</span>
+                    <span>Remark</span>
                     <textarea
                       name="note"
                       rows={4}
-                      placeholder="Servis, zaduženje, serijski broj ili dodatna bilješka"
+                      placeholder="Service, charge, serial number or additional note"
                     />
                   </label>
                 </section>
 
                 <div className="quick-add-form-footer">
-                  <p className="quick-add-form-note">
-                    Stavka će se odmah pojaviti u evidenciji imovine i u odgovarajućoj kategoriji.
+                  <p className="quick-add-form-note">The item will immediately appear in the property record and in the appropriate category.
                   </p>
-                  <button type="submit">Spremi stavku</button>
+                  <button type="submit">Save item</button>
                 </div>
               </form>
             </ActionModalButton>
@@ -214,26 +212,25 @@ export default async function AssetsPage(
       />
 
       {error ? (
-        <article className="card border-red-200 bg-red-50 text-red-700">
-          Tablica imovine nije dostupna. Pokreni DB migraciju za `asset_items`.
+        <article className="card border-red-200 bg-red-50 text-red-700">The property table is not available. Start DB migration for `asset_items`.
         </article>
       ) : null}
 
       <div className="stat-grid stat-grid-4">
         <article className="stat-card">
-          <p className="stat-label">Ukupna vrijednost</p>
+          <p className="stat-label">Total value</p>
           <p className="stat-value">{money(totalAssetValue)}</p>
         </article>
         <article className="stat-card">
-          <p className="stat-label">Stavki ukupno</p>
+          <p className="stat-label">Total items</p>
           <p className="stat-value">{allRows.length}</p>
         </article>
         <article className="stat-card">
-          <p className="stat-label">Dostupno</p>
+          <p className="stat-label">Available</p>
           <p className="stat-value">{availableCount}</p>
         </article>
         <article className="stat-card">
-          <p className="stat-label">Na servisu</p>
+          <p className="stat-label">In maintenance</p>
           <p className="stat-value">{serviceCount}</p>
         </article>
       </div>
@@ -243,8 +240,8 @@ export default async function AssetsPage(
           href="/assets"
           className={`asset-category-card ${activeCategory === "all" ? "is-active" : ""}`}
         >
-          <span className="asset-category-title">Sve</span>
-          <strong className="asset-category-count">{allRows.length} stavki</strong>
+          <span className="asset-category-title">All</span>
+          <strong className="asset-category-count">{allRows.length}items</strong>
           <span className="asset-category-value">{money(totalAssetValue)}</span>
         </Link>
         {ASSET_CATEGORIES.map((category) => {
@@ -261,7 +258,7 @@ export default async function AssetsPage(
             >
               <span className="asset-category-title">{category.title}</span>
               <strong className="asset-category-count">
-                {summary.count} stavki
+                {summary.count}items
               </strong>
               <span className="asset-category-value">
                 {money(summary.totalValue)}
@@ -274,10 +271,10 @@ export default async function AssetsPage(
       <article className="card">
         <div className="table-card-header">
           <div>
-            <h2 className="section-title">Pregled imovine</h2>
+            <h2 className="section-title">Property overview</h2>
             <p className="section-subtitle">
               {activeCategory === "all"
-                ? "Sve stavke imovine i opreme."
+                ? "All items of property and equipment."
                 : ASSET_CATEGORIES.find((category) => category.slug === activeCategory)
                     ?.subtitle}
             </p>
@@ -290,8 +287,8 @@ export default async function AssetsPage(
               type="search"
               name="q"
               defaultValue={searchParams?.q ?? ""}
-              placeholder="Pretraži..."
-              aria-label="Pretraži imovinu"
+              placeholder="Search..."
+              aria-label="Search property"
             />
           </form>
         </div>
@@ -301,14 +298,14 @@ export default async function AssetsPage(
             <thead>
               <tr>
                 <th>ID</th>
-                <th>Naziv</th>
-                <th>Kategorija</th>
-                <th className="text-right">Kol.</th>
-                <th className="text-right">Jed. cijena</th>
-                <th className="text-right">Ukupno</th>
-                <th>Projekt</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th className="text-right">Qty</th>
+                <th className="text-right">Eat. price</th>
+                <th className="text-right">In total</th>
+                <th>Project</th>
                 <th>Status</th>
-                <th>Akcije</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -323,7 +320,7 @@ export default async function AssetsPage(
                       ?.title ?? row.category}
                   </td>
                   <td className="num">
-                    {Number(row.quantity ?? 0).toLocaleString("hr-HR", {
+                    {Number(row.quantity ?? 0).toLocaleString("en-GB", {
                       minimumFractionDigits: 0,
                       maximumFractionDigits: 2,
                     })}{" "}
@@ -343,8 +340,7 @@ export default async function AssetsPage(
                     <Link
                       href={`/assets/${row.category}`}
                       className="button secondary !min-h-0 !px-3 !py-1.5 !text-xs"
-                    >
-                      Otvori
+                    >Open it
                     </Link>
                   </td>
                 </tr>
@@ -360,23 +356,22 @@ export default async function AssetsPage(
       <article className="card">
         <div className="row-between">
           <div>
-            <h2 className="section-title">Raspored po statusu</h2>
-            <p className="section-subtitle">
-              Brzi pregled koliko je stavki u upotrebi, dostupno ili na servisu.
+            <h2 className="section-title">Breakdown by status</h2>
+            <p className="section-subtitle">A quick overview of how many items are in use, available or on service.
             </p>
           </div>
         </div>
         <div className="stat-grid stat-grid-3">
           <article className="stat-card">
-            <p className="stat-label">U upotrebi</p>
+            <p className="stat-label">In use</p>
             <p className="stat-value">{inUseCount}</p>
           </article>
           <article className="stat-card">
-            <p className="stat-label">Dostupno</p>
+            <p className="stat-label">Available</p>
             <p className="stat-value">{availableCount}</p>
           </article>
           <article className="stat-card">
-            <p className="stat-label">Na servisu</p>
+            <p className="stat-label">In maintenance</p>
             <p className="stat-value">{serviceCount}</p>
           </article>
         </div>

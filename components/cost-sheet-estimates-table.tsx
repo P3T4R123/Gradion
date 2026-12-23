@@ -89,26 +89,26 @@ const COLUMN_DEFS: Array<{
   rightAlign?: boolean;
 }> = [
   { key: "code", label: "R.B.", minWidth: 88, maxWidth: 180, defaultWidth: 100 },
-  { key: "description", label: "Opis stavke", minWidth: 280, maxWidth: 980, defaultWidth: 520 },
+  { key: "description", label: "Item description", minWidth: 280, maxWidth: 980, defaultWidth: 520 },
   { key: "unit", label: "JM", minWidth: 80, maxWidth: 180, defaultWidth: 92 },
-  { key: "planned_qty", label: "Plan kolicina", minWidth: 120, maxWidth: 260, defaultWidth: 140, rightAlign: true },
-  { key: "unit_price", label: "Jed. cijena", minWidth: 120, maxWidth: 260, defaultWidth: 136, rightAlign: true },
-  { key: "planned_amount", label: "Plan prihod", minWidth: 130, maxWidth: 300, defaultWidth: 150, rightAlign: true },
-  { key: "material", label: "Materijal", minWidth: 220, maxWidth: 560, defaultWidth: 280 },
-  { key: "material_qty", label: "Kol. materijala", minWidth: 135, maxWidth: 300, defaultWidth: 150, rightAlign: true },
-  { key: "material_unit_price", label: "Cijena mat./JM", minWidth: 135, maxWidth: 300, defaultWidth: 150, rightAlign: true },
+  { key: "planned_qty", label: "Quantity plan", minWidth: 120, maxWidth: 260, defaultWidth: 140, rightAlign: true },
+  { key: "unit_price", label: "Eat. price", minWidth: 120, maxWidth: 260, defaultWidth: 136, rightAlign: true },
+  { key: "planned_amount", label: "Income plan", minWidth: 130, maxWidth: 300, defaultWidth: 150, rightAlign: true },
+  { key: "material", label: "Material", minWidth: 220, maxWidth: 560, defaultWidth: 280 },
+  { key: "material_qty", label: "Qty. material", minWidth: 135, maxWidth: 300, defaultWidth: 150, rightAlign: true },
+  { key: "material_unit_price", label: "Price mat./JM", minWidth: 135, maxWidth: 300, defaultWidth: 150, rightAlign: true },
   {
     key: "material_cost",
-    label: "Trosak materijala (auto)",
+    label: "Material consumption (car)",
     minWidth: 160,
     maxWidth: 340,
     defaultWidth: 180,
     rightAlign: true
   },
-  { key: "labor_cost", label: "Trosak radnika", minWidth: 130, maxWidth: 300, defaultWidth: 150, rightAlign: true },
-  { key: "predicted_total", label: "Ukupni predv. trosak", minWidth: 160, maxWidth: 340, defaultWidth: 186, rightAlign: true },
-  { key: "predicted_margin", label: "Predv. marza", minWidth: 140, maxWidth: 300, defaultWidth: 160, rightAlign: true },
-  { key: "note", label: "Napomena", minWidth: 180, maxWidth: 420, defaultWidth: 220 }
+  { key: "labor_cost", label: "Cost of workers", minWidth: 130, maxWidth: 300, defaultWidth: 150, rightAlign: true },
+  { key: "predicted_total", label: "Total prev. charge", minWidth: 160, maxWidth: 340, defaultWidth: 186, rightAlign: true },
+  { key: "predicted_margin", label: "Prev. margin", minWidth: 140, maxWidth: 300, defaultWidth: 160, rightAlign: true },
+  { key: "note", label: "Remark", minWidth: 180, maxWidth: 420, defaultWidth: 220 }
 ];
 
 function defaultColumnWidths(): ColumnWidthState {
@@ -214,7 +214,7 @@ export function CostSheetEstimatesTable({
   }, [rows]);
   const [rowEdits, setRowEdits] = useState<Record<string, RowEditState>>({});
   const [autosaveState, setAutosaveState] = useState<AutosaveState>("idle");
-  const [autosaveMessage, setAutosaveMessage] = useState("Autosave nakon svake promjene je ukljucen.");
+  const [autosaveMessage, setAutosaveMessage] = useState("Autosave is enabled after each change.");
   const saveTimerRef = useRef<number | null>(null);
   const inFlightHashRef = useRef<string | null>(null);
   const lastSavedHashRef = useRef<string | null>(null);
@@ -388,7 +388,7 @@ export function CostSheetEstimatesTable({
 
       inFlightHashRef.current = hash;
       setAutosaveState("saving");
-      setAutosaveMessage("Autosave spremanje u tijeku...");
+      setAutosaveMessage("Autosave in progress...");
 
       try {
         const response = await fetch("/api/cost-sheets/estimates", {
@@ -403,14 +403,14 @@ export function CostSheetEstimatesTable({
 
         const result = (await response.json().catch(() => null)) as { error?: string } | null;
         if (!response.ok) {
-          throw new Error(String(result?.error ?? "Autosave nije uspio."));
+          throw new Error(String(result?.error ?? "Autosave failed."));
         }
 
         lastSavedHashRef.current = hash;
         setAutosaveState("saved");
-        setAutosaveMessage("Autosave spremljen.");
+        setAutosaveMessage("Autosave saved.");
       } catch (error) {
-        const message = error instanceof Error ? error.message : "Autosave nije uspio.";
+        const message = error instanceof Error ? error.message : "Autosave failed.";
         setAutosaveState("error");
         setAutosaveMessage(message);
       } finally {
@@ -420,7 +420,7 @@ export function CostSheetEstimatesTable({
             window.clearTimeout(saveTimerRef.current);
           }
           setAutosaveState("pending");
-          setAutosaveMessage("Promjene cekaju autosave...");
+          setAutosaveMessage("Changes are waiting for autosav...");
           saveTimerRef.current = window.setTimeout(() => {
             saveTimerRef.current = null;
             if (inFlightHashRef.current) return;
@@ -445,7 +445,7 @@ export function CostSheetEstimatesTable({
       saveTimerRef.current = null;
     }
     setAutosaveState("idle");
-    setAutosaveMessage("Autosave nakon svake promjene je ukljucen.");
+    setAutosaveMessage("Autosave is enabled after each change.");
   }, [costSheetId, savedHash]);
 
   useEffect(() => {
@@ -457,7 +457,7 @@ export function CostSheetEstimatesTable({
     }
 
     setAutosaveState("pending");
-    setAutosaveMessage("Promjene cekaju autosave...");
+    setAutosaveMessage("Changes are waiting for autosav...");
 
     saveTimerRef.current = window.setTimeout(() => {
       saveTimerRef.current = null;
@@ -495,7 +495,7 @@ export function CostSheetEstimatesTable({
     <div className="min-w-0 space-y-3">
       <div className="row-between">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="small">Boje redova su uskladene s editorom troskovnika.</p>
+          <p className="small">The colors of the rows are aligned with the bill of quantities editor.</p>
           <p className={`small ${autosaveToneClass}`}>{autosaveMessage}</p>
         </div>
         <button
@@ -503,7 +503,7 @@ export function CostSheetEstimatesTable({
           className="secondary"
           onClick={() => setLayoutEditMode((prev) => !prev)}
         >
-          {layoutEditMode ? "Zatvori edit tablice" : "Edit tablice"}
+          {layoutEditMode ? "Close the edit table" : "Edit tables"}
         </button>
       </div>
 
@@ -511,8 +511,8 @@ export function CostSheetEstimatesTable({
         <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
           <div className="row-between items-start">
             <div>
-              <h4 className="text-sm font-semibold text-slate-900">Prikaz i sirine stupaca</h4>
-              <p className="small">Postavke su lokalne i pamte se u ovom browseru.</p>
+              <h4 className="text-sm font-semibold text-slate-900">Display and column widths</h4>
+              <p className="small">The settings are local and are remembered in this browser.</p>
             </div>
             <button type="button" className="secondary" onClick={resetLayout}>
               Reset
@@ -520,7 +520,7 @@ export function CostSheetEstimatesTable({
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-            <h5 className="mb-2 text-sm font-semibold text-slate-900">Prikaz stupaca</h5>
+            <h5 className="mb-2 text-sm font-semibold text-slate-900">Display columns</h5>
             <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
               {COLUMN_DEFS.map((column) => {
                 const isLocked = NON_HIDEABLE_COLUMNS.includes(column.key);
@@ -531,7 +531,7 @@ export function CostSheetEstimatesTable({
                   >
                     <span className="text-sm text-slate-800">{column.label}</span>
                     <span className="flex items-center gap-2">
-                      {isLocked ? <span className="small">obavezno</span> : null}
+                      {isLocked ? <span className="small">obligatory</span> : null}
                       <input
                         type="checkbox"
                         checked={columnVisibility[column.key]}
@@ -707,7 +707,7 @@ export function CostSheetEstimatesTable({
                               updateRowEdit(row.id, { materialCatalogId: event.target.value })
                             }
                           >
-                            <option value="">- bez povezivanja -</option>
+                            <option value="">- no connection -</option>
                             {groupedMaterialCatalog.map((group) => (
                               <optgroup key={`group-${group.key}`} label={group.label}>
                                 {group.items.map((material) => (
@@ -720,8 +720,7 @@ export function CostSheetEstimatesTable({
                               </optgroup>
                             ))}
                             {linkedMaterialMissing ? (
-                              <option value={selectedMaterialId}>
-                                Nepostojeci materijal ({selectedMaterialId})
+                              <option value={selectedMaterialId}>Non-existent material ({selectedMaterialId})
                               </option>
                             ) : null}
                           </select>
@@ -810,7 +809,7 @@ export function CostSheetEstimatesTable({
                           name={`note_${row.id}`}
                           value={rowDraft.note}
                           onChange={(event) => updateRowEdit(row.id, { note: event.target.value })}
-                          placeholder="opcionalno"
+                          placeholder="optional"
                         />
                       </td>
                     );

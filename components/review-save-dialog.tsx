@@ -25,11 +25,11 @@ export function ReviewSaveDialog({
 
   return (
     <div className="app-modal" role="dialog" aria-modal="true" aria-label={title}>
-      <button type="button" className="app-modal-backdrop" aria-label="Zatvori review dialog" onClick={onCancel} />
+      <button type="button" className="app-modal-backdrop" aria-label="Close the review dialog" onClick={onCancel} />
       <div className="app-modal-dialog review-dialog">
         <div className="app-modal-header review-dialog-header">
           <div>
-            <p className="page-header-eyebrow">Review prije spremanja</p>
+            <p className="page-header-eyebrow">Review before saving</p>
             <h3 className="review-dialog-title">{title}</h3>
             <p className="review-dialog-subtitle">{subtitle}</p>
           </div>
@@ -49,11 +49,10 @@ export function ReviewSaveDialog({
           </div>
 
           <div className="review-dialog-actions">
-            <button type="button" className="secondary" onClick={onCancel} disabled={busy}>
-              Natrag
+            <button type="button" className="secondary" onClick={onCancel} disabled={busy}>Back
             </button>
             <button type="button" onClick={onConfirm} disabled={busy}>
-              {busy ? "Spremam..." : confirmLabel}
+              {busy ? "Saving..." : confirmLabel}
             </button>
           </div>
         </div>

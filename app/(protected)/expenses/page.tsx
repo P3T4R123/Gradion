@@ -1,3 +1,4 @@
+import { expenseCategoryLabel } from "@/lib/expense-category-label";
 import { receiptDownloadUrl } from "@/lib/receipt-download";
 import { createExpense, createExpenseCategory } from "@/app/actions";
 import { ExpenseCategoryAdmin } from "@/components/expense-category-admin";
@@ -94,19 +95,19 @@ export default async function ExpensesPage() {
 
       <article className="card">
         <div className="mb-4">
-          <h3 className="section-title">Zadnji troškovi</h3>
-          <p className="section-subtitle">Najnoviji spremljeni unosi.</p>
+          <h3 className="section-title">Last expenses</h3>
+          <p className="section-subtitle">Most recently saved entries.</p>
         </div>
         <div className="table-wrap">
           <table className="app-table">
             <thead>
               <tr>
-                <th>Datum</th>
-                <th>Projekt</th>
-                <th>Kategorija</th>
-                <th>Opis</th>
-                <th className="text-right">Iznos</th>
-                <th>Račun</th>
+                <th>Date</th>
+                <th>Project</th>
+                <th>Category</th>
+                <th>Description</th>
+                <th className="text-right">Amount</th>
+                <th>Invoice</th>
               </tr>
             </thead>
             <tbody>
@@ -115,16 +116,15 @@ export default async function ExpensesPage() {
                   <td>{formatDateHR(item.date)}</td>
                   <td className="font-medium text-slate-900">
                     {item.scope === "overhead"
-                      ? "Opći trošak"
+                      ? "Overhead"
                       : ((item.projects as { name?: string } | null)?.name ?? "-")}
                   </td>
-                  <td>{item.category}</td>
+                  <td>{expenseCategoryLabel(item.category)}</td>
                   <td className="max-w-[360px] truncate">{item.description || "-"}</td>
                   <td className="num">{money(Number(item.amount), 2)}</td>
                   <td>
                     {item.image_url ? (
-                      <a href={receiptDownloadUrl(item.image_url)} target="_blank" rel="noreferrer" className="font-medium">
-                        Otvori
+                      <a href={receiptDownloadUrl(item.image_url)} target="_blank" rel="noreferrer" className="font-medium">Open it
                       </a>
                     ) : (
                       "-"

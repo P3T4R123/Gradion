@@ -1,11 +1,11 @@
 export const uiGlossary = {
-  save: "Spremi",
-  saveChanges: "Spremi izmjene",
-  expenseSingular: "Trošak",
-  expensePlural: "Troškovi",
-  receiptSingular: "Račun",
-  receiptPlural: "Računi",
-  emptyTable: "Nema podataka za prikaz."
+  save: "Save",
+  saveChanges: "Save changes",
+  expenseSingular: "Expense",
+  expensePlural: "Expenses",
+  receiptSingular: "Invoice",
+  receiptPlural: "Invoices",
+  emptyTable: "No records to display."
 } as const;
 
 export type GlossaryKey = keyof typeof uiGlossary;

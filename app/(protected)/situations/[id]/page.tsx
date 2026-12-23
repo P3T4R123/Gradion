@@ -157,52 +157,51 @@ export default async function SituationEditorPage(
   return (
     <section className="space-y-4">
       <PageHeader
-        eyebrow="Dokumenti / Editor situacije"
+        eyebrow="Documents / progress certificate editor"
         title={certificate.name}
-        description={`Projekt: ${(certificate.projects as { name?: string } | null)?.name ?? "-"}. Ovdje su sažetak, tablica i komentari namjerno razdvojeni da obračun ostane pregledan.`}
-        focusText="Prvo provjeri sažetak i odstupanja, zatim unesi izvedeno. Tek nakon toga zaključaj situaciju ili ažuriraj račun."
+        description={`Project: ${(certificate.projects as { name?: string } | null)?.name ?? "-"} . Here, the summary, table, and comments are deliberately separated to keep the calculation clear.`}
+        focusText="First check the summary and deviations, then enter the derivative. Only after that, lock the progress certificate or update the account."
         meta={[
           `Status: ${certificate.status}`,
-          `Troškovnik: ${(certificate.cost_sheets as { name?: string } | null)?.name ?? "-"}`,
+          `Bill of quantities: ${(certificate.cost_sheets as { name?: string } | null)?.name ?? "-"}`,
           `Redova: ${rows.length}`
         ]}
         tabs={[
-          { href: "#editor-summary", label: "Sažetak" },
-          { href: "#editor-table", label: "Tablica" },
-          { href: "#construction-book", label: "Građevinska knjiga" },
-          { href: "#comments", label: "Komentari" }
+          { href: "#editor-summary", label: "Summary" },
+          { href: "#editor-table", label: "Table" },
+          { href: "#construction-book", label: "Construction log" },
+          { href: "#comments", label: "Comments" }
         ]}
         actions={
           <>
             <ActionMenu
-              label="Dokumenti i izvoz"
+              label="Documents and export"
               items={[
                 {
-                  label: "PDF situacije",
-                  description: "Kumulativno stanje, uključuje izvedeno iz ranijih situacija.",
+                  label: "PDF progress certificates",
+                  description: "Cumulative state, includes derived from earlier progress certificates.",
                   href: `/api/situations/${certificate.id}/pdf`,
                   newTab: true
                 },
                 {
-                  label: "Popis stavki ove situacije",
-                  description: "Samo stavke koje su sada dodane ili promijenjene.",
+                  label: "List of items of this progress certificate",
+                  description: "Only items that have been added or changed now.",
                   href: `/api/situations/${certificate.id}/items-pdf`,
                   newTab: true
                 },
                 {
-                  label: "Rekapitulacija (Excel)",
-                  description: "Tablični izvoz rekapitulacije.",
+                  label: "Summary (Excel)",
+                  description: "Tabular export of recap.",
                   href: `/api/situations/${certificate.id}/recap-export`
                 },
                 {
-                  label: "Građevinska knjiga",
-                  description: "Izvoz zapisa građevinske knjige.",
+                  label: "Construction log",
+                  description: "Export of construction log records.",
                   href: `/api/situations/${certificate.id}/construction-book/export`
                 }
               ]}
             />
-            <Link href="/situations" className="button secondary">
-              Natrag na situacije
+            <Link href="/situations" className="button secondary">Back to progress certificates
             </Link>
           </>
         }
@@ -212,13 +211,11 @@ export default async function SituationEditorPage(
         {invoice?.id ? (
           <form action={updateInvoiceFromCertificate}>
             <input type="hidden" name="certificate_id" value={certificate.id} />
-            <button type="submit" className="secondary">
-              Update račun
+            <button type="submit" className="secondary">Update account
             </button>
           </form>
         ) : null}
-        <Link href={`/cost-sheets/${certificate.cost_sheet_id}`} className="button secondary">
-          Otvori troškovnik
+        <Link href={`/cost-sheets/${certificate.cost_sheet_id}`} className="button secondary">Open the bill of quantities
         </Link>
       </div>
 
@@ -237,21 +234,21 @@ export default async function SituationEditorPage(
 
       <article id="comments" className="card space-y-3">
         <div>
-          <h3 className="section-title">Komentari i attachmenti</h3>
-          <p className="section-subtitle">Operativne napomene na ovu situaciju.</p>
+          <h3 className="section-title">Comments and attachments</h3>
+          <p className="section-subtitle">Operational notes on this progress certificate.</p>
         </div>
         <form action={addSituationComment} className="form-grid">
           <input type="hidden" name="certificate_id" value={certificate.id} />
           <label className="field">
-            <span>Komentar</span>
+            <span>Comment</span>
             <input name="comment" required />
           </label>
           <label className="field">
-            <span>Attachment URL (opcionalno)</span>
+            <span>Attachment URL (optional)</span>
             <input name="attachment_url" placeholder="https://..." />
           </label>
           <div className="md:col-span-2">
-            <button type="submit">Spremi komentar</button>
+            <button type="submit">Save comment</button>
           </div>
         </form>
 
@@ -269,7 +266,7 @@ export default async function SituationEditorPage(
               </div>
             </article>
           ))}
-          {visibleComments.length === 0 ? <p className="small">Nema komentara.</p> : null}
+          {visibleComments.length === 0 ? <p className="small">No comments.</p> : null}
         </div>
       </article>
     </section>

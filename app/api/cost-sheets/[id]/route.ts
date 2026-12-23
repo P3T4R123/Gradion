@@ -128,7 +128,7 @@ export async function PUT(
       lockRow.locked_until > new Date().toISOString()
     ) {
       return NextResponse.json(
-        { error: "Troškovnik trenutno uređuje drugi korisnik. Pokušaj ponovno uskoro." },
+        { error: "The bill of quantities is currently being edited by another user. Try again soon." },
         { status: 409 }
       );
     }

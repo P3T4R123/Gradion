@@ -125,7 +125,7 @@ export async function updateAppSettings(formData: FormData) {
     maxAge: 60 * 60 * 24 * 365
   });
 
-  await setSuccessToast("Postavke su spremljene.");
+  await setSuccessToast("Settings are saved.");
   revalidatePath("/", "layout");
   revalidatePath("/login");
   revalidatePath("/dashboard");
@@ -153,13 +153,13 @@ export async function createMemberLogin(formData: FormData) {
     });
 
     if (error || !created.user) {
-      redirect(`/settings?error=${encodeURIComponent(error?.message ?? "Neuspjelo kreiranje korisnika.")}`);
+      redirect(`/settings?error=${encodeURIComponent(error?.message ?? "Failed to create user.")}`);
     }
     createdUserId = created.user.id;
   } catch (err) {
     redirect(
       `/settings?error=${encodeURIComponent(
-        err instanceof Error ? err.message : "Nedostaje service role key za kreiranje korisnika."
+        err instanceof Error ? err.message : "The service role key for user creation is missing."
       )}`
     );
   }
@@ -168,7 +168,7 @@ export async function createMemberLogin(formData: FormData) {
 
   const defaults = defaultPermissionsForRole(role);
   if (!createdUserId) {
-    redirect("/settings?error=Neuspjelo+kreiranje+korisnika.");
+    redirect("/settings?error=Could+not+create+the+account.");
   }
   await supabase.from("member_permissions").upsert(
     {
@@ -188,7 +188,7 @@ export async function createMemberLogin(formData: FormData) {
     payload: { email, role }
   });
 
-  await setSuccessToast("Novi član je kreiran.");
+  await setSuccessToast("A new member has been created.");
   revalidatePath("/settings");
 }
 
@@ -204,7 +204,7 @@ export async function updateMemberAccess(formData: FormData) {
   const isActive = clean(formData.get("is_active")) === "on";
   if (!memberId) return;
   if (memberId === user.id && !isActive) {
-    redirect("/settings?error=Ne+mozes+deaktivirati+svoj+korisnicki+racun.");
+    redirect("/settings?error=You+cannot+deactivate+your+own+account.");
   }
 
   let role = roleInput;
@@ -212,7 +212,7 @@ export async function updateMemberAccess(formData: FormData) {
 
   if (mode === "template") {
     if (!isPermissionTemplateKey(templateRaw)) {
-      redirect("/settings?error=Odaberi+validan+template+za+prava.");
+      redirect("/settings?error=Select+a+valid+permission+template.");
     }
     const template = permissionsFromTemplate(templateRaw);
     role = template.role;
@@ -258,7 +258,7 @@ export async function updateMemberAccess(formData: FormData) {
     }
   });
 
-  await setSuccessToast(mode === "template" ? "Template prava je primijenjen." : "Prava člana su spremljena.");
+  await setSuccessToast(mode === "template" ? "Permission template applied." : "Member rights have been saved.");
   revalidatePath("/settings");
 }
 
@@ -270,7 +270,7 @@ export async function setMemberTemporaryPassword(formData: FormData) {
   const password = clean(formData.get("password"));
   if (!memberId || !password) return;
   if (password.length < 8) {
-    redirect("/settings?error=Lozinka+mora+imati+najmanje+8+znakova.");
+    redirect("/settings?error=The+password+must+be+at+least+8+characters.");
   }
 
   let passwordUpdated = false;
@@ -278,13 +278,13 @@ export async function setMemberTemporaryPassword(formData: FormData) {
     const adminClient = createAdminClient();
     const { error } = await adminClient.auth.admin.updateUserById(memberId, { password });
     if (error) {
-      redirect(`/settings?error=${encodeURIComponent(error.message || "Neuspjelo postavljanje lozinke.")}`);
+      redirect(`/settings?error=${encodeURIComponent(error.message || "Failed to set password.")}`);
     }
     passwordUpdated = true;
   } catch (err) {
     redirect(
       `/settings?error=${encodeURIComponent(
-        err instanceof Error ? err.message : "Nedostaje service role key za promjenu lozinke."
+        err instanceof Error ? err.message : "The service role key to change the password is missing."
       )}`
     );
   }
@@ -299,6 +299,6 @@ export async function setMemberTemporaryPassword(formData: FormData) {
     payload: { temporary: true }
   });
 
-  await setSuccessToast("Privremena lozinka je postavljena.");
+  await setSuccessToast("A temporary password has been set.");
   revalidatePath("/settings");
 }

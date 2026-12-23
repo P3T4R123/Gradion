@@ -188,7 +188,7 @@ export async function createProject(formData: FormData) {
     payload: { name, contract_value, reverse_charge }
   });
 
-  await setSuccessToast("Projekt je spremljen.");
+  await setSuccessToast("The project is saved.");
   revalidatePath("/projects");
   revalidatePath("/dashboard");
 }
@@ -247,7 +247,7 @@ export async function updateProject(formData: FormData) {
     payload: { name, contract_value, status, reverse_charge }
   });
 
-  await setSuccessToast("Projekt je spremljen.");
+  await setSuccessToast("The project is saved.");
   revalidatePath("/projects");
   revalidatePath("/dashboard");
 }
@@ -269,7 +269,7 @@ export async function deleteProject(formData: FormData) {
     action: "delete"
   });
 
-  await setSuccessToast("Projekt je obrisan.");
+  await setSuccessToast("The project has been deleted.");
   revalidatePath("/projects");
   revalidatePath("/dashboard");
   revalidatePath("/expenses");
@@ -302,7 +302,7 @@ export async function setProjectArchived(formData: FormData) {
     action: archived ? "archive" : "unarchive"
   });
 
-  await setSuccessToast(archived ? "Projekt je arhiviran." : "Projekt je vraćen iz arhive.");
+  await setSuccessToast(archived ? "The project is archived." : "The project has been returned from the archive.");
   revalidatePath("/projects");
   revalidatePath("/dashboard");
 }
@@ -336,8 +336,8 @@ export async function toggleProjectReverseCharge(formData: FormData) {
 
   await setSuccessToast(
     enabled
-      ? `Prijenos porezne obveze uključen je za projekt ${project.name}.`
-      : `Projekt ${project.name} ponovno koristi PDV 25%.`
+      ? `Transfer of tax liability is included for project ${project.name}.`
+      : `The ${project.name} project reuses VAT 25%.`
   );
   revalidatePath("/projects");
   revalidatePath(`/projects/${projectId}/overview`);
@@ -365,7 +365,7 @@ export async function createOneOffJob(formData: FormData) {
   const { data: project, error: projectError } = await supabase
     .from("projects")
     .insert({
-      name: `Jednokratni posao - ${title}`,
+      name: `One time job - ${title}`,
       client,
       start_date: date,
       status: "zavrsen",
@@ -380,7 +380,7 @@ export async function createOneOffJob(formData: FormData) {
     project_id: project.id,
     amount: revenue,
     date,
-    note: note || `Jednokratni posao: ${title}`
+    note: note || `One time job: ${title}`
   });
 
   const expenses: Array<{
@@ -399,7 +399,7 @@ export async function createOneOffJob(formData: FormData) {
       scope: "project",
       amount: laborCost,
       category: "rad",
-      description: `Trošak rada - ${title}`,
+      description: `Labor cost - ${title}`,
       date,
       created_by: user.id
     });
@@ -411,7 +411,7 @@ export async function createOneOffJob(formData: FormData) {
       scope: "project",
       amount: materialCost,
       category: "materijal",
-      description: `Materijal/stroj - ${title}`,
+      description: `Material/Machine - ${title}`,
       date,
       created_by: user.id
     });
@@ -434,7 +434,7 @@ export async function createOneOffJob(formData: FormData) {
     }
   });
 
-  await setSuccessToast("Jednokratni posao je spremljen.");
+  await setSuccessToast("The one-time job has been saved.");
   revalidatePath("/quick-entry");
   revalidatePath("/projects");
   revalidatePath("/income");
@@ -509,7 +509,7 @@ export async function createExpense(formData: FormData) {
     throw new Error(error.message);
   }
 
-  await setSuccessToast(`${term("expenseSingular")} je spremljen.`);
+  await setSuccessToast(` ${term("expenseSingular")} has been saved.`);
   revalidatePath("/expenses");
   revalidatePath("/dashboard");
 }
@@ -529,7 +529,7 @@ export async function createExpenseCategory(formData: FormData) {
     .ilike("name", name)
     .maybeSingle();
   if (existing) {
-    await setSuccessToast("Kategorija već postoji.");
+    await setSuccessToast("Category already exists.");
     revalidatePath("/expenses");
     return;
   }
@@ -542,7 +542,7 @@ export async function createExpenseCategory(formData: FormData) {
     throw new Error(error.message);
   }
 
-  await setSuccessToast("Kategorija troška je dodana.");
+  await setSuccessToast("An expense category has been added.");
   revalidatePath("/expenses");
 }
 
@@ -572,7 +572,7 @@ export async function updateExpenseCategory(formData: FormData) {
     await supabase.from("expenses").update({ category: name }).eq("category", previousName);
   }
 
-  await setSuccessToast("Kategorija troška je spremljena.");
+  await setSuccessToast("The expense category has been saved.");
   revalidatePath("/expenses");
   revalidatePath("/dashboard");
 }
@@ -591,7 +591,7 @@ export async function deleteExpenseCategory(formData: FormData) {
     throw new Error(error.message);
   }
 
-  await setSuccessToast("Kategorija troška je obrisana.");
+  await setSuccessToast("The expense category has been deleted.");
   revalidatePath("/expenses");
 }
 
@@ -675,7 +675,7 @@ export async function updateExpense(formData: FormData) {
     .update(updatePayload)
     .eq("id", id);
 
-  await setSuccessToast(`${term("expenseSingular")} je spremljen.`);
+  await setSuccessToast(` ${term("expenseSingular")} has been saved.`);
   revalidatePath("/expenses");
   revalidatePath("/dashboard");
   revalidatePath("/projects");
@@ -699,7 +699,7 @@ export async function deleteExpense(formData: FormData) {
     .eq("id", id)
     .is("deleted_at", null);
 
-  await setSuccessToast(`${term("expenseSingular")} je obrisan. Možeš vratiti unutar 10 sekundi.`);
+  await setSuccessToast(` ${term("expenseSingular")} has been deleted. You can return within 10 seconds.`);
   revalidatePath("/expenses");
   revalidatePath("/dashboard");
   revalidatePath("/projects");
@@ -734,7 +734,7 @@ export async function restoreExpense(formData: FormData) {
     });
   }
 
-  await setSuccessToast(`${term("expenseSingular")} je vraćen.`);
+  await setSuccessToast(` ${term("expenseSingular")} has been returned.`);
   revalidatePath("/expenses");
   revalidatePath("/dashboard");
   revalidatePath("/projects");
@@ -768,7 +768,7 @@ export async function createIncome(formData: FormData) {
     payload: { project_id, amount, date }
   });
 
-  await setSuccessToast("Prihod je spremljen.");
+  await setSuccessToast("The income is saved.");
   revalidatePath("/income");
   revalidatePath("/dashboard");
 }
@@ -805,7 +805,7 @@ export async function updateIncome(formData: FormData) {
     payload: { project_id, amount, date }
   });
 
-  await setSuccessToast("Prihod je spremljen.");
+  await setSuccessToast("The income is saved.");
   revalidatePath("/income");
   revalidatePath("/dashboard");
   revalidatePath("/projects");
@@ -835,7 +835,7 @@ export async function deleteIncome(formData: FormData) {
     action: "delete"
   });
 
-  await setSuccessToast("Prihod je obrisan. Možeš vratiti unutar 10 sekundi.");
+  await setSuccessToast("The income has been deleted. You can return within 10 seconds.");
   revalidatePath("/income");
   revalidatePath("/dashboard");
   revalidatePath("/projects");
@@ -869,7 +869,7 @@ export async function restoreIncome(formData: FormData) {
     });
   }
 
-  await setSuccessToast("Prihod je vraćen.");
+  await setSuccessToast("The income was returned.");
   revalidatePath("/income");
   revalidatePath("/dashboard");
   revalidatePath("/projects");
@@ -885,7 +885,7 @@ export async function createWorker(formData: FormData) {
   const terms = payTerms({ ...Object.fromEntries(formData), pay_basis: formData.get('pay_basis') ?? 'hourly' });
   const is_active = String(formData.get("is_active") ?? "on") === "on";
 
-  if (!name) throw new Error('Unesi ime radnika.');
+  if (!name) throw new Error("Enter the name of the worker.");
 
   const { error } = await supabase.from("workers").insert({
     name,
@@ -894,7 +894,7 @@ export async function createWorker(formData: FormData) {
   });
   if (error) throw new Error(error.message);
 
-  await setSuccessToast("Radnik je spremljen.");
+  await setSuccessToast("The worker is saved.");
   revalidatePath("/workers");
 }
 
@@ -908,7 +908,7 @@ export async function updateWorker(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
   const terms = payTerms({ ...Object.fromEntries(formData), pay_basis: formData.get('pay_basis') ?? 'hourly' });
   const effectiveFrom = String(formData.get('effective_from') ?? localToday());
-  if (!validDate(effectiveFrom) || effectiveFrom > localToday()) throw new Error('Provjeri datum početka primjene.');
+  if (!validDate(effectiveFrom) || effectiveFrom > localToday()) throw new Error("Check the application start date.");
 
   if (!id || !name) return;
 
@@ -922,7 +922,7 @@ export async function updateWorker(formData: FormData) {
     .eq("id", id);
   if (error) throw new Error(error.message);
 
-  await setSuccessToast("Radnik je spremljen.");
+  await setSuccessToast("The worker is saved.");
   revalidatePath("/workers");
   revalidatePath("/projects");
 }
@@ -945,7 +945,7 @@ export async function deactivateWorker(formData: FormData) {
     })
     .eq("id", id);
 
-  await setSuccessToast("Status radnika je spremljen.");
+  await setSuccessToast("The status of the worker has been saved.");
   revalidatePath("/workers");
   revalidatePath("/projects");
 }
@@ -982,7 +982,7 @@ export async function saveWorkerMonthlyBonuses(formData: FormData) {
     });
   await supabase.from("audit_logs").insert(bonusRows);
 
-  await setSuccessToast("Mjesečni bonusi su spremljeni.");
+  await setSuccessToast("Monthly bonuses have been saved.");
   revalidatePath("/workers");
   revalidatePath("/dashboard");
 }
@@ -1016,7 +1016,7 @@ export async function createWorkLog(formData: FormData) {
     date,
     note: note || null
   });
-  if (error) throw new Error("Radni sati nisu spremljeni. Pokušaj ponovno.");
+  if (error) throw new Error("Working hours are not saved. Try again.");
 
   await writeAuditLog({
     userId: user.id,
@@ -1025,7 +1025,7 @@ export async function createWorkLog(formData: FormData) {
     payload: { worker_id, project_id, hours, date }
   });
 
-  await setSuccessToast("Radni sati su spremljeni.");
+  await setSuccessToast("Working hours have been saved.");
   revalidatePath("/work-logs");
   revalidatePath("/projects");
   revalidatePath("/dashboard");
@@ -1069,7 +1069,7 @@ export async function createBulkWorkLogs(formData: FormData) {
       note: note || null
     }))
   );
-  if (error) throw new Error("Radni sati nisu spremljeni. Pokušaj ponovno.");
+  if (error) throw new Error("Working hours are not saved. Try again.");
 
   await writeAuditLog({
     userId: user.id,
@@ -1078,7 +1078,7 @@ export async function createBulkWorkLogs(formData: FormData) {
     payload: { project_id, worker_count: workerIds.length, hours, date }
   });
 
-  await setSuccessToast("Radni sati su spremljeni.");
+  await setSuccessToast("Working hours have been saved.");
   revalidatePath("/work-logs");
   revalidatePath("/projects");
   revalidatePath("/dashboard");
@@ -1110,7 +1110,7 @@ export async function updateWorkLog(formData: FormData) {
       note: note || null
     })
     .eq("id", id);
-  if (error) throw new Error("Radni sati nisu spremljeni. Pokušaj ponovno.");
+  if (error) throw new Error("Working hours are not saved. Try again.");
 
   await writeAuditLog({
     userId: user.id,
@@ -1120,7 +1120,7 @@ export async function updateWorkLog(formData: FormData) {
     payload: { worker_id, project_id, hours, date }
   });
 
-  await setSuccessToast("Radni sati su spremljeni.");
+  await setSuccessToast("Working hours have been saved.");
   revalidatePath("/work-logs");
   revalidatePath("/projects");
   revalidatePath("/dashboard");
@@ -1150,7 +1150,7 @@ export async function deleteWorkLog(formData: FormData) {
     action: "delete"
   });
 
-  await setSuccessToast("Unos radnih sati je obrisan. Možeš vratiti unutar 10 sekundi.");
+  await setSuccessToast("The working hours entry has been deleted. You can return within 10 seconds.");
   revalidatePath("/work-logs");
   revalidatePath("/projects");
   revalidatePath("/dashboard");
@@ -1184,7 +1184,7 @@ export async function restoreWorkLog(formData: FormData) {
     });
   }
 
-  await setSuccessToast("Unos radnih sati je vraćen.");
+  await setSuccessToast("The working hours input has been returned.");
   revalidatePath("/work-logs");
   revalidatePath("/projects");
   revalidatePath("/dashboard");
@@ -1212,13 +1212,13 @@ export async function toggleProjectFavorite(formData: FormData) {
       .delete()
       .eq("user_id", user.id)
       .eq("project_id", project_id);
-    await setSuccessToast("Projekt je uklonjen iz favorita.");
+    await setSuccessToast("The project has been removed from favorites.");
   } else {
     await supabase.from("project_favorites").insert({
       user_id: user.id,
       project_id
     });
-    await setSuccessToast("Projekt je dodan u favorite.");
+    await setSuccessToast("The project has been added to favorites.");
   }
 
   revalidatePath("/projects");
@@ -1265,7 +1265,7 @@ export async function bulkEditExpenses(formData: FormData) {
   if (to) query = query.lte("date", to);
   await query;
 
-  await setSuccessToast("Masovno ažuriranje troškova je spremljeno.");
+  await setSuccessToast("Mass cost update saved.");
   revalidatePath("/expenses");
   revalidatePath("/dashboard");
   revalidatePath("/projects");
@@ -1297,7 +1297,7 @@ export async function bulkEditIncome(formData: FormData) {
   if (to) query = query.lte("date", to);
   await query;
 
-  await setSuccessToast("Masovno ažuriranje prihoda je spremljeno.");
+  await setSuccessToast("The bulk revenue update has been saved.");
   revalidatePath("/income");
   revalidatePath("/dashboard");
   revalidatePath("/projects");
@@ -1332,9 +1332,9 @@ export async function bulkEditWorkLogs(formData: FormData) {
   if (from) query = query.gte("date", from);
   if (to) query = query.lte("date", to);
   const { error } = await query;
-  if (error) throw new Error("Radni sati nisu spremljeni. Pokušaj ponovno.");
+  if (error) throw new Error("Working hours are not saved. Try again.");
 
-  await setSuccessToast("Masovno ažuriranje satnica je spremljeno.");
+  await setSuccessToast("The mass update of timetables has been saved.");
   revalidatePath("/work-logs");
   revalidatePath("/dashboard");
   revalidatePath("/projects");

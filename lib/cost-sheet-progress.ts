@@ -144,12 +144,12 @@ export function buildUnfinishedCostSheetRows(input: {
         categoryId = row.id;
         sectionId = null;
         categoryInfoById.set(row.id, {
-          label: String(row.description ?? "").trim() || "Kategorija",
-          summaryLabel: `${categoryPrefix(String(row.code ?? ""), categoryOrder)} ${String(
-            row.description ?? "Kategorija"
+          label: String(row.description ?? "").trim() || "Category",
+          summaryLabel: ` ${categoryPrefix(String(row.code ?? ""), categoryOrder)} ${String(
+            row.description ?? "Category"
           )
             .trim()
-            .toUpperCase()} UKUPNO:`,
+            .toUpperCase()} TOTAL:`,
           order: categoryOrder
         });
       } else if (level === "section") {
@@ -159,12 +159,12 @@ export function buildUnfinishedCostSheetRows(input: {
         if (!currentCategoryId) {
           categoryOrder += 1;
           categoryInfoById.set(row.id, {
-            label: String(row.description ?? "").trim() || "Kategorija",
-            summaryLabel: `${categoryPrefix(String(row.code ?? ""), categoryOrder)} ${String(
-              row.description ?? "Kategorija"
+            label: String(row.description ?? "").trim() || "Category",
+            summaryLabel: ` ${categoryPrefix(String(row.code ?? ""), categoryOrder)} ${String(
+              row.description ?? "Category"
             )
               .trim()
-              .toUpperCase()} UKUPNO:`,
+              .toUpperCase()} TOTAL:`,
             order: categoryOrder
           });
         }
@@ -203,12 +203,12 @@ export function buildUnfinishedCostSheetRows(input: {
       const subLabel = String(item.sub_label ?? "").trim();
       const parentItem =
         itemType === "subitem" && item.parent_item_id ? itemById.get(item.parent_item_id) : null;
-      const itemDescription = String(item.description ?? "").trim() || "Stavka";
+      const itemDescription = String(item.description ?? "").trim() || "Item";
       const parentDisplayCode = parentItem
         ? String(parentItem.code ?? "").trim() || null
         : null;
       const parentDescription = parentItem
-        ? String(parentItem.description ?? "").trim() || "Stavka"
+        ? String(parentItem.description ?? "").trim() || "Item"
         : null;
 
       leafRows.push({
@@ -228,8 +228,8 @@ export function buildUnfinishedCostSheetRows(input: {
         unitPrice,
         lineTotal: remaining * unitPrice,
         categoryKey,
-        categoryLabel: categoryInfo?.label ?? "Ostalo",
-        categorySummaryLabel: categoryInfo?.summaryLabel ?? "OSTALO UKUPNO:",
+        categoryLabel: categoryInfo?.label ?? "Other",
+        categorySummaryLabel: categoryInfo?.summaryLabel ?? "OTHER TOTAL:",
         categoryOrder: categoryInfo?.order ?? 999
       });
     }

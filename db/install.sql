@@ -1026,7 +1026,7 @@ begin
   if OLD.cancelled_at is not null or NEW.cancelled_at is null
     or (NEW.id,NEW.worker_id,NEW.payment_date,NEW.amount,NEW.kind,NEW.note,NEW.request_id,NEW.created_by,NEW.created_at)
        is distinct from (OLD.id,OLD.worker_id,OLD.payment_date,OLD.amount,OLD.kind,OLD.note,OLD.request_id,OLD.created_by,OLD.created_at) then
-    raise exception 'Isplatu možete samo poništiti uz razlog, a zatim unijeti ispravnu isplatu.';
+    raise exception 'Cancel the original payment with a reason before recording a corrected payment.';
   end if;
   return NEW;
 end;
@@ -2800,5 +2800,9 @@ $$;
 -- Login reads only the workspace name before a member has authenticated.
 revoke all on public.app_settings from anon;
 grant select(app_name) on public.app_settings to anon;
+
+-- Default new English workspaces to the English number format.
+alter table public.app_settings alter column amount_format set default 'us';
+update public.app_settings set amount_format = 'us' where id = true;
 
 COMMIT;

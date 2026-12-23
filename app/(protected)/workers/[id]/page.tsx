@@ -8,5 +8,5 @@ export default async function WorkerDetail(props:{params: Promise<{id:string}>})
   await requireAdmin();
   const {client}=await settlementClient();
   const statement=await loadWorkerStatement(client,params.id);
-  return <section className="space-y-4"><Link className="button secondary" href="/workers">← Svi radnici</Link><WorkerSettlement initial={statement} /></section>;
+  return <section className="space-y-4"><Link className="button secondary" href="/workers">← All workers</Link><WorkerSettlement initial={statement} /></section>;
 }

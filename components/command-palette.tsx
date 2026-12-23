@@ -34,7 +34,7 @@ type PaletteItem = {
   label: string;
   subtitle: string;
   href: string;
-  section: "Akcije" | "Nedavno" | "Favoriti" | "Rezultati";
+  section: "Actions" | "Recent" | "Favorites" | "Results";
 };
 
 function baseActions(
@@ -45,106 +45,106 @@ function baseActions(
   const common: CommandAction[] = [
     {
       id: "dashboard",
-      label: "Nadzorna ploča",
-      subtitle: "Današnji prioriteti i projektni signali",
+      label: "Dashboard",
+      subtitle: "Today's priorities and project signals",
       href: "/dashboard",
       featureKey: "dashboard",
     },
     {
       id: "notifications",
-      label: "Notifikacije",
-      subtitle: "Centar obavijesti",
+      label: "Notifications",
+      subtitle: "Notification Center",
       href: "/notifications",
       featureKey: "notifications",
     },
     {
       id: "search",
-      label: "Pretraga",
-      subtitle: "Globalna pretraga",
+      label: "Search",
+      subtitle: "Global search",
       href: "/search",
       featureKey: "search",
     },
     {
       id: "projects",
-      label: "Projekti",
-      subtitle: "Lista projekata",
+      label: "Projects",
+      subtitle: "List of projects",
       href: "/projects",
       featureKey: "projects",
     },
     {
       id: "assets",
-      label: "Imovina",
-      subtitle: "Pregled imovine firme",
+      label: "Assets",
+      subtitle: "Overview of the company's assets",
       href: "/assets",
       featureKey: "projects",
     },
     {
       id: "asset-vehicles",
-      label: "Vozila",
-      subtitle: "Vozni park",
+      label: "Vehicles",
+      subtitle: "Vehicle fleet",
       href: "/assets/vehicles",
       featureKey: "projects",
     },
     {
       id: "asset-tools",
-      label: "Alati",
-      subtitle: "Ručni i električni alati",
+      label: "Tools",
+      subtitle: "Hand and power tools",
       href: "/assets/tools",
       featureKey: "projects",
     },
     {
       id: "asset-materials",
-      label: "Materijali",
-      subtitle: "Skladište i potrošnja",
+      label: "Materials",
+      subtitle: "Storage and consumption",
       href: "/assets/materials",
       featureKey: "projects",
     },
     {
       id: "asset-equipment",
-      label: "Oprema i PPE",
-      subtitle: "Zaštitna i pomoćna oprema",
+      label: "Equipment and PPE",
+      subtitle: "Protective and auxiliary equipment",
       href: "/assets/equipment",
       featureKey: "projects",
     },
     {
       id: "expenses",
-      label: "Troškovi",
-      subtitle: "Evidencija troškova",
+      label: "Expenses",
+      subtitle: "Record of expenses",
       href: "/expenses",
       featureKey: "expenses",
     },
     {
       id: "income",
-      label: "Prihodi",
-      subtitle: "Evidencija prihoda",
+      label: "Income",
+      subtitle: "Record of income",
       href: "/income",
       featureKey: "income",
     },
     {
       id: "workers",
-      label: "Radnici",
-      subtitle: "Tim i satnice",
+      label: "Workers",
+      subtitle: "Team and hourly rates",
       href: "/workers",
       featureKey: "workers",
     },
     {
       id: "work-logs",
-      label: "Radni sati",
-      subtitle: "Dnevni unosi",
+      label: "Time logs",
+      subtitle: "Daily entries",
       href: "/work-logs",
       featureKey: "work_logs",
     },
     {
       id: "receipts",
-      label: "Računi i fakture",
-      subtitle: "Izlazne fakture i ulazni računi troškova",
+      label: "Invoices",
+      subtitle: "Outgoing invoices and incoming expense accounts",
       href: "/receipts",
       featureKey: "receipts",
     },
     {
       id: "export",
       label: "Export",
-      subtitle: "Izvoz podataka",
+      subtitle: "Data export",
       href: "/export",
       featureKey: "export",
     },
@@ -154,64 +154,64 @@ function baseActions(
     ...common,
     {
       id: "cost-sheets",
-      label: "Troškovnici",
-      subtitle: "Editor troškovnika",
+      label: "Bills of quantities",
+      subtitle: "Bill of quantities editor",
       href: "/cost-sheets",
       featureKey: "cost_sheets",
     },
     {
       id: "cost-sheet-estimates",
-      label: "Predviđeni trošak",
-      subtitle: "Materijal i rad po stavkama troškovnika",
+      label: "Estimated cost",
+      subtitle: "Material and work according to the bill of quantities items",
       href: "/cost-sheets/estimates",
       featureKey: "cost_sheets",
     },
     {
       id: "material-prices",
-      label: "Cijene materijala",
-      subtitle: "Katalog materijala i cijena",
+      label: "Material prices",
+      subtitle: "Catalog of materials and prices",
       href: "/material-prices",
       featureKey: "cost_sheets",
     },
     {
       id: "cost-sheet-progress",
-      label: "Nedovršene stavke",
-      subtitle: "Stavke troškovnika ispod 100%",
+      label: "Unfinished items",
+      subtitle: "Bill of quantities items below 100%",
       href: "/cost-sheets/progress",
       featureKey: "cost_sheet_progress",
     },
     {
       id: "situations",
-      label: "Privremene situacije",
-      subtitle: "Obračun izvedenih količina",
+      label: "Progress certificates",
+      subtitle: "Calculation of derived quantities",
       href: "/situations",
       featureKey: "situations",
     },
     {
       id: "change-orders",
-      label: "Aneksi",
-      subtitle: "Promjene ugovora",
+      label: "Change orders",
+      subtitle: "Contract changes",
       href: "/change-orders",
       featureKey: "change_orders",
     },
     {
       id: "alerts",
-      label: "Upozorenja",
-      subtitle: "Operativni alarmi",
+      label: "Alerts",
+      subtitle: "Operational alerts",
       href: "/alerts",
       featureKey: "alerts",
     },
     {
       id: "audit",
       label: "Audit log",
-      subtitle: "Povijest izmjena",
+      subtitle: "Change history",
       href: "/audit",
       featureKey: "audit",
     },
     {
       id: "ai",
       label: "AI Assistant",
-      subtitle: "Poslovna analiza",
+      subtitle: "Business analysis",
       href: "/ai",
       featureKey: "ai",
     },
@@ -222,8 +222,8 @@ function baseActions(
       ...managerActions,
       {
         id: "settings",
-        label: "Postavke",
-        subtitle: "Konfiguracija aplikacije",
+        label: "Settings",
+        subtitle: "Application settings",
         href: "/settings",
       },
     ];
@@ -314,7 +314,7 @@ export function CommandPalette({
         label: item.label,
         subtitle: item.subtitle,
         href: item.href,
-        section: "Akcije" as const,
+        section: "Actions" as const,
       }));
     }
 
@@ -324,14 +324,14 @@ export function CommandPalette({
         label: item.label,
         subtitle: item.subtitle,
         href: item.href,
-        section: "Akcije" as const,
+        section: "Actions" as const,
       })),
       ...results.map((item) => ({
         key: `result:${item.type}:${item.id}`,
         label: item.label,
         subtitle: item.subtitle,
         href: item.href,
-        section: "Rezultati" as const,
+        section: "Results" as const,
       })),
     ];
   }, [filteredActions, query, results]);
@@ -363,9 +363,9 @@ export function CommandPalette({
       readRecentWorkspaceItems().map((item) => ({
         key: `recent:${item.href}`,
         label: item.label,
-        subtitle: item.subtitle ?? "Nedavno otvoreno",
+        subtitle: item.subtitle ?? "Recently opened",
         href: item.href,
-        section: "Nedavno",
+        section: "Recent",
       })),
     );
 
@@ -381,9 +381,9 @@ export function CommandPalette({
           favoriteProjects.map((item) => ({
             key: `favorite:${item.id}`,
             label: item.name,
-            subtitle: item.client ?? "Favorit projekt",
+            subtitle: item.client ?? "Favorite project",
             href: item.href,
-            section: "Favoriti",
+            section: "Favorites",
           })),
         );
       })
@@ -483,8 +483,7 @@ export function CommandPalette({
         onClick={() => setOpen(true)}
         title="Ctrl+K"
         aria-haspopup="dialog"
-      >
-        Pretraga (Ctrl+K)
+      >Search (Ctrl+K)
       </button>
     );
   }
@@ -493,7 +492,7 @@ export function CommandPalette({
     <>
       <button
         type="button"
-        aria-label="Zatvori command palette"
+        aria-label="Close the command palette"
         className="fixed inset-0 z-[75] border-0 bg-slate-900/35 p-0"
         onClick={() => setOpen(false)}
       />
@@ -501,14 +500,14 @@ export function CommandPalette({
         className="fixed left-1/2 top-20 z-[80] w-[min(820px,calc(100vw-24px))] -translate-x-1/2 rounded-xl border border-slate-200 bg-white/95 p-3 shadow-xl backdrop-blur"
         role="dialog"
         aria-modal="true"
-        aria-label="Globalna pretraga i naredbe"
+        aria-label="Global search and commands"
       >
         <div className="row-between gap-2">
           <input
             autoFocus
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Pretraži module, projekte, radnike, račune..."
+            placeholder="Search modules, projects, workers, accounts..."
             role="combobox"
             aria-expanded="true"
             aria-controls="command-palette-results"
@@ -523,7 +522,7 @@ export function CommandPalette({
             type="button"
             className="secondary"
             onClick={() => setOpen(false)}
-            aria-label="Zatvori pretragu"
+            aria-label="Close search"
           >
             Esc
           </button>
@@ -533,10 +532,10 @@ export function CommandPalette({
           id="command-palette-results"
           className="mt-3 max-h-[60vh] overflow-y-auto rounded-xl border border-slate-200 bg-white/80"
           role="listbox"
-          aria-label="Rezultati pretrage"
+          aria-label="Search results"
         >
           {visibleItems.length === 0 ? (
-            <p className="px-3 py-2 text-sm text-slate-500">Nema rezultata.</p>
+            <p className="px-3 py-2 text-sm text-slate-500">No results.</p>
           ) : (
             <ul className="divide-y divide-slate-100">
               {visibleItems.map((item, index) => {

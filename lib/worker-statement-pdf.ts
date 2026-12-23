@@ -17,28 +17,28 @@ export function buildWorkerStatementPdf(statement: WorkerStatement, company: str
       doc.font(bold?'Bold':'Regular').fontSize(size).fillColor('#182b32').text(value.replace(/[\u2010-\u2015\u2212]/g,'-'),x,y,{width:w,align});
     };
     text(company,left,40,width,11,true);
-    text('OBRAČUN RADA I ISPLATA',left,70,width,20,true);
+    text("CALCULATION OF WORK AND PAYMENTS",left,70,width,20,true);
     text(statement.worker.name,left,105,width,15,true);
-    text(`${statement.from ? date(statement.from) : 'Od početka evidencije'} - ${date(statement.to)} | EUR`,left,132,width,9);
+    text(`${statement.from ? date(statement.from) : "From the beginning of records"} - ${date(statement.to)} | EUR`,left,132,width,9);
     doc.roundedRect(left,157,width,76,6).fill('#eef5f1');
-    text('ZARAĐENO U RAZDOBLJU',52,169,157,8);
+    text("EARNED IN THE PERIOD",52,169,157,8);
     text(settlementMoney(statement.earnedCents),52,186,157,16,true);
-    text('ISPLAĆENO U RAZDOBLJU',224,169,157,8);
+    text("PAID ON PERIOD",224,169,157,8);
     text(settlementMoney(statement.paidCents),224,186,157,16,true);
     text('SALDO NA KRAJU',396,169,147,8);
     text(settlementMoney(statement.balanceCents),396,186,147,16,true);
     text(`${balanceLabel(statement.balanceCents)}: ${settlementMoney(Math.abs(statement.balanceCents))}`,left,244,width,11,true);
-    text(`Početni saldo: ${settlementMoney(statement.openingCents)} | ${statement.workDays} radnih dana | ${statement.totalHours.toLocaleString('hr-HR')} sati`,left,265,width,9);
+    text(`Starting Balance: ${settlementMoney(statement.openingCents)} |  ${statement.workDays} weekdays |  ${statement.totalHours.toLocaleString('en-GB')} hours`,left,265,width,9);
     let y=299;
     const header=() => {
       doc.rect(left,y,width,25).fill('#182b32');
-      ['DATUM / RAD I ISPLATE','ZARAĐENO','ISPLAĆENO','SALDO'].forEach((label,i) => {
+      ["DATE / WORK AND PAYMENTS","EARNED","PAID",'SALDO'].forEach((label,i) => {
         const x=[46,322,400,479][i],w=[263,70,70,70][i];
         doc.font('Bold').fontSize(8).fillColor('#ffffff').text(label,x,y+7,{width:w,align:i?'right':'left'});
       });
       y+=25;
     };
-    const nextPage=() => { doc.addPage(); y=40; text(`${statement.worker.name} | Obračun rada i isplata`,left,y,width,11,true); y+=30; header(); };
+    const nextPage=() => { doc.addPage(); y=40; text(` ${statement.worker.name} | Calculation of work and payment`,left,y,width,11,true); y+=30; header(); };
     header();
     const row=(description:string,earned:string,paid:string,balance:string) => {
       doc.font('Regular').fontSize(9);
@@ -49,16 +49,16 @@ export function buildWorkerStatementPdf(statement: WorkerStatement, company: str
       text(paid,400,y+8,70,9,false,'right'); text(balance,479,y+8,70,9,true,'right');
       y+=h; doc.moveTo(left,y).lineTo(left+width,y).strokeColor('#d6e1db').lineWidth(.5).stroke();
     };
-    row('Preneseni saldo prije razdoblja','-','-',settlementMoney(statement.openingCents));
+    row("Balance carried forward before the period",'-','-',settlementMoney(statement.openingCents));
     for (const entry of statement.entries) {
       let description=`${date(entry.date)} | ${entry.description}`;
       if(entry.kind==='work') {
-        description+=` | ${entry.hours.toLocaleString('hr-HR')} h`;
+        description+=` | ${entry.hours.toLocaleString('en-GB')} h`;
         const rate=entry.rate!;
-        description+=`\n${settlementMoney(Math.round(Number(rate.rate)*100))} / ${rate.pay_basis==='hourly'?'sat':rate.daily_mode==='full'?'dan':`${rate.daily_hours} h (razmjerno)`}`;
+        description+=`\n${settlementMoney(Math.round(Number(rate.rate)*100))} / ${rate.pay_basis==='hourly'?"hour":rate.daily_mode==='full'?"day":`${rate.daily_hours} h (razmjerno)`}`;
         for(const log of entry.logs) {
           const start=log.start_time?.slice(0,5),end=log.end_time?.slice(0,5);
-          description+=`\n${log.project_name.slice(0,120)}: ${start&&end?`${start} - ${end}${end<start?' (+1 dan)':''} | `:''}${Number(log.hours).toLocaleString('hr-HR')} h`;
+          description+=`\n${log.project_name.slice(0,120)}: ${start&&end?`${start} - ${end}${end<start?' (+1 day)':''} | `:''}${Number(log.hours).toLocaleString('en-GB')} h`;
           if(log.note) description+=` | ${log.note.slice(0,180)}`;
         }
       } else if(entry.payment?.note) description+=`\n${entry.payment.note}`;
@@ -75,10 +75,10 @@ export function buildWorkerStatementPdf(statement: WorkerStatement, company: str
       blocks.forEach((part,index) => row(index?`Nastavak | ${part}`:part,index?'-':entry.earnedCents?settlementMoney(entry.earnedCents):'-',
         index?'-':entry.paidCents?settlementMoney(entry.paidCents):'-',index?'-':settlementMoney(entry.balanceCents)));
     }
-    if(!statement.entries.length) row('Nema rada ni isplata u odabranom razdoblju.','-','-',settlementMoney(statement.balanceCents));
+    if(!statement.entries.length) row("No work or payments in the selected period.",'-','-',settlementMoney(statement.balanceCents));
     const range=doc.bufferedPageRange();
     for(let page=0;page<range.count;page++) {
-      doc.switchToPage(page); text(`${company} | Evidencija dogovorenog rada i isplata`,left,doc.page.height-52,420,7);
+      doc.switchToPage(page); text(` ${company} | Records of agreed work and payments`,left,doc.page.height-52,420,7);
       text(`${page+1} / ${range.count}`,480,doc.page.height-52,75,7,false,'right');
     }
     doc.end();

@@ -79,7 +79,7 @@ export async function GET(request: NextRequest) {
       id: row.id,
       type: "project",
       label: row.name,
-      subtitle: row.client ? `Projekt | ${row.client}` : "Projekt",
+      subtitle: row.client ? `Project |  ${row.client}` : "Project",
       href: `/projects/${row.id}/overview`
     });
   }
@@ -89,7 +89,7 @@ export async function GET(request: NextRequest) {
       id: row.id,
       type: "worker",
       label: row.name,
-      subtitle: "Radnik",
+      subtitle: "Worker",
       href: "/workers"
     });
   }
@@ -99,7 +99,7 @@ export async function GET(request: NextRequest) {
       id: row.id,
       type: "invoice",
       label: row.invoice_no,
-      subtitle: `Račun | ${(row.projects as { name?: string } | null)?.name ?? "-"}`,
+      subtitle: `Account |  ${(row.projects as { name?: string } | null)?.name ?? "-"}`,
       href: `/receipts/${row.id}/preview`
     });
   }
@@ -109,7 +109,7 @@ export async function GET(request: NextRequest) {
       id: row.id,
       type: "cost_sheet",
       label: row.name,
-      subtitle: `Troškovnik | ${(row.projects as { name?: string } | null)?.name ?? "-"}`,
+      subtitle: `Bill of quantities |  ${(row.projects as { name?: string } | null)?.name ?? "-"}`,
       href: `/cost-sheets/${row.id}`
     });
   }
@@ -119,7 +119,7 @@ export async function GET(request: NextRequest) {
       id: row.id,
       type: "situation",
       label: row.name,
-      subtitle: `Situacija | ${(row.projects as { name?: string } | null)?.name ?? "-"}`,
+      subtitle: `Progress certificate |  ${(row.projects as { name?: string } | null)?.name ?? "-"}`,
       href: `/situations/${row.id}`
     });
   }
@@ -128,11 +128,11 @@ export async function GET(request: NextRequest) {
     results.push({
       id: row.id,
       type: "expense",
-      label: row.description || row.category || "Trošak",
+      label: row.description || row.category || "Expense",
       subtitle:
         row.scope === "overhead"
-          ? "Trošak | Opći trošak"
-          : `Trošak | ${(row.projects as { name?: string } | null)?.name ?? "-"}`,
+          ? "Cost | overhead"
+          : `Cost |  ${(row.projects as { name?: string } | null)?.name ?? "-"}`,
       href: "/expenses"
     });
   }
@@ -142,7 +142,7 @@ export async function GET(request: NextRequest) {
       id: row.id,
       type: "asset",
       label: row.name,
-      subtitle: `Imovina | ${(row.projects as { name?: string } | null)?.name ?? row.category ?? "-"}`,
+      subtitle: `Property |  ${(row.projects as { name?: string } | null)?.name ?? row.category ?? "-"}`,
       href: `/assets/${row.category}`
     });
   }
@@ -152,7 +152,7 @@ export async function GET(request: NextRequest) {
       id: row.id,
       type: "material",
       label: row.name,
-      subtitle: `Materijal | ${row.supplier ?? "Katalog cijena"}`,
+      subtitle: `Material |  ${row.supplier ?? "Price catalog"}`,
       href: "/material-prices"
     });
   }
@@ -162,7 +162,7 @@ export async function GET(request: NextRequest) {
       id: row.id,
       type: "archive",
       label: row.title,
-      subtitle: `PDF arhiva | ${(row.projects as { name?: string } | null)?.name ?? "-"}`,
+      subtitle: `PDF archive |  ${(row.projects as { name?: string } | null)?.name ?? "-"}`,
       href: "/situations"
     });
   }

@@ -1,4 +1,5 @@
 "use client";
+import { expenseCategoryLabel } from "@/lib/expense-category-label";
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -18,7 +19,7 @@ function clearServerToastCookie() {
 export function ExpenseCategoryField({
   categories,
   defaultValue = "materijal",
-  label = "Kategorija",
+  label = "Category",
   createCategoryAction
 }: Props) {
   const router = useRouter();
@@ -68,7 +69,7 @@ export function ExpenseCategoryField({
         formData.set("name", value);
         await createCategoryAction(formData);
         clearServerToastCookie();
-        window.dispatchEvent(new CustomEvent("gbm:toast", { detail: { message: "Kategorija je dodana." } }));
+        window.dispatchEvent(new CustomEvent("gbm:toast", { detail: { message: "Category has been added." } }));
         router.refresh();
       }
 
@@ -82,8 +83,8 @@ export function ExpenseCategoryField({
     } catch (err) {
       setCategoryError(
         err instanceof Error && err.message
-          ? `Dodavanje nije uspjelo: ${err.message}`
-          : "Dodavanje kategorije nije uspjelo."
+          ? `Failed to add: ${err.message}`
+          : "Failed to add category."
       );
     } finally {
       setSavingCategory(false);
@@ -114,8 +115,8 @@ export function ExpenseCategoryField({
             onChange={(e) => setSelected(e.target.value)}
           >
             {options.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat}
+              <option key={expenseCategoryLabel(cat)} value={expenseCategoryLabel(cat)}>
+                {expenseCategoryLabel(cat)}
               </option>
             ))}
           </select>
@@ -123,29 +124,28 @@ export function ExpenseCategoryField({
             type="button"
             className="secondary whitespace-nowrap"
             onClick={() => setModalOpen(true)}
-          >
-            Dodaj kategoriju
+          >Add category
           </button>
         </div>
       </label>
 
       {modalOpen ? (
-        <div className="lightbox" role="dialog" aria-modal="true" aria-label="Dodaj kategoriju">
+        <div className="lightbox" role="dialog" aria-modal="true" aria-label="Add category">
           <button
             type="button"
             className="lightbox-backdrop"
-            aria-label="Zatvori"
+            aria-label="Close"
             onClick={() => setModalOpen(false)}
           />
           <div className="lightbox-content card max-w-md">
             <div className="grid gap-3">
               <div>
-                <h4 className="section-title">Dodaj kategoriju</h4>
-                <p className="section-subtitle">Unesi naziv i odmah je odaberi za ovaj trošak.</p>
+                <h4 className="section-title">Add category</h4>
+                <p className="section-subtitle">Enter the name and immediately select it for this cost.</p>
               </div>
               <input
                 autoFocus
-                placeholder="Npr. prijevoz, usluga, najam..."
+                placeholder="For example transport, service, rent..."
                 value={newCategory}
                 onChange={(e) => setNewCategory(e.target.value)}
                 onKeyDown={(e) => {
@@ -161,15 +161,14 @@ export function ExpenseCategoryField({
                   type="button"
                   className="secondary"
                   onClick={() => setModalOpen(false)}
-                >
-                  Odustani
+                >Cancel
                 </button>
                 <button
                   type="button"
                   disabled={savingCategory}
                   onClick={() => void (createCategoryAction ? saveCategory() : saveCategoryLocally())}
                 >
-                  {savingCategory ? "Dodajem..." : "Dodaj"}
+                  {savingCategory ? "Adding..." : "Add"}
                 </button>
               </div>
             </div>

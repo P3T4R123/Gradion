@@ -90,7 +90,7 @@ function initialsFromEmail(email: string) {
 function userLabelFromEmail(email: string) {
   const local = String(email ?? "").split("@")[0] ?? "";
   const cleaned = local.replace(/[._-]+/g, " ").trim();
-  if (!cleaned) return "Korisnik";
+  if (!cleaned) return "User";
   return cleaned
     .split(" ")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
@@ -134,14 +134,13 @@ export function ProtectedShell({
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-[color:var(--accent)] focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-[color:var(--accent-foreground)]"
-        >
-          Preskoči na sadržaj
+        >Skip to content
         </a>
 
         {mobileOpen ? (
           <button
             type="button"
-            aria-label="Zatvori sidebar"
+            aria-label="Close sidebar"
             className="fixed inset-0 z-30 bg-black/60 lg:hidden"
             onClick={() => setMobileOpen(false)}
           />
@@ -155,19 +154,19 @@ export function ProtectedShell({
           <div className="flex h-full flex-col">
             <div className="logo-block sidebar-logo-row">
               <div className="logo-icon sidebar-logo-badge">
-                <Image src="/brand/gradion-symbol.png" alt="Gradion znak" width={34} height={34} priority />
+                <Image src="/brand/gradion-symbol.png" alt="Gradion logo" width={34} height={34} priority />
               </div>
               <div className="min-w-0">
                 <p className="logo-title sidebar-logo-title">
                   {appName || "Operativni"}
                 </p>
-                <p className="logo-subtitle sidebar-logo-subtitle">Poslovni sustav</p>
+                <p className="logo-subtitle sidebar-logo-subtitle">Construction management</p>
               </div>
               <button
                 type="button"
                 className="sidebar-close-button lg:hidden"
                 onClick={() => setMobileOpen(false)}
-                aria-label="Zatvori meni"
+                aria-label="Close the menu"
               >
                 <CloseIcon className="h-4 w-4" />
               </button>
@@ -196,7 +195,7 @@ export function ProtectedShell({
                   className="secondary sidebar-logout-button"
                 >
                   <LogOutIcon className="h-4 w-4" />
-                  <span>Odjava</span>
+                  <span>Sign out</span>
                 </button>
               </form>
             </div>
@@ -228,7 +227,7 @@ export function ProtectedShell({
                   onClick={() => setMobileOpen(true)}
                 >
                   <MenuIcon className="h-4 w-4" />
-                  <span>Izbornik</span>
+                  <span>Menu</span>
                 </button>
               </div>
             </div>

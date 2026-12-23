@@ -71,7 +71,7 @@ export function SavedViewBar({
   }
 
   async function handleSaveCurrent() {
-    const name = window.prompt("Naziv pogleda");
+    const name = window.prompt("Name of the view");
     if (!name) return;
     const cleaned = name.trim();
     if (!cleaned) return;
@@ -102,10 +102,9 @@ export function SavedViewBar({
       <div className="row-between">
         <div>
           <h3 className="section-title">Saved views</h3>
-          <p className="section-subtitle">Preset filteri sinkronizirani u bazi.</p>
+          <p className="section-subtitle">Saved filters sync to the database.</p>
         </div>
-        <button type="button" className="secondary" onClick={handleSaveCurrent}>
-          Spremi pogled
+        <button type="button" className="secondary" onClick={handleSaveCurrent}>Save view
         </button>
       </div>
 
@@ -133,7 +132,7 @@ export function SavedViewBar({
                 type="button"
                 className="secondary !px-2 !py-1"
                 onClick={() => deleteView(view.id)}
-                aria-label={`Obriši pogled ${view.name}`}
+                aria-label={`Delete view ${view.name}`}
               >
                 ×
               </button>

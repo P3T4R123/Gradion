@@ -33,7 +33,7 @@ export async function saveCostSheetEstimates(formData: FormData) {
     .filter(Boolean);
 
   if (!costSheetId || itemIds.length === 0) {
-    redirectWithError(projectId, costSheetId, "Nedostaje troskovnik ili stavke za spremanje.");
+    redirectWithError(projectId, costSheetId, "Missing treasure chest or save items.");
   }
 
   try {
@@ -55,11 +55,11 @@ export async function saveCostSheetEstimates(formData: FormData) {
     });
   } catch (error) {
     const message =
-      error instanceof Error ? error.message : formatEstimateSaveErrorMessage("Nepoznata greska.");
+      error instanceof Error ? error.message : formatEstimateSaveErrorMessage("Unknown error.");
     redirectWithError(projectId, costSheetId, message);
   }
 
-  await setSuccessToast("Predvideni troskovi su spremljeni.");
+  await setSuccessToast("Estimated costs have been saved.");
   revalidatePath("/cost-sheets/estimates");
   revalidatePath("/material-prices");
   revalidatePath("/dashboard");

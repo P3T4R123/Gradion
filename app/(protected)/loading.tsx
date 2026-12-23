@@ -11,7 +11,7 @@ export default function WorkspaceLoading() {
           <span key={index} className="workspace-loading-card" />
         ))}
       </div>
-      <span className="sr-only">Učitavanje sadržaja…</span>
+      <span className="sr-only">Loading content…</span>
     </section>
   );
 }

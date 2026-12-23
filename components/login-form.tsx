@@ -34,12 +34,12 @@ export function LoginForm({
     if (registering) {
       const passwordConfirmation = String(formData.get("passwordConfirmation") ?? "");
       if (password.length < 8) {
-        setError("Lozinka mora imati najmanje 8 znakova.");
+        setError("Password must have at least 8 characters.");
         setLoading(false);
         return;
       }
       if (password !== passwordConfirmation) {
-        setError("Lozinke se ne podudaraju.");
+        setError("Passwords do not match.");
         setLoading(false);
         return;
       }
@@ -56,7 +56,7 @@ export function LoginForm({
         setError(signUpError.message);
         return;
       }
-      setRegistrationNotice("Registracija je zaprimljena. Potvrdi email, a administrator Gradiona ce zatim aktivirati pristup.");
+      setRegistrationNotice("Registration has been received. Confirm the email, and the Gradion administrator will then activate access.");
       return;
     }
 
@@ -95,21 +95,21 @@ export function LoginForm({
         <div className="login-blueprint login-blueprint-top" />
         <div className="login-brand-content">
           <div className="login-brand-lockup">
-            <Image src="/brand/gradion-wordmark.png" alt="Gradion — poslovno-informacijski sustav" width={300} height={110} priority />
+            <Image src="/brand/gradion-symbol.png" alt="" width={54} height={54} priority /><span className="login-brand-name">Gradion</span>
           </div>
-          <p className="login-brand-statement">Upravljajte projektima s jasnoćom.</p>
-          <p className="login-brand-workspace">Radni prostor: {appName}</p>
+          <p className="login-brand-statement">Run your construction projects in one place.</p>
+          <p className="login-brand-workspace">Workspace: {appName}</p>
         </div>
         <div className="login-blueprint login-blueprint-bottom" />
       </aside>
 
       <form onSubmit={onSubmit} className="login-form">
         <div className="login-mobile-brand">
-          <Image src="/brand/gradion-wordmark.png" alt="Gradion — poslovno-informacijski sustav" width={240} height={88} priority />
+          <Image src="/brand/gradion-symbol.png" alt="" width={54} height={54} priority /><span className="login-brand-name">Gradion</span>
         </div>
         <header className="login-heading">
-          <h1 id="login-title">{registering ? "Zatražite pristup" : "Dobro došli"}</h1>
-          <p>{registering ? `Otvorite pristup radnom prostoru ${appName}.` : "Prijavite se u svoj radni prostor."}</p>
+          <h1 id="login-title">{registering ? "Request access" : "Welcome back"}</h1>
+          <p>{registering ? `Open access to the ${appName} workspace.` : "Sign in to your workspace."}</p>
         </header>
 
       <label className="field">
@@ -118,10 +118,10 @@ export function LoginForm({
       </label>
 
       <label className="field">
-        <span>Lozinka</span>
+        <span>Password</span>
         <div className="relative">
           <input name="password" type={showPassword ? "text" : "password"} required className="pr-20" />
-          <button type="button" onClick={() => setShowPassword((visible) => !visible)} className="login-password-toggle" aria-label={showPassword ? "Sakrij lozinku" : "Prikaži lozinku"}>
+          <button type="button" onClick={() => setShowPassword((visible) => !visible)} className="login-password-toggle" aria-label={showPassword ? "Hide password" : "Show password"}>
             <EyeIcon closed={showPassword} />
           </button>
         </div>
@@ -129,7 +129,7 @@ export function LoginForm({
 
       {registering ? (
         <label className="field">
-          <span>Ponovi lozinku</span>
+          <span>Repeat password</span>
           <input name="passwordConfirmation" type={showPassword ? "text" : "password"} required minLength={8} />
         </label>
       ) : null}
@@ -139,20 +139,19 @@ export function LoginForm({
       {registrationNotice ? <p className="small text-emerald-700">{registrationNotice}</p> : null}
 
       <button type="submit" disabled={loading} className="login-primary-action">
-        {loading ? "Obrada..." : registering ? "Zatrazi pristup" : "Prijavi se"}
+        {loading ? "Processing..." : registering ? "Request access" : "Sign in"}
       </button>
       {!registering && process.env.NEXT_PUBLIC_ENABLE_GOOGLE_LOGIN === "true" ? (
         <button type="button" onClick={onGoogleSignIn} disabled={loading} className="login-google-action">
-          <GoogleIcon />
-          Nastavi s Googleom
+          <GoogleIcon />Continue with Google
         </button>
       ) : null}
       {process.env.NEXT_PUBLIC_ENABLE_SIGNUP === "true" ? (      <button type="button" onClick={() => { setRegistering((value) => !value); setError(null); setRegistrationNotice(null); }} disabled={loading} className="login-switch-action">
-        {registering ? "Vec imam racun" : "Registriraj se"}
+        {registering ? "I already have an account" : "Sign up"}
       </button>) : null}
       <footer className="login-footer">
-        <span><LockIcon /> Siguran pristup za vaš tim.</span>
-        <span className="login-footer-links"><Link href="/privacy">Privatnost</Link><Link href="/terms">Uvjeti</Link></span>
+        <span><LockIcon />Secure access for your team.</span>
+        <span className="login-footer-links"><Link href="/privacy">Privacy</Link><Link href="/terms">Conditions</Link></span>
       </footer>
       </form>
     </section>

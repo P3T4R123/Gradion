@@ -7,9 +7,8 @@ export default async function AIPage() {
   return (
     <section className="space-y-4">
       <div>
-        <h2 className="section-title">AI Analitika</h2>
-        <p className="section-subtitle">
-          OpenClaw asistent za poslovne uvide, analizu i preporuke.
+        <h2 className="section-title">AI analysis</h2>
+        <p className="section-subtitle">OpenClaw assistant for business insights, analysis and recommendations.
         </p>
       </div>
       <AIAssistantPanel />

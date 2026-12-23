@@ -27,17 +27,15 @@ export default async function InvoicePreviewPage(
     <section className="space-y-4">
       <div className="row-between">
         <div>
-          <h2 className="section-title">PDF preview računa</h2>
+          <h2 className="section-title">PDF preview of the invoice</h2>
           <p className="section-subtitle">
             {invoice.invoice_no} | {(invoice.projects as { name?: string } | null)?.name ?? "-"}
           </p>
         </div>
         <div className="row">
-          <a className="button secondary" href={`/api/invoices/${invoice.id}/pdf`} target="_blank" rel="noreferrer">
-            Otvori PDF u novom tabu
+          <a className="button secondary" href={`/api/invoices/${invoice.id}/pdf`} target="_blank" rel="noreferrer">Open the PDF in a new tab
           </a>
-          <Link href="/receipts" className="button secondary">
-            Natrag
+          <Link href="/receipts" className="button secondary">Back
           </Link>
         </div>
       </div>

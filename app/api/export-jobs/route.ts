@@ -119,7 +119,7 @@ export async function POST(request: Request) {
       .from("export_jobs")
       .update({
         status: "error",
-        error: "Neispravni parametri za export job.",
+        error: "Incorrect parameters for export job.",
         finished_at: new Date().toISOString()
       })
       .eq("id", job.id);
@@ -146,8 +146,8 @@ export async function POST(request: Request) {
 
   await pushNotification({
     userId: user.id,
-    title: "Export job spreman",
-    message: `Job ${type} je spreman za preuzimanje.`,
+    title: "Export is ready",
+    message: `Job ${type} is ready for download.`,
     level: "success",
     link: "/export",
     actorId: user.id

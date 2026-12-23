@@ -49,11 +49,11 @@ export function ProjectCostSheetSelector({
   defaultProjectId = "",
   defaultCostSheetId = "",
   projectLabel = "Projekt",
-  costSheetLabel = "Troškovnik",
+  costSheetLabel = "Bill of quantities",
   projectHint,
   costSheetHint,
-  projectPlaceholder = "Odaberi projekt",
-  costSheetPlaceholder = "Odaberi troškovnik",
+  projectPlaceholder = "Select a project",
+  costSheetPlaceholder = "Select the bill of quantities",
   projectRequired = false,
   costSheetRequired = false,
   includeProjectNameInCostSheetLabel = true
@@ -160,7 +160,7 @@ export function ProjectCostSheetSelector({
           disabled={visibleCostSheets.length === 0}
         >
           <option value="" disabled={costSheetRequired}>
-            {visibleCostSheets.length > 0 ? costSheetPlaceholder : "Nema troškovnika za odabrani projekt"}
+            {visibleCostSheets.length > 0 ? costSheetPlaceholder : "There is no bill of quantities for the selected project"}
           </option>
           {visibleCostSheets.map((sheet) => (
             <option key={sheet.id} value={sheet.id}>

@@ -71,26 +71,26 @@ export default async function SearchPage(
   }
 
   const facets = [
-    { key: "projects", label: "Projekti", count: projectRows.length },
-    { key: "workers", label: "Radnici", count: workerRows.length },
-    { key: "invoices", label: "Računi", count: invoiceRows.length },
-    { key: "cost_sheets", label: "Troškovnici", count: sheetRows.length },
-    { key: "assets", label: "Imovina", count: assetRows.length },
-    { key: "materials", label: "Materijali", count: materialRows.length },
-    { key: "archives", label: "PDF arhiva", count: archiveRows.length }
+    { key: "projects", label: "Projects", count: projectRows.length },
+    { key: "workers", label: "Workers", count: workerRows.length },
+    { key: "invoices", label: "Invoices", count: invoiceRows.length },
+    { key: "cost_sheets", label: "Bills of quantities", count: sheetRows.length },
+    { key: "assets", label: "Assets", count: assetRows.length },
+    { key: "materials", label: "Materials", count: materialRows.length },
+    { key: "archives", label: "PDF archive", count: archiveRows.length }
   ];
 
   return (
     <section className="space-y-5">
       <PageHeader
-        eyebrow="Danas / Pretraga"
-        title="Advanced pretraga"
-        description="Jedan ulaz za module, projekte, račune, imovinu, katalog materijala i arhivu dokumenata."
-        focusText="Za duboke ekrane prvo koristi Ctrl/Cmd + K, a ovdje radi širu facet pretragu i spremi si filtre koje često koristiš."
-        meta={[`Upit: ${q || "-"}`, `Ukupno grupa: ${facets.length}`]}
+        eyebrow="Today / Search"
+        title="Advanced search"
+        description="One entry for modules, projects, accounts, assets, material catalog and document archive."
+        focusText="For deep screens, first use Ctrl/Cmd + K, and here do a wider facet search and save the filters you often use."
+        meta={[`Query: ${q || "-"}`, `Total groups: ${facets.length}`]}
         tabs={[
-          { href: "#filters", label: "Filteri" },
-          { href: "#results", label: "Rezultati" }
+          { href: "#filters", label: "Filters" },
+          { href: "#results", label: "Results" }
         ]}
       />
 
@@ -99,24 +99,24 @@ export default async function SearchPage(
       <article id="filters" className="form-shell">
         <form className="form-grid" method="get">
           <label className="field md:col-span-2">
-            <span>Upit</span>
-            <input name="q" defaultValue={q} placeholder="Upiši barem 2 znaka" />
+            <span>Query</span>
+            <input name="q" defaultValue={q} placeholder="Enter at least 2 characters" />
           </label>
           <label className="field">
-            <span>Tip</span>
+            <span>Type</span>
             <select name="type" defaultValue={type}>
-              <option value="all">Sve</option>
-              <option value="projects">Projekti</option>
-              <option value="workers">Radnici</option>
-              <option value="invoices">Računi</option>
-              <option value="cost_sheets">Troškovnici</option>
-              <option value="assets">Imovina</option>
-              <option value="materials">Materijali</option>
-              <option value="archives">PDF arhiva</option>
+              <option value="all">All</option>
+              <option value="projects">Projects</option>
+              <option value="workers">Workers</option>
+              <option value="invoices">Invoices</option>
+              <option value="cost_sheets">Bills of quantities</option>
+              <option value="assets">Assets</option>
+              <option value="materials">Materials</option>
+              <option value="archives">PDF archive</option>
             </select>
           </label>
           <div className="flex items-end gap-2">
-            <button type="submit">Pretraži</button>
+            <button type="submit">Search</button>
             <a href="/search" className="button secondary">Reset</a>
           </div>
         </form>
@@ -127,14 +127,14 @@ export default async function SearchPage(
           <article key={facet.key} className="stat-card">
             <p className="stat-label">{facet.label}</p>
             <p className="stat-value">{facet.count}</p>
-            <p className="stat-meta">Rezultata</p>
+            <p className="stat-meta">Results</p>
           </article>
         ))}
       </div>
 
       <div id="results" className="grid gap-4 xl:grid-cols-2">
         <article className="card">
-          <h3 className="section-title">Projekti</h3>
+          <h3 className="section-title">Projects</h3>
           <div className="mt-2 space-y-2">
             {projectRows.map((row) => (
               <Link key={row.id} href={`/projects/${row.id}/overview`} className="block rounded-lg border border-slate-200 px-3 py-2 hover:bg-slate-50">
@@ -142,24 +142,24 @@ export default async function SearchPage(
                 <p className="small">{row.client ?? "-"}</p>
               </Link>
             ))}
-            {projectRows.length === 0 ? <p className="small">Nema rezultata.</p> : null}
+            {projectRows.length === 0 ? <p className="small">No results.</p> : null}
           </div>
         </article>
 
         <article className="card">
-          <h3 className="section-title">Radnici</h3>
+          <h3 className="section-title">Workers</h3>
           <div className="mt-2 space-y-2">
             {workerRows.map((row) => (
               <Link key={row.id} href="/workers" className="block rounded-lg border border-slate-200 px-3 py-2 hover:bg-slate-50">
                 <p className="text-sm font-semibold text-slate-900">{row.name}</p>
               </Link>
             ))}
-            {workerRows.length === 0 ? <p className="small">Nema rezultata.</p> : null}
+            {workerRows.length === 0 ? <p className="small">No results.</p> : null}
           </div>
         </article>
 
         <article className="card">
-          <h3 className="section-title">Računi</h3>
+          <h3 className="section-title">Invoices</h3>
           <div className="mt-2 space-y-2">
             {invoiceRows.map((row) => (
               <Link key={row.id} href={`/receipts/${row.id}/preview`} className="block rounded-lg border border-slate-200 px-3 py-2 hover:bg-slate-50">
@@ -169,24 +169,24 @@ export default async function SearchPage(
                 </p>
               </Link>
             ))}
-            {invoiceRows.length === 0 ? <p className="small">Nema rezultata.</p> : null}
+            {invoiceRows.length === 0 ? <p className="small">No results.</p> : null}
           </div>
         </article>
 
         <article className="card">
-          <h3 className="section-title">Troškovnici</h3>
+          <h3 className="section-title">Bills of quantities</h3>
           <div className="mt-2 space-y-2">
             {sheetRows.map((row) => (
               <Link key={row.id} href={`/cost-sheets/${row.id}`} className="block rounded-lg border border-slate-200 px-3 py-2 hover:bg-slate-50">
                 <p className="text-sm font-semibold text-slate-900">{row.name}</p>
               </Link>
             ))}
-            {sheetRows.length === 0 ? <p className="small">Nema rezultata.</p> : null}
+            {sheetRows.length === 0 ? <p className="small">No results.</p> : null}
           </div>
         </article>
 
         <article className="card">
-          <h3 className="section-title">Imovina</h3>
+          <h3 className="section-title">Assets</h3>
           <div className="mt-2 space-y-2">
             {assetRows.map((row) => (
               <Link key={row.id} href={`/assets/${row.category}`} className="block rounded-lg border border-slate-200 px-3 py-2 hover:bg-slate-50">
@@ -196,25 +196,25 @@ export default async function SearchPage(
                 </p>
               </Link>
             ))}
-            {assetRows.length === 0 ? <p className="small">Nema rezultata.</p> : null}
+            {assetRows.length === 0 ? <p className="small">No results.</p> : null}
           </div>
         </article>
 
         <article className="card">
-          <h3 className="section-title">Materijali</h3>
+          <h3 className="section-title">Materials</h3>
           <div className="mt-2 space-y-2">
             {materialRows.map((row) => (
               <Link key={row.id} href="/material-prices" className="block rounded-lg border border-slate-200 px-3 py-2 hover:bg-slate-50">
                 <p className="text-sm font-semibold text-slate-900">{row.name}</p>
-                <p className="small">{row.supplier ?? "Katalog materijala"}</p>
+                <p className="small">{row.supplier ?? "Catalog of materials"}</p>
               </Link>
             ))}
-            {materialRows.length === 0 ? <p className="small">Nema rezultata.</p> : null}
+            {materialRows.length === 0 ? <p className="small">No results.</p> : null}
           </div>
         </article>
 
         <article className="card">
-          <h3 className="section-title">PDF arhiva</h3>
+          <h3 className="section-title">PDF archive</h3>
           <div className="mt-2 space-y-2">
             {archiveRows.map((row) => (
               <Link key={row.id} href="/situations" className="block rounded-lg border border-slate-200 px-3 py-2 hover:bg-slate-50">
@@ -224,7 +224,7 @@ export default async function SearchPage(
                 </p>
               </Link>
             ))}
-            {archiveRows.length === 0 ? <p className="small">Nema rezultata.</p> : null}
+            {archiveRows.length === 0 ? <p className="small">No results.</p> : null}
           </div>
         </article>
       </div>

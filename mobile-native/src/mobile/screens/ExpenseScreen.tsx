@@ -84,9 +84,9 @@ function lineLabel(line: ArmatureLine) {
   const pieces = Math.max(0, toNumber(line.pieces));
   const kg = roundWeight(lineWeight(line));
   if (line.kind === "rebar") {
-    return `${pieces} kom rebrasta šipka fi ${line.diameter}, ${toNumber(line.lengthM)} m (${kg} kg)`;
+    return ` ${pieces} pc ribbed bar fi ${line.diameter} , ${toNumber(line.lengthM)} m ( ${kg} kg)`;
   }
-  return `${pieces} kom mreža ${line.meshType} (${kg} kg)`;
+  return ` ${pieces} piece net ${line.meshType} ( ${kg} kg)`;
 }
 
 export function ExpenseScreen({
@@ -127,7 +127,7 @@ export function ExpenseScreen({
     description: project.client || undefined,
   }));
   const materialOptions: PickerOption[] = [
-    { value: "", label: "Bez odabira materijala" },
+    { value: "", label: "No material selected" },
     ...materials.map((material) => ({
       value: material.id,
       label: material.name,
@@ -172,7 +172,7 @@ export function ExpenseScreen({
     const filled = armatureLines.filter((line) => toNumber(line.pieces) > 0);
     const description =
       filled.length > 0
-        ? `Armatura: ${filled.map(lineLabel).join("; ")}. Ukupno ${armatureKg} kg.`
+        ? `Armature: ${filled.map(lineLabel).join("; ")} . Total ${armatureKg} kg.`
         : form.description;
     onChange({
       materialQuantity: armatureKg > 0 ? String(armatureKg) : form.materialQuantity,
@@ -199,17 +199,17 @@ export function ExpenseScreen({
 
   return (
     <View style={styles.container}>
-      <ScreenHeader title="Trosak" />
+      <ScreenHeader title="Charge" />
 
-      <SectionCard title="Osnovno">
+      <SectionCard title="Basic">
         <View style={styles.scopeRow}>
           <Pill
-            label="Projektni trošak"
+            label="Project expense"
             active={form.scope === "project"}
             onPress={() => onChange({ scope: "project" })}
           />
           <Pill
-            label="Opći trošak"
+            label="Overhead"
             active={form.scope === "overhead"}
             onPress={() => onChange({ scope: "overhead", projectId: "" })}
           />
@@ -217,30 +217,30 @@ export function ExpenseScreen({
 
         {form.scope === "project" ? (
           <OptionField
-            label="Projekt"
+            label="Project"
             value={form.projectId}
-            placeholder="Odaberi projekt"
+            placeholder="Select a project"
             options={projectOptions}
             onChange={(projectId) => onChange({ projectId })}
           />
         ) : null}
 
-        <Field label="Iznos (EUR)">
+        <Field label="Amount (EUR)">
           <AppTextInput
             keyboardType="decimal-pad"
-            placeholder={selectedMaterial ? "Automatski po količini" : "0.00"}
+            placeholder={selectedMaterial ? "Automatically by quantity" : "0.00"}
             value={form.amount}
             onChangeText={(amount) => onChange({ amount })}
           />
           {selectedMaterialTotal > 0 ? (
-            <Text style={styles.inlineHint}>Procjena iz materijala: {selectedMaterialTotal.toFixed(2)} EUR.</Text>
+            <Text style={styles.inlineHint}>Assessment from the material: {selectedMaterialTotal.toFixed(2)} EUR.</Text>
           ) : null}
         </Field>
 
         <OptionField
-          label="Materijal"
+          label="Material"
           value={form.materialCatalogId}
-          placeholder="Odaberi materijal"
+          placeholder="Choose a material"
           options={materialOptions}
           onChange={(materialCatalogId) => {
             const material = materials.find((item) => item.id === materialCatalogId);
@@ -256,16 +256,16 @@ export function ExpenseScreen({
         />
 
         <Field
-          label={`Količina${selectedMaterial?.unit ? ` (${selectedMaterial.unit})` : ""}`}
+          label={`Quantity ${selectedMaterial?.unit ? ` (${selectedMaterial.unit})` : ""}`}
           hint={
             selectedMaterial
-              ? `Cijena: ${Number(selectedMaterial.unit_price ?? 0).toFixed(2)} EUR/${selectedMaterial.unit ?? "kom"}`
+              ? `Price: ${Number(selectedMaterial.unit_price ?? 0).toFixed(2)} EUR/ ${selectedMaterial.unit ?? "kom"}`
               : undefined
           }
         >
           <AppTextInput
             keyboardType="decimal-pad"
-            placeholder="npr. 3"
+            placeholder="eg 3"
             value={form.materialQuantity}
             onChangeText={(materialQuantity) => {
               const qty = Number(materialQuantity.replace(",", "."));
@@ -282,10 +282,10 @@ export function ExpenseScreen({
 
         {isSteel ? (
           <View style={styles.armaturePanel}>
-            <Text style={styles.panelTitle}>Kalkulator armature po kg</Text>
+            <Text style={styles.panelTitle}>Rebar weight calculator</Text>
             <View style={styles.scopeRow}>
-              <Pill label="Uključi" active={armatureEnabled} onPress={() => setArmatureEnabled(true)} />
-              <Pill label="Isključi" active={!armatureEnabled} onPress={() => setArmatureEnabled(false)} />
+              <Pill label="Turn it on" active={armatureEnabled} onPress={() => setArmatureEnabled(true)} />
+              <Pill label="Turn it off" active={!armatureEnabled} onPress={() => setArmatureEnabled(false)} />
             </View>
             {armatureEnabled ? (
               <View style={styles.armatureList}>
@@ -293,12 +293,12 @@ export function ExpenseScreen({
                   <View key={line.id} style={styles.armatureLine}>
                     <View style={styles.scopeRow}>
                       <Pill
-                        label="Šipka"
+                        label="Rod"
                         active={line.kind === "rebar"}
                         onPress={() => updateArmatureLine(line.id, { kind: "rebar", diameter: 8, pieces: line.pieces, lengthM: "6" })}
                       />
                       <Pill
-                        label="Q mreža"
+                        label="Q network"
                         active={line.kind === "mesh"}
                         onPress={() => updateArmatureLine(line.id, { kind: "mesh", meshType: "Q257", pieces: line.pieces })}
                       />
@@ -308,21 +308,21 @@ export function ExpenseScreen({
                         <OptionField
                           label="Fi"
                           value={String(line.diameter)}
-                          placeholder="Odaberi fi"
+                          placeholder="Select fi"
                           options={(Object.keys(REBAR_KG_PER_M) as Array<`${RebarDiameter}`>).map((diameter) => ({
                             value: diameter,
                             label: `fi ${diameter} (${REBAR_KG_PER_M[Number(diameter) as RebarDiameter]} kg/m)`,
                           }))}
                           onChange={(diameter) => updateArmatureLine(line.id, { diameter: Number(diameter) as RebarDiameter })}
                         />
-                        <Field label="Komada">
+                        <Field label="Pieces">
                           <AppTextInput
                             keyboardType="decimal-pad"
                             value={line.pieces}
                             onChangeText={(pieces) => updateArmatureLine(line.id, { pieces })}
                           />
                         </Field>
-                        <Field label="Dužina / kom (m)">
+                        <Field label="Length / piece (m)">
                           <AppTextInput
                             keyboardType="decimal-pad"
                             value={line.lengthM}
@@ -333,16 +333,16 @@ export function ExpenseScreen({
                     ) : (
                       <>
                         <OptionField
-                          label="Q mreža"
+                          label="Q network"
                           value={line.meshType}
-                          placeholder="Odaberi mrežu"
+                          placeholder="Select a network"
                           options={(Object.keys(Q_MESH_KG_PER_PIECE) as QMeshType[]).map((meshType) => ({
                             value: meshType,
                             label: `${meshType} (${Q_MESH_KG_PER_PIECE[meshType]} kg/kom)`,
                           }))}
                           onChange={(meshType) => updateArmatureLine(line.id, { meshType: meshType as QMeshType })}
                         />
-                        <Field label="Komada">
+                        <Field label="Pieces">
                           <AppTextInput
                             keyboardType="decimal-pad"
                             value={line.pieces}
@@ -358,42 +358,41 @@ export function ExpenseScreen({
                           style={styles.miniButton}
                           onPress={() => setArmatureLines((current) => current.filter((item) => item.id !== line.id))}
                         >
-                          <Text style={styles.miniButtonText}>Makni</Text>
+                          <Text style={styles.miniButtonText}>Remove</Text>
                         </Pressable>
                       ) : null}
                     </View>
                   </View>
                 ))}
                 <View style={styles.scopeRow}>
-                  <SecondaryButton label="Dodaj šipku" onPress={() => addArmatureLine("rebar")} />
-                  <SecondaryButton label="Dodaj Q mrežu" onPress={() => addArmatureLine("mesh")} />
+                  <SecondaryButton label="Add a bar" onPress={() => addArmatureLine("rebar")} />
+                  <SecondaryButton label="Add Q network" onPress={() => addArmatureLine("mesh")} />
                 </View>
                 <View style={styles.totalBox}>
-                  <Text style={styles.totalText}>
-                    Ukupno: {armatureKg} kg
+                  <Text style={styles.totalText}>Total: {armatureKg} kg
                     {selectedMaterial && Number(selectedMaterial.unit_price ?? 0) > 0
                       ? ` × ${Number(selectedMaterial.unit_price ?? 0).toFixed(2)} EUR/kg = ${armatureTotal.toFixed(2)} EUR`
                       : ""}
                   </Text>
                 </View>
-                <SecondaryButton label="Primijeni u trošak" onPress={applyArmature} />
+                <SecondaryButton label="Apply to cost" onPress={applyArmature} />
               </View>
             ) : null}
           </View>
         ) : null}
 
         <OptionField
-          label="Kategorija"
+          label="Category"
           value={form.category}
-          placeholder="Odaberi kategoriju"
+          placeholder="Choose a category"
           options={categoryOptions}
           onChange={(category) => onChange({ category })}
         />
         {canCreateCategory ? (
-          <SecondaryButton label="Dodaj kategoriju" onPress={() => setCategoryModalOpen(true)} />
+          <SecondaryButton label="Add category" onPress={() => setCategoryModalOpen(true)} />
         ) : null}
 
-        <Field label="Datum">
+        <Field label="Date">
           <AppTextInput
             placeholder={todayIso()}
             value={form.date}
@@ -401,17 +400,17 @@ export function ExpenseScreen({
           />
         </Field>
 
-        <Field label="Opis">
+        <Field label="Description">
           <AppTextInput
             multiline
-            placeholder="Kratko opiši trošak"
+            placeholder="Briefly describe the cost"
             value={form.description}
             onChangeText={(description) => onChange({ description })}
           />
         </Field>
       </SectionCard>
 
-      <SectionCard title="Racun / slip">
+      <SectionCard title="Invoice / slip">
         {form.receipt ? (
           <View style={styles.receiptCard}>
             {form.receipt.mimeType.includes("pdf") ? (
@@ -423,31 +422,31 @@ export function ExpenseScreen({
               <Image source={{ uri: form.receipt.uri }} style={styles.receiptImage} />
             )}
             <Text style={styles.receiptName}>{form.receipt.fileName}</Text>
-            <SecondaryButton label="Makni sliku" onPress={onClearReceipt} />
+            <SecondaryButton label="Remove photo" onPress={onClearReceipt} />
           </View>
         ) : (
           <Pressable style={styles.uploadCard} onPress={onPickReceipt}>
-            <Text style={styles.uploadTitle}>Dodaj racun ili slip</Text>
+            <Text style={styles.uploadTitle}>Add an invoice or slip</Text>
           </Pressable>
         )}
       </SectionCard>
 
-      <PrimaryButton label={submitting ? "Spremam..." : "Spremi trošak"} onPress={onSubmit} disabled={submitting} />
+      <PrimaryButton label={submitting ? "Saving..." : "Save the cost"} onPress={onSubmit} disabled={submitting} />
 
       <Modal animationType="slide" transparent visible={categoryModalOpen} onRequestClose={() => setCategoryModalOpen(false)}>
         <View style={styles.modalBackdrop}>
           <View style={styles.modalSheet}>
-            <Text style={styles.modalTitle}>Dodaj kategoriju</Text>
-            <Text style={styles.inlineHint}>Unesi naziv i odmah je odaberi za ovaj trošak.</Text>
+            <Text style={styles.modalTitle}>Add category</Text>
+            <Text style={styles.inlineHint}>Enter the name and immediately select it for this cost.</Text>
             <AppTextInput
               autoFocus
-              placeholder="Npr. prijevoz, usluga, najam..."
+              placeholder="For example transport, service, rent..."
               value={newCategory}
               onChangeText={setNewCategory}
             />
             <View style={styles.modalActions}>
-              <SecondaryButton label="Odustani" onPress={() => setCategoryModalOpen(false)} />
-              <PrimaryButton label={savingCategory ? "Dodajem..." : "Dodaj"} onPress={() => void saveCategory()} disabled={savingCategory} />
+              <SecondaryButton label="Cancel" onPress={() => setCategoryModalOpen(false)} />
+              <PrimaryButton label={savingCategory ? "Adding..." : "Add"} onPress={() => void saveCategory()} disabled={savingCategory} />
             </View>
           </View>
         </View>

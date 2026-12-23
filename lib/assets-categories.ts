@@ -8,27 +8,27 @@ export type AssetCategory = {
 export const ASSET_CATEGORIES: AssetCategory[] = [
   {
     slug: "vehicles",
-    title: "Vozila",
-    subtitle: "Kombi, pickup i ostala vozila za gradilište i prijevoz.",
+    title: "Vehicles",
+    subtitle: "Van, pickup and other vehicles for construction site and transportation.",
     focus: ["cijena", "registracija", "servis", "osiguranje"]
   },
   {
     slug: "tools",
-    title: "Alati",
-    subtitle: "Ručni i električni alati po ekipi i lokaciji.",
-    focus: ["cijena", "zaduženje radniku", "servis", "kvarovi"]
+    title: "Tools",
+    subtitle: "Hand and power tools by team and location.",
+    focus: ["cijena", "charge to the worker", "servis", "kvarovi"]
   },
   {
     slug: "materials",
-    title: "Materijali",
-    subtitle: "Cement, armatura, suha gradnja i ostali potrošni materijal.",
-    focus: ["cijena", "ulaz/izlaz", "količina", "stanje zalihe"]
+    title: "Materials",
+    subtitle: "Cement, reinforcement, dry construction and other consumables.",
+    focus: ["cijena", "ulaz/izlaz", "amount", "stock status"]
   },
   {
     slug: "equipment",
-    title: "Oprema i PPE",
-    subtitle: "Zaštitna oprema, signalizacija i dodatna oprema za gradilište.",
-    focus: ["cijena", "ispravnost", "rok trajanja", "zaduženja"]
+    title: "Equipment and PPE",
+    subtitle: "Protective equipment, signaling and additional equipment for the construction site.",
+    focus: ["cijena", "ispravnost", "rok trajanja", "liabilities"]
   }
 ];
 

@@ -3,8 +3,8 @@ import { LoginForm } from "@/components/login-form";
 import { getPublicAppSettings } from "@/lib/app-settings";
 
 export const metadata: Metadata = {
-  title: "Prijava | Gradion",
-  description: "Siguran pristup Gradion radnom prostoru za upravljanje projektima."
+  title: "Login | Gradion",
+  description: "Secure access to the Gradion project management workspace."
 };
 
 export default async function LoginPage(
@@ -18,9 +18,9 @@ export default async function LoginPage(
   const errorCode = String(searchParams?.error ?? "").trim();
   const notice =
     errorCode === "inactive"
-      ? "Tvoj korisnički račun je deaktiviran. Kontaktiraj admina."
+      ? "Your account has been deactivated. Contact the admin."
       : searchParams?.registered === "1"
-        ? "Email je potvrden. Administrator Gradiona treba aktivirati tvoj pristup prije prve prijave."
+        ? "The email has been confirmed. The Gradion administrator needs to activate your access before the first login."
       : undefined;
   return (
     <main className="login-page">

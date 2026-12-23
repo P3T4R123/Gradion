@@ -68,42 +68,41 @@ export default async function CostSheetsPage(
   return (
     <section className="space-y-5">
       <PageHeader
-        eyebrow="Dokumenti / Troškovnici"
-        title="Troškovnici"
-        description="Ulazna točka za novi troškovnik, import iz Excela i nastavak rada na postojećim verzijama bez prenatrpanog sidebara."
-        focusText="Najčešći tok je: odaberi projekt, otvori quick-add ili import, pa tek onda idi u editor stavki."
+        eyebrow="Documents / Invoices"
+        title="Bills of quantities"
+        description="Entry point for a new bill of quantities, import from Excel and continuation of work on existing versions without an overcrowded sidebar."
+        focusText="The most common flow is: select a project, open quick-add or import, and only then go to the item editor."
         meta={[
-          `Projekata: ${(projects ?? []).length}`,
-          `Troškovnika: ${(sheets ?? []).length}`,
-          selectedProjectId ? "Filter: 1 projekt" : "Filter: svi projekti"
+          `Project: ${(projects ?? []).length}`,
+          `Bill of quantities: ${(sheets ?? []).length}`,
+          selectedProjectId ? "Filter: 1 project" : "Filter: all projects"
         ]}
         tabs={[
-          { href: "#quick-add", label: "Novi" },
+          { href: "#quick-add", label: "New" },
           { href: "#import", label: "Import" },
-          { href: "#list", label: "Lista" }
+          { href: "#list", label: "List" }
         ]}
         actions={
           <>
-            <Link href="#quick-add" className="button">
-              Novi troškovnik
+            <Link href="#quick-add" className="button">New bill of quantities
             </Link>
             <ActionMenu
-              label="Pomoćni pregledi"
+              label="Auxiliary examinations"
               secondary
               items={[
                 {
-                  label: "Cijene materijala",
-                  description: "Katalog materijala i zadnjih nabavnih cijena.",
+                  label: "Material prices",
+                  description: "Catalog of materials and latest purchase prices.",
                   href: "/material-prices"
                 },
                 {
-                  label: "Predviđeni trošak",
-                  description: "Procjena materijala i rada po stavkama.",
+                  label: "Estimated cost",
+                  description: "Estimate of materials and labor by items.",
                   href: "/cost-sheets/estimates"
                 },
                 {
-                  label: "Nedovršene stavke",
-                  description: "Stavke troškovnika koje nisu izvedene 100%.",
+                  label: "Unfinished items",
+                  description: "Items of the bill of quantities that were not performed 100%.",
                   href: "/cost-sheets/progress"
                 }
               ]}
@@ -122,16 +121,15 @@ export default async function CostSheetsPage(
 
       <section id="quick-add">
         <QuickAddPanel
-          title="Novi troškovnik"
+          title="New bill of quantities"
           defaultOpen={searchParams?.new === "1" || (sheets ?? []).length === 0}
         >
           <form action={createCostSheet} className="form-shell !border-0 !bg-transparent !p-0 !shadow-none">
             <div className="form-grid">
               <label className="field">
-                <span>Projekt</span>
+                <span>Project</span>
                 <select name="project_id" required defaultValue={selectedProjectId || ""}>
-                  <option value="" disabled>
-                    Odaberi projekt
+                  <option value="" disabled>Select a project
                   </option>
                   {(projects ?? []).map((project) => (
                     <option key={project.id} value={project.id}>
@@ -139,54 +137,52 @@ export default async function CostSheetsPage(
                     </option>
                   ))}
                 </select>
-                <p className="field-hint">Obavezno. Ako već filtriraš po projektu, polje će biti unaprijed odabrano.</p>
+                <p className="field-hint">Mandatory. If you already filter by project, the field will be preselected.</p>
               </label>
               <label className="field">
-                <span>Naziv troškovnika</span>
-                <input name="name" required placeholder="npr. Troškovnik faza 1" />
-                <p className="field-hint">Obavezno. Koristi naziv po fazi ili verziji da se kasnije lako razlikuje.</p>
+                <span>Bill of quantities name</span>
+                <input name="name" required placeholder="eg bill of quantities phase 1" />
+                <p className="field-hint">Mandatory. Use the name by phase or version to easily distinguish it later.</p>
               </label>
             </div>
 
             <details className="details-shell">
-              <summary>Napredna polja</summary>
+              <summary>Advanced fields</summary>
               <div className="mt-4 space-y-4">
                 <div className="form-grid">
                   <label className="field">
                     <span>Status</span>
                     <select name="status" defaultValue="draft">
-                      <option value="draft">draft</option>
-                      <option value="final">final</option>
+                      <option value="draft">Draft</option>
+                      <option value="final">Final</option>
                     </select>
                   </label>
                   <label className="field">
                     <span>Starter template</span>
                     <select name="template_key" defaultValue="">
-                      <option value="">Prazan troškovnik</option>
+                      <option value="">Empty bill of quantities</option>
                       {templateOptions.map((template) => (
                         <option key={template.key} value={template.key}>
                           {template.label}
                         </option>
                       ))}
                     </select>
-                    <p className="field-hint">Opcionalno. Odmah ubacuje početne kategorije i stavke za odabrani tip radova.</p>
+                    <p className="field-hint">Optional. It immediately inserts initial categories and items for the selected type of works.</p>
                   </label>
                 </div>
                 <label className="field">
-                  <span>Bilješke</span>
-                  <textarea name="notes" placeholder="Napomena za uredsko korištenje ili tim..." />
-                  <p className="field-hint">Opcionalno. Ovdje stavi samo informaciju koja pomaže sljedećem otvaranju.</p>
+                  <span>Notes</span>
+                  <textarea name="notes" placeholder="Note for office use or team..." />
+                  <p className="field-hint">Optional. Put here only information that helps the next opening.</p>
                 </label>
               </div>
             </details>
 
             <div>
-              <button type="submit" disabled={(projects ?? []).length === 0}>
-                Kreiraj troškovnik
+              <button type="submit" disabled={(projects ?? []).length === 0}>Create a bill of quantities
               </button>
               {(projects ?? []).length === 0 ? (
-                <p className="small mt-2">
-                  Prvo kreiraj barem jedan projekt, pa tek onda troškovnik.
+                <p className="small mt-2">First create at least one project, and only then the bill of quantities.
                 </p>
               ) : null}
             </div>
@@ -204,12 +200,12 @@ export default async function CostSheetsPage(
       <article id="list" className="card">
         <div className="mb-4 row-between">
           <div>
-            <h3 className="section-title">Svi troškovnici</h3>
-            <p className="section-subtitle">Pregled statusa i ukupnih iznosa.</p>
+            <h3 className="section-title">All invoices</h3>
+            <p className="section-subtitle">Overview of status and total amounts.</p>
           </div>
           <form method="get" className="row">
             <select name="projectId" defaultValue={selectedProjectId}>
-              <option value="">Svi projekti</option>
+              <option value="">All projects</option>
               {(projects ?? []).map((project) => (
                 <option key={project.id} value={project.id}>
                   {project.name}
@@ -217,7 +213,7 @@ export default async function CostSheetsPage(
               ))}
             </select>
             <button type="submit" className="secondary">
-              Filtriraj
+              Filter
             </button>
           </form>
         </div>
@@ -226,11 +222,11 @@ export default async function CostSheetsPage(
           <table className="app-table">
             <thead>
               <tr>
-                <th>Naziv</th>
-                <th>Projekt</th>
+                <th>Name</th>
+                <th>Project</th>
                 <th>Status</th>
                 <th className="text-right">Total</th>
-                <th>Akcije</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -246,13 +242,12 @@ export default async function CostSheetsPage(
                     <td className="num">{money(total)}</td>
                     <td>
                       <div className="row">
-                        <Link href={`/cost-sheets/${sheet.id}`} className="button">
-                          Otvori
+                        <Link href={`/cost-sheets/${sheet.id}`} className="button">Open it
                         </Link>
                         <details className="details-shell table-action-details">
-                          <summary>Više</summary>
+                          <summary>More</summary>
                           <div className="table-action-menu">
-                            <p className="table-action-menu-label">Izvoz</p>
+                            <p className="table-action-menu-label">Export</p>
                             <a href={`/api/cost-sheets/${sheet.id}/export?format=xlsx`} className="button secondary">
                               Excel (XLSX)
                             </a>
@@ -262,17 +257,16 @@ export default async function CostSheetsPage(
                             <a href={`/api/cost-sheets/${sheet.id}/export?format=json`} className="button secondary">
                               JSON
                             </a>
-                            <p className="table-action-menu-label">Upravljanje</p>
+                            <p className="table-action-menu-label">Management</p>
                             <form action={duplicateCostSheet}>
                               <input type="hidden" name="id" value={sheet.id} />
                               <button type="submit" className="secondary w-full">
-                                Dupliciraj
+                                Duplicate
                               </button>
                             </form>
                             <form action={deleteCostSheet}>
                               <input type="hidden" name="id" value={sheet.id} />
-                              <button type="submit" className="danger w-full">
-                                Obriši
+                              <button type="submit" className="danger w-full">Delete
                               </button>
                             </form>
                           </div>

@@ -51,29 +51,29 @@ type AuditRow = {
 
 const FEATURE_DESCRIPTIONS: Partial<Record<FeatureKey, string>> = {
   projects: "Upravljanje projektima i pracenje marzi",
-  expenses: "Evidencija troskova i brzi unos s terena",
-  receipts: "Izdavanje racuna i pracenje naplate",
+  expenses: "Cost records and quick input from the field",
+  receipts: "Issuing invoices and monitoring the collection",
   cost_sheets: "Import i upravljanje troskovnicima",
-  situations: "Generiranje i obrada privremenih situacija",
-  cost_sheet_progress: "Praćenje nedovrsenih stavki po troskovniku",
+  situations: "Generation and processing of progress certificates",
+  cost_sheet_progress: "Tracking of unfinished items by bill of quantities",
   change_orders: "Upravljanje aneksima i dodatnim radovima",
-  workers: "Evidencija radnika i satnica",
-  work_logs: "Radni sati i dnevne evidencije",
-  income: "Evidencija svih uplata i prihoda",
-  accounting_export: "Izvoz podataka za knjigovodstvo",
-  export: "Opci export podataka i izvjestaja",
-  dashboard: "Glavni pregled kljucnih brojki i statusa",
-  notifications: "Sustav obavijesti i podsjetnika",
-  search: "Globalna pretraga dokumenata i zapisa",
-  alerts: "Kontrola rizika i upozorenja",
-  audit: "Audit trag svih bitnih promjena",
-  ai: "AI pomocnik za analizu podataka",
-  quick_entry: "Brzi unos troskova i radova",
-  project_timeline: "Vremenska linija aktivnosti projekta",
-  margin_simulator: "What-if simulacija marze po projektu",
-  grouped_navigation: "Grupirani prikaz lijevog menija",
+  workers: "Records of workers and hourly rates",
+  work_logs: "Working hours and daily records",
+  income: "Records of all payments and income",
+  accounting_export: "Data export for bookkeeping",
+  export: "General export of data and reports",
+  dashboard: "Main overview of key figures and status",
+  notifications: "Notification and reminder system",
+  search: "Global search of documents and records",
+  alerts: "Risk control and warnings",
+  audit: "Audit trail of all significant changes",
+  ai: "AI helper for data analysis",
+  quick_entry: "Quick entry of costs and works",
+  project_timeline: "Timeline of project activities",
+  margin_simulator: "What-if margin simulation per project",
+  grouped_navigation: "Grouped view of the left menu",
   command_palette: "Brze komande tipkom Ctrl+K",
-  mobile_quick_actions: "Brze akcije optimizirane za mobitel",
+  mobile_quick_actions: "Fast actions optimized for mobile",
 };
 
 function ChevronDownIcon({ className = "" }: { className?: string }) {
@@ -186,23 +186,23 @@ export default async function SettingsPage(
   const settingsSections = [
     {
       id: "postavke-aplikacije",
-      label: "Aplikacija",
-      description: "Branding, valuta, reminderi i moduli",
+      label: "Application",
+      description: "Branding, currency, reminders, and modules",
     },
     {
       id: "novi-clan",
-      label: "Novi clan",
-      description: "Dodavanje pristupa i pocetne role",
+      label: "New member",
+      description: "Add members and assign initial roles",
     },
     {
       id: "clanovi-i-prava",
-      label: "Prava",
-      description: "Role, dozvole i reset privremenih lozinki",
+      label: "Permissions",
+      description: "Roles, permissions, and temporary password resets",
     },
     {
       id: "audit-aktivnosti",
       label: "Audit",
-      description: "Zadnje promjene i trag aktivnosti",
+      description: "Recent changes and activity trace",
     },
   ];
 
@@ -211,18 +211,16 @@ export default async function SettingsPage(
       <header className="page-header-shell">
         <div className="page-header-main row-between">
           <div>
-            <p className="page-header-eyebrow">Administracija</p>
-            <h1 className="page-header-title">Postavke</h1>
-            <p className="page-header-description">
-              Globalne postavke aplikacije, članovi i granularna prava pristupa
-              na jednom mjestu.
+            <p className="page-header-eyebrow">Administration</p>
+            <h1 className="page-header-title">Settings</h1>
+            <p className="page-header-description">Global application settings, members and granular access rights
+              in one place.
             </p>
           </div>
           <div className="page-focus-card">
-            <p className="page-focus-title">Fokus</p>
-            <p className="page-focus-text">
-              Prvo potvrdi modulsku dostupnost i reminder pravila, pa tek onda
-              uređuj korisnička prava.
+            <p className="page-focus-title">Focus</p>
+            <p className="page-focus-text">First confirm module availability and rule reminder, and only then
+              edit user rights.
             </p>
           </div>
         </div>
@@ -232,8 +230,8 @@ export default async function SettingsPage(
 
       <div className="settings-page-layout">
         <aside className="settings-subnav">
-          <p className="settings-subnav-eyebrow">Zone</p>
-          <nav className="settings-subnav-list" aria-label="Sekcije postavki">
+          <p className="settings-subnav-eyebrow">Sections</p>
+          <nav className="settings-subnav-list" aria-label="Settings sections">
             {settingsSections.map((section) => (
               <a
                 key={section.id}
@@ -251,15 +249,14 @@ export default async function SettingsPage(
           <section id="postavke-aplikacije" className="settings-section">
             <form action={updateAppSettings} className="form-shell">
               <div className="settings-section-header">
-                <p className="settings-section-kicker">Aplikacija</p>
-                <h2 className="settings-section-title">Postavke aplikacije</h2>
-                <p className="settings-section-description">
-                  Branding, dokumenti, reminder logika i dostupnost modula.
+                <p className="settings-section-kicker">Application</p>
+                <h2 className="settings-section-title">Application settings</h2>
+                <p className="settings-section-description">Branding, documents, reminder logic and module availability.
                 </p>
               </div>
               <div className="form-grid">
                 <label className="field">
-                  <span>Naziv aplikacije</span>
+                  <span>Application name</span>
                   <input
                     name="app_name"
                     defaultValue="Gradion"
@@ -268,7 +265,7 @@ export default async function SettingsPage(
                   />
                 </label>
                 <label className="field">
-                  <span>Naziv firme</span>
+                  <span>Company name</span>
                   <input
                     name="company_name"
                     defaultValue={appSettings.company_name}
@@ -276,7 +273,7 @@ export default async function SettingsPage(
                   />
                 </label>
                 <label className="field md:col-span-2">
-                  <span>Adresa firme</span>
+                  <span>Company address</span>
                   <input
                     name="company_address"
                     defaultValue={appSettings.company_address}
@@ -290,47 +287,47 @@ export default async function SettingsPage(
                   />
                 </label>
                 <label className="field">
-                  <span>Valuta</span>
+                  <span>Currency</span>
                   <input
                     name="default_currency"
                     defaultValue={appSettings.default_currency}
                   />
                 </label>
                 <label className="field">
-                  <span>Format iznosa</span>
+                  <span>Amount format</span>
                   <select
                     name="amount_format"
                     defaultValue={appSettings.amount_format}
                   >
                     <option value="hr">
-                      Hrvatski ({amountFormatLabel("hr")})
+                      European number format ({amountFormatLabel("hr")})
                     </option>
                     <option value="us">
-                      International ({amountFormatLabel("us")})
+                      English number format ({amountFormatLabel("us")})
                     </option>
                   </select>
                 </label>
                 <label className="field">
-                  <span>Prefix računa</span>
+                  <span>Account prefix</span>
                   <input
                     name="invoice_prefix"
                     defaultValue={appSettings.invoice_prefix}
                   />
                 </label>
                 <label className="field">
-                  <span>Boja lijevog menija</span>
+                  <span>Sidebar color</span>
                   <select
                     name="sidebar_theme"
                     defaultValue={appSettings.sidebar_theme}
                   >
-                    <option value="blue">Plava</option>
-                    <option value="emerald">Zeleno-plava</option>
-                    <option value="slate">Tamno siva</option>
-                    <option value="amber">Zlatno-smeđa</option>
+                    <option value="blue">Blue</option>
+                    <option value="emerald">Teal</option>
+                    <option value="slate">Dark gray</option>
+                    <option value="amber">Golden-brown</option>
                   </select>
                 </label>
                 <label className="field">
-                  <span>Reminder prozor (dana prije dospijeća)</span>
+                  <span>Reminder window (days before due date)</span>
                   <input
                     name="reminder_upcoming_days"
                     type="number"
@@ -340,14 +337,12 @@ export default async function SettingsPage(
                   />
                 </label>
                 <div className="field">
-                  <span>Reminder uključeni</span>
+                  <span>Reminder included</span>
                   <label className="settings-inline-toggle">
                     <div className="settings-inline-toggle-copy">
-                      <p className="settings-inline-toggle-title">
-                        Aktivni podsjetnici
+                      <p className="settings-inline-toggle-title">Active reminders
                       </p>
-                      <p className="settings-inline-toggle-subtitle">
-                        Uključi automatske remindere za dospijeća i rokove.
+                      <p className="settings-inline-toggle-subtitle">Turn on automatic reminders for due dates and deadlines.
                       </p>
                     </div>
                     <span className="settings-switch">
@@ -363,12 +358,11 @@ export default async function SettingsPage(
                   </label>
                 </div>
                 <div className="field md:col-span-2">
-                  <span>Kontrola modula i navigacije</span>
+                  <span>Module and navigation control</span>
                   <div className="settings-modules-shell mt-2">
                     <div className="mb-2">
-                      <h4 className="settings-modules-title">Moduli</h4>
-                      <p className="settings-modules-subtitle">
-                        Omogucite ili onemogucite module za vasu organizaciju.
+                      <h4 className="settings-modules-title">Modules</h4>
+                      <p className="settings-modules-subtitle">Enable or disable modules for your organization.
                       </p>
                     </div>
                     <div className="settings-modules-list">
@@ -381,7 +375,7 @@ export default async function SettingsPage(
                               </p>
                               <p className="settings-module-desc">
                                 {FEATURE_DESCRIPTIONS[key] ??
-                                  "Kontrola prikaza i pristupa ovom modulu."}
+                                  "Control display and access to this module."}
                               </p>
                             </div>
                             <span className="settings-switch">
@@ -406,18 +400,17 @@ export default async function SettingsPage(
                   </div>
                 </div>
               </div>
-              <button type="submit">Spremi postavke</button>
+              <button type="submit">Save settings</button>
             </form>
           </section>
 
           <section id="novi-clan" className="settings-section">
             <form action={createMemberLogin} className="form-shell">
               <div className="settings-section-header">
-                <p className="settings-section-kicker">Pristup</p>
-                <h2 className="settings-section-title">Dodaj novog člana</h2>
-                <p className="settings-section-description">
-                  Kreira se novi login i automatski se dodijele predefinirana
-                  prava po roli.
+                <p className="settings-section-kicker">Access</p>
+                <h2 className="settings-section-title">Add a new member</h2>
+                <p className="settings-section-description">A new login is created and predefined ones are automatically assigned
+                  rights per roll.
                 </p>
               </div>
               <div className="form-grid">
@@ -426,7 +419,7 @@ export default async function SettingsPage(
                   <input name="email" type="email" required />
                 </label>
                 <label className="field">
-                  <span>Privremena lozinka</span>
+                  <span>Temporary password</span>
                   <input
                     name="password"
                     type="password"
@@ -435,31 +428,29 @@ export default async function SettingsPage(
                   />
                 </label>
                 <label className="field">
-                  <span>Rola</span>
+                  <span>Role</span>
                   <select name="role" defaultValue="radnik">
-                    <option value="radnik">radnik</option>
-                    <option value="voditelj">voditelj</option>
+                    <option value="radnik">worker</option>
+                    <option value="voditelj">leader</option>
                     <option value="admin">admin</option>
                   </select>
                 </label>
               </div>
-              <button type="submit">Kreiraj člana</button>
+              <button type="submit">Create a member</button>
             </form>
           </section>
 
           <section id="clanovi-i-prava" className="settings-section">
             <article className="card">
               <div className="settings-section-header">
-                <p className="settings-section-kicker">Upravljanje</p>
-                <h2 className="settings-section-title">Članovi i prava</h2>
-                <p className="settings-section-description">
-                  Mijenjaj rolu, aktivnost korisnika i dozvole po modulu.
-                  Template služi za brzu dodjelu.
+                <p className="settings-section-kicker">Management</p>
+                <h2 className="settings-section-title">Members and rights</h2>
+                <p className="settings-section-description">Change role, user activity and permissions per module.
+                  The template serves for quick assignment.
                 </p>
               </div>
               {membersSafe.length === 0 ? (
-                <div className="table-empty-state">
-                  Trenutno nema članova za uređivanje prava.
+                <div className="table-empty-state">There are currently no members to edit rights.
                 </div>
               ) : (
                 <div className="member-access-list">
@@ -499,22 +490,21 @@ export default async function SettingsPage(
                                   isActive ? "is-active" : "is-inactive"
                                 }`}
                               >
-                                {isActive ? "Aktivan" : "Deaktiviran"}
+                                {isActive ? "Active" : "Inactive"}
                               </span>
                               <span className="member-access-pill">
                                 {formatRoleLabel(role)}
                               </span>
                               <span className="member-access-pill">
-                                {activePermissionKeys.length} dozvola
+                                {activePermissionKeys.length} permission
                               </span>
                             </div>
                           </div>
                           <div className="member-access-summary-side">
                             <span className="member-access-created">
-                              Kreiran: {formatDate(member.created_at)}
+                              Created: {formatDate(member.created_at)}
                             </span>
-                            <span className="member-access-summary-action">
-                              Uredi člana
+                            <span className="member-access-summary-action">Edit member
                             </span>
                             <ChevronDownIcon className="member-access-chevron" />
                           </div>
@@ -533,25 +523,24 @@ export default async function SettingsPage(
 
                             <div className="member-access-grid">
                               <label className="field">
-                                <span>Rola</span>
+                                <span>Role</span>
                                 <select name="role" defaultValue={role}>
-                                  <option value="radnik">radnik</option>
-                                  <option value="voditelj">voditelj</option>
+                                  <option value="radnik">worker</option>
+                                  <option value="voditelj">leader</option>
                                   <option value="admin">admin</option>
                                 </select>
                               </label>
 
                               <div className="field">
-                                <span>Status računa</span>
+                                <span>Account status</span>
                                 <label className="member-switch-row">
                                   <div className="member-switch-copy">
-                                    <p className="member-switch-title">
-                                      Aktiviran pristup
+                                    <p className="member-switch-title">Access activated
                                     </p>
                                     <p className="member-switch-subtitle">
                                       {member.id === currentUser.id
-                                        ? "Tvoj račun mora ostati aktivan."
-                                        : "Isključi samo ako korisnik više ne smije pristupati aplikaciji."}
+                                        ? "Your account must remain active."
+                                        : "Turn off only if the user is no longer allowed to access the application."}
                                     </p>
                                   </div>
                                   <span
@@ -586,10 +575,10 @@ export default async function SettingsPage(
                               </div>
 
                               <label className="field md:col-span-2">
-                                <span>Template prava</span>
+                                <span>Permission template</span>
                                 <div className="member-template-row">
                                   <select name="template_key" defaultValue="">
-                                    <option value="">Odaberi template</option>
+                                    <option value="">Choose a template</option>
                                     {PERMISSION_TEMPLATE_KEYS.map((key) => (
                                       <option
                                         key={`${member.id}-${key}`}
@@ -605,7 +594,7 @@ export default async function SettingsPage(
                                     value="template"
                                     className="secondary"
                                   >
-                                    Primijeni template
+                                    Apply template
                                   </button>
                                 </div>
                               </label>
@@ -615,15 +604,14 @@ export default async function SettingsPage(
                               <div className="member-permissions-header">
                                 <div>
                                   <p className="member-permissions-title">
-                                    Dozvole po modulu
+                                    Module permissions
                                   </p>
-                                  <p className="member-permissions-description">
-                                    Uključi samo module koje korisnik stvarno
-                                    treba u dnevnom radu.
+                                  <p className="member-permissions-description">Include only modules that the user actually uses
+                                    need in daily work.
                                   </p>
                                 </div>
                                 <span className="member-access-pill">
-                                  {activePermissionKeys.length} aktivno
+                                  {activePermissionKeys.length} active
                                 </span>
                               </div>
 
@@ -660,8 +648,7 @@ export default async function SettingsPage(
                             <div className="member-access-footer">
                               <div className="member-access-active">
                                 {activePermissionKeys.length === 0 ? (
-                                  <span className="member-access-pill">
-                                    Nema aktivnih dozvola
+                                  <span className="member-access-pill">There are no active licenses
                                   </span>
                                 ) : (
                                   activePermissionKeys.map((key) => (
@@ -675,7 +662,7 @@ export default async function SettingsPage(
                                 )}
                               </div>
                               <div className="row">
-                                <CriticalRoleSubmitButton label="Spremi člana" />
+                                <CriticalRoleSubmitButton label="Save member" />
                               </div>
                             </div>
                           </form>
@@ -691,12 +678,10 @@ export default async function SettingsPage(
                             />
                             <div className="member-password-header">
                               <div>
-                                <p className="member-permissions-title">
-                                  Privremena lozinka
+                                <p className="member-permissions-title">Temporary password
                                 </p>
-                                <p className="member-permissions-description">
-                                  Postavi novu privremenu lozinku za prijavu
-                                  korisnika.
+                                <p className="member-permissions-description">Set a new temporary login password
+                                  user.
                                 </p>
                               </div>
                             </div>
@@ -705,11 +690,10 @@ export default async function SettingsPage(
                                 name="password"
                                 type="password"
                                 minLength={8}
-                                placeholder="Nova privremena lozinka"
+                                placeholder="New temporary password"
                                 required
                               />
-                              <button type="submit" className="secondary">
-                                Postavi lozinku
+                              <button type="submit" className="secondary">Set a password
                               </button>
                             </div>
                           </form>
@@ -725,21 +709,20 @@ export default async function SettingsPage(
           <section id="audit-aktivnosti" className="settings-section">
             <article className="card">
               <div className="settings-section-header">
-                <p className="settings-section-kicker">Trag promjena</p>
-                <h2 className="settings-section-title">Audit aktivnosti</h2>
-                <p className="settings-section-description">
-                  Zadnjih 30 promjena u postavkama i upravljanju članovima.
+                <p className="settings-section-kicker">A trail of changes</p>
+                <h2 className="settings-section-title">Audit activities</h2>
+                <p className="settings-section-description">Last 30 changes in settings and member management.
                 </p>
               </div>
               <div className="table-wrap">
                 <table className="app-table min-w-[1100px]">
                   <thead>
                     <tr>
-                      <th>Datum</th>
-                      <th>Korisnik</th>
-                      <th>Entitet</th>
-                      <th>Akcija</th>
-                      <th>Detalji</th>
+                      <th>Date</th>
+                      <th>User</th>
+                      <th>Entity</th>
+                      <th>Action</th>
+                      <th>Details</th>
                     </tr>
                   </thead>
                   <tbody>

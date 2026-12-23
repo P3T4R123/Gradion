@@ -18,7 +18,7 @@ export const MATERIAL_ICON_OPTIONS: Array<{
   emoji: string;
   label: string;
 }> = [
-  { key: "generic", emoji: "📦", label: "Opci materijal" },
+  { key: "generic", emoji: "📦", label: "General material" },
   { key: "brick", emoji: "🧱", label: "Cigla / blok" },
   { key: "concrete", emoji: "🏗️", label: "Beton" },
   { key: "sand", emoji: "🏜️", label: "Pijesak / agregat" },
@@ -28,7 +28,7 @@ export const MATERIAL_ICON_OPTIONS: Array<{
   { key: "paint", emoji: "🎨", label: "Boja / premaz" },
   { key: "pipe", emoji: "🚰", label: "Cijevi" },
   { key: "cable", emoji: "🔌", label: "Kabel" },
-  { key: "roof", emoji: "🏠", label: "Krovni materijal" },
+  { key: "roof", emoji: "🏠", label: "Roofing" },
   { key: "tile", emoji: "🧩", label: "Plocice / obloge" },
   { key: "glass", emoji: "🪟", label: "Staklo" }
 ];
@@ -53,7 +53,7 @@ export function materialIconEmoji(iconKey: string | null | undefined) {
 }
 
 export function materialIconLabel(iconKey: string | null | undefined) {
-  return ICON_MAP.get(normalizeMaterialIconKey(iconKey))?.label ?? "Opci materijal";
+  return ICON_MAP.get(normalizeMaterialIconKey(iconKey))?.label ?? "General material";
 }
 
 export function materialIconOrder(iconKey: string | null | undefined) {

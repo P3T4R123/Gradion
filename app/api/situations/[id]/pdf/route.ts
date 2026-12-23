@@ -101,7 +101,7 @@ export async function GET(
   }
 
   if (!certificate) {
-    return NextResponse.json({ error: "Situacija nije pronađena" }, { status: 404 });
+    return NextResponse.json({ error: "No progress certificate found" }, { status: 404 });
   }
 
   const [{ data: items, error: itemsError }, { data: allSheetItems, error: allSheetItemsError }] =
@@ -164,10 +164,10 @@ export async function GET(
     if (itemType === "category") {
       currentCategoryId = row.id;
       categoryIdByItemId.set(row.id, row.id);
-      const categoryCodePrefix = row.code ? `${row.code} ` : "";
+      const categoryCodePrefix = row.code ? `${row.code}` : "";
       categoryLabelById.set(
         row.id,
-        `${categoryCodePrefix}${row.description ?? "Kategorija"}`.trim()
+        `${categoryCodePrefix}${row.description ?? "Category"}`.trim()
       );
       orderedCategoryIds.push(row.id);
       continue;
@@ -220,7 +220,7 @@ export async function GET(
     const rb = isSubitem
       ? toAsciiText(subLabelRaw.toUpperCase())
       : toAsciiText(codeRaw || String(index + 1));
-    const description = toAsciiText(row.description ?? meta?.description ?? "Stavka");
+    const description = toAsciiText(row.description ?? meta?.description ?? "Item");
     const quantity = Number(current?.executed_quantity ?? 0);
     const unitPrice = Number(current?.unit_price ?? row.unit_price ?? 0);
     const lineTotalCents = situationLineTotalCents(quantity, unitPrice);
@@ -239,7 +239,7 @@ export async function GET(
         meta?.parent_item_id ? toAsciiText(itemMetaById.get(meta.parent_item_id)?.code ?? "") : "",
       parentDescription:
         meta?.parent_item_id
-          ? toAsciiText(itemMetaById.get(meta.parent_item_id)?.description ?? "Stavka")
+          ? toAsciiText(itemMetaById.get(meta.parent_item_id)?.description ?? "Item")
           : "",
       rb,
       description,
@@ -266,7 +266,7 @@ export async function GET(
     if (row.parentItemId && row.parentItemId !== lastParentItemId) {
       rows.push([
         row.parentDisplayCode || "-",
-        row.parentDescription || "Stavka",
+        row.parentDescription || "Item",
         "",
         "",
         "",
@@ -303,11 +303,11 @@ export async function GET(
     if (!nextRow || nextRow.categoryId !== row.categoryId) {
       const categoryLabelRaw =
         row.categoryId === uncategorizedId
-          ? "Nedefinirana kategorija"
-          : categoryLabelById.get(row.categoryId) ?? "Kategorija";
+          ? "Undefined category"
+          : categoryLabelById.get(row.categoryId) ?? "Category";
       rows.push([
         "",
-        `${toAsciiText(categoryLabelRaw).toUpperCase()} UKUPNO:`,
+        ` ${toAsciiText(categoryLabelRaw).toUpperCase()} TOTAL:`,
         "",
         "",
         "",
@@ -326,9 +326,9 @@ export async function GET(
     const amount = (recapByCategoryCents.get(categoryId) ?? 0) / 100;
     const labelRaw =
       categoryId === uncategorizedId
-        ? "Nedefinirana kategorija"
-        : categoryLabelById.get(categoryId) ?? "Kategorija";
-    const label = `${toAsciiText(labelRaw).toUpperCase()} UKUPNO:`;
+        ? "Undefined category"
+        : categoryLabelById.get(categoryId) ?? "Category";
+    const label = ` ${toAsciiText(labelRaw).toUpperCase()} TOTAL:`;
     return [
       label,
       formatMoney(amount, {
@@ -364,7 +364,7 @@ export async function GET(
     ...(recapCategoryRows.length > 0
       ? recapCategoryRows
       : [[
-          "NEMA KATEGORIJA UKUPNO:",
+          "NO CATEGORIES TOTAL:",
           formatMoney(0, {
             format: settings.amount_format,
             currency: settings.default_currency,
@@ -374,7 +374,7 @@ export async function GET(
         ]]),
     ["", ""],
     [
-      `UKUPNO ${rangeLabel}:`,
+      `TOTAL ${rangeLabel} :`,
       formatMoney(recapNet, {
         format: settings.amount_format,
         currency: settings.default_currency,
@@ -407,14 +407,14 @@ export async function GET(
     .map(({ index }) => index);
 
   const pdf = await buildPdfBuffer({
-    title: toAsciiText(`Privremena situacija ${number}`),
+    title: toAsciiText(`Progress certificate ${number}`),
     subtitle: toAsciiText(
-      `${certificate.name} | Projekt: ${(certificate.projects as { name?: string } | null)?.name ?? "-"}`
+      ` ${certificate.name} | Project: ${(certificate.projects as { name?: string } | null)?.name ?? "-"}`
     ),
     lines: [
-      { label: "Broj", value: toAsciiText(number) },
+      { label: "Number", value: toAsciiText(number) },
       {
-        label: "Troskovnik",
+        label: "Bill of quantities",
         value: toAsciiText((certificate.cost_sheets as { name?: string } | null)?.name ?? "-")
       },
       {
@@ -422,7 +422,7 @@ export async function GET(
         value: toAsciiText(`${formatDate(certificate.period_from)} - ${formatDate(certificate.period_to)}`)
       },
       {
-        label: "Naplaceno do sada",
+        label: "Paid so far",
         value: toAsciiText(
           formatMoney(collectedToDate, {
             format: settings.amount_format,
@@ -433,7 +433,7 @@ export async function GET(
         )
       },
       {
-        label: "Za naplatu (neto)",
+        label: "For billing (net)",
         value: toAsciiText(
           formatMoney(toBillNet, {
             format: settings.amount_format,
@@ -446,20 +446,20 @@ export async function GET(
       ...(reverseCharge
         ? [
             {
-              label: "Porez",
-              value: "Prijenos porezne obveze - PDV nije obracunat"
+              label: "Tax",
+              value: "Transfer of tax liability - VAT is not calculated"
             }
           ]
         : [])
     ],
     table: {
       title: "REKAPITULACIJA",
-      headers: ["STAVKA", "IZNOS"],
+      headers: ["ITEM", "AMOUNT"],
       rows:
         recapRows.length > 0
           ? recapRows
           : [[
-              "NEMA KATEGORIJA",
+              "NO CATEGORIES",
               formatMoney(0, {
                 format: settings.amount_format,
                 currency: settings.default_currency,
@@ -473,14 +473,14 @@ export async function GET(
     },
     extraTables: [
       {
-        title: "STAVKE SITUACIJE",
-        headers: ["R.b.", "Opis", "JM", "Kolicina", "Cijena", "Iznos"],
+        title: "Progress certificate ITEMS",
+        headers: ["R.b.", "Description", "JM", "Amount", "Price", "Amount"],
         rows:
           rows.length > 0
             ? rows
             : [[
                 "-",
-                "Nema stavki",
+                "There are no items",
                 "-",
                 formatAmount(0, {
                   format: settings.amount_format,
@@ -504,7 +504,7 @@ export async function GET(
         boldRowIndexes: detailBoldRowIndexes
       }
     ],
-    footerNote: toAsciiText(`Dokument ${number} | Generirano ${formatDate(new Date())}`)
+    footerNote: toAsciiText(`Document ${number} | Generated by ${formatDate(new Date())}`)
   });
 
   await Promise.all([

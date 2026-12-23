@@ -5,7 +5,7 @@ export function createAdminClient() {
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
   if (!url || !serviceRoleKey) {
-    throw new Error("SUPABASE_SERVICE_ROLE_KEY nije postavljen.");
+    throw new Error("SUPABASE_SERVICE_ROLE_KEY is not set.");
   }
 
   return createClient(url, serviceRoleKey, {

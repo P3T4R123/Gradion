@@ -73,13 +73,13 @@ async function parseInput(request: Request, userId: string): Promise<UploadInput
     const pdfSizeBytes = parseMaybeNumber(params.get("pdf_size_bytes"));
 
     if (!projectId || !archiveTitleRaw) {
-      return { error: "Nedostaje projekt ili naziv stare situacije.", projectId };
+      return { error: "Missing project or old progress certificate name.", projectId };
     }
     if (paidToDateNetCents > totalNetCents) {
-      return { error: "Do sada placeno ne moze biti vece od ukupne neto vrijednosti.", projectId };
+      return { error: "The amount paid so far cannot be greater than the total net value.", projectId };
     }
     if (!pdfUrl) {
-      return { error: "Nedostaje link PDF dokumenta nakon uploada.", projectId };
+      return { error: "The PDF document link is missing after upload.", projectId };
     }
     return {
       projectId,
@@ -100,22 +100,22 @@ async function parseInput(request: Request, userId: string): Promise<UploadInput
   const file = formData.get("archive_pdf");
 
   if (!projectId || !archiveTitleRaw) {
-    return { error: "Nedostaje projekt ili naziv stare situacije.", projectId };
+    return { error: "Missing project or old progress certificate name.", projectId };
   }
   if (!(file instanceof File) || file.size <= 0) {
-    return { error: "Odaberi PDF dokument za upload.", projectId };
+    return { error: "Select a PDF document to upload.", projectId };
   }
   if (paidToDateNetCents > totalNetCents) {
-    return { error: "Do sada placeno ne moze biti vece od ukupne neto vrijednosti.", projectId };
+    return { error: "The amount paid so far cannot be greater than the total net value.", projectId };
   }
 
   const lowerName = file.name.toLowerCase();
   const isPdf = lowerName.endsWith(".pdf") || String(file.type ?? "").toLowerCase().includes("pdf");
   if (!isPdf) {
-    return { error: "Dozvoljen je samo PDF format.", projectId };
+    return { error: "Only PDF format is allowed.", projectId };
   }
   if (file.size > 20 * 1024 * 1024) {
-    return { error: "PDF je prevelik. Maksimalno 20MB.", projectId };
+    return { error: "The PDF exceeds the 20 MB limit.", projectId };
   }
 
   const safeName = sanitizeFileName(file.name);
@@ -126,12 +126,12 @@ async function parseInput(request: Request, userId: string): Promise<UploadInput
     .upload(path, file, { cacheControl: "3600", upsert: false });
 
   if (uploadError) {
-    return { error: `Upload nije uspio: ${uploadError.message}`, projectId };
+    return { error: `Upload failed: ${uploadError.message}`, projectId };
   }
 
   const { data: publicData } = supabase.storage.from("receipts").getPublicUrl(path);
   if (!publicData?.publicUrl) {
-    return { error: "Upload je prosao, ali javni link dokumenta nije dostupan.", projectId };
+    return { error: "The upload went through, but the public link of the document is not available.", projectId };
   }
 
   return {
@@ -184,7 +184,7 @@ export async function POST(request: Request) {
       pdfUrl,
       pdfSizeBytes
     } = parsed;
-    const archiveTitle = archiveTitleRaw || "Stara situacija";
+    const archiveTitle = archiveTitleRaw || "Old progress certificate";
 
     const { error: archiveInsertError } = await supabase
       .from("legacy_situation_archives")
@@ -205,7 +205,7 @@ export async function POST(request: Request) {
       return respond(
         request,
         "error",
-        `Spremanje stare situacije nije uspjelo: ${archiveInsertError.message}.`,
+        `Failed to save old progress certificate: ${archiveInsertError.message} .`,
         projectId,
         500
       );
@@ -230,7 +230,7 @@ export async function POST(request: Request) {
     return respond(
       request,
       "success",
-      `Stara situacija "${archiveTitle}" je dodana u arhivu.`,
+      `The old progress certificate " ${archiveTitle} " has been added to the archive.`,
       projectId
     );
   } catch (error) {
@@ -238,8 +238,8 @@ export async function POST(request: Request) {
       request,
       "error",
       error instanceof Error
-        ? `Neuspjelo spremanje stare situacije: ${error.message}`
-        : "Neuspjelo spremanje stare situacije.",
+        ? `Failed to save old progress certificate: ${error.message}`
+        : "Failed to save old progress certificate.",
       "",
       500
     );

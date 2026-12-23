@@ -81,7 +81,7 @@ export async function POST(request: Request) {
 
   if (!costSheetId || items.length === 0) {
     return NextResponse.json(
-      { error: "Nedostaje troskovnik ili stavke za spremanje." },
+      { error: "Missing treasure chest or save items." },
       { status: 400 }
     );
   }
@@ -107,7 +107,7 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     const message =
-      error instanceof Error ? error.message : formatEstimateSaveErrorMessage("Nepoznata greska.");
+      error instanceof Error ? error.message : formatEstimateSaveErrorMessage("Unknown error.");
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

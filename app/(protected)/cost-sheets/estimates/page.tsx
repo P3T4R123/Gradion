@@ -83,8 +83,8 @@ function categoryPrefix(code: string, fallbackOrder: number) {
 }
 
 function categorySummaryLabel(code: string | null, description: string | null, fallbackOrder: number) {
-  const desc = String(description ?? "Kategorija").trim().toUpperCase();
-  return `${categoryPrefix(String(code ?? ""), fallbackOrder)} ${desc} UKUPNO:`;
+  const desc = String(description ?? "Category").trim().toUpperCase();
+  return ` ${categoryPrefix(String(code ?? ""), fallbackOrder)} ${desc} TOTAL:`;
 }
 
 function buildCategoryMap(items: CostSheetItemRow[]) {
@@ -218,7 +218,7 @@ export default async function CostSheetEstimatesPage(
       row.id,
       {
         id: row.id,
-        name: String(row.name ?? "").trim() || "Materijal",
+        name: String(row.name ?? "").trim() || "Material",
         icon: String(row.icon_key ?? "").trim() || "generic",
         unit: String(row.unit ?? "").trim() || "kom",
         unitPrice: Math.max(0, toNumber(row.unit_price)),
@@ -284,7 +284,7 @@ export default async function CostSheetEstimatesPage(
       itemType,
       isLeaf,
       displayCode: displayCode || "-",
-      description: String(row.description ?? "").trim() || "Stavka",
+      description: String(row.description ?? "").trim() || "Item",
       unit: String(row.unit ?? "-"),
       plannedQty,
       unitPrice,
@@ -299,7 +299,7 @@ export default async function CostSheetEstimatesPage(
       predictedMargin,
       note: estimate?.note ?? "",
       categoryKey: categoryId ?? "__uncategorized__",
-      categoryLabel: categoryInfo?.summaryLabel ?? "OSTALO UKUPNO:",
+      categoryLabel: categoryInfo?.summaryLabel ?? "OTHER TOTAL:",
       categoryOrder: categoryInfo?.order ?? 999
     };
   });
@@ -405,23 +405,19 @@ export default async function CostSheetEstimatesPage(
 
       <div className="row-between">
         <div>
-          <h2 className="section-title">Predvideni trosak</h2>
-          <p className="section-subtitle">
-            Auto-izracun troska materijala preko kataloga + trosak radnika po stavkama troskovnika.
+          <h2 className="section-title">Estimated cost</h2>
+          <p className="section-subtitle">Auto-calculation of the cost of materials via the catalog + the cost of workers according to the items of the bill of quantities.
           </p>
         </div>
         <div className="row">
           <Link href={`/cost-sheets/bom?costSheetId=${encodeURIComponent(selectedCostSheetId)}`} className="button secondary">
-            Cjeloviti BOM
+            Complete bill of materials
           </Link>
-          <Link href="/material-prices" className="button secondary">
-            Cijene materijala
+          <Link href="/material-prices" className="button secondary">Material prices
           </Link>
-          <Link href="/cost-sheets" className="button secondary">
-            Natrag na troskovnike
+          <Link href="/cost-sheets" className="button secondary">Back to the spendthrifts
           </Link>
-          <Link href="/cost-sheets/progress" className="button secondary">
-            Nedovrsene stavke
+          <Link href="/cost-sheets/progress" className="button secondary">Incomplete items
           </Link>
         </div>
       </div>
@@ -434,8 +430,7 @@ export default async function CostSheetEstimatesPage(
 
       {materialCatalogError ? (
         <article className="card border border-red-200 bg-red-50">
-          <p className="danger">
-            Katalog materijala nije dostupan ({materialCatalogError.message}). Pokreni DB migraciju:
+          <p className="danger">The material catalog is not available ({materialCatalogError.message}). Start the DB migration:
             <code className="ml-1">20260312_material_price_catalog.sql</code>
           </p>
         </article>
@@ -444,16 +439,15 @@ export default async function CostSheetEstimatesPage(
       <article className="card">
         <div className="space-y-3">
           <div>
-            <h3 className="section-title">Troskovnik</h3>
-            <p className="section-subtitle">
-              Cim otvoris tab, odmah dobijes listu svih troskovnika. Promjena odabira se prikazuje automatski.
+            <h3 className="section-title">Bill of quantities</h3>
+            <p className="section-subtitle">As soon as you open the tab, you immediately get a list of all expenses. The selection change is displayed automatically.
             </p>
           </div>
           {allCostSheets.length > 0 ? (
             <div className="flex flex-wrap items-end gap-3">
               <div className="min-w-[320px] flex-1">
                 <AutoSubmitSelect
-                  label="Troskovnik"
+                  label="Bill of quantities"
                   name="costSheetId"
                   defaultValue={selectedCostSheetId}
                   formClassName="w-full"
@@ -469,21 +463,20 @@ export default async function CostSheetEstimatesPage(
               </Link>
             </div>
           ) : (
-            <p className="small">Nema dostupnih troskovnika.</p>
+            <p className="small">There are no spenders available.</p>
           )}
         </div>
       </article>
 
       {!selectedCostSheet ? (
         <article className="card">
-          <p className="small">Nema troskovnika za prikaz. Prvo izradi barem jedan troskovnik.</p>
+          <p className="small">There are no expense accounts to display. First, create at least one expense report.</p>
         </article>
       ) : null}
 
       {selectedCostSheet && estimatesTableError ? (
         <article className="card border border-red-200 bg-red-50">
-          <p className="danger">
-            Tablica predvidenih troskova nije dostupna ({estimatesTableError}). Pokreni DB migracije:
+          <p className="danger">The table of estimated costs is not available ({estimatesTableError}). Start DB migrations:
             <code className="ml-1">20260312_cost_sheet_item_estimates.sql</code>
             <code className="ml-1">20260312_material_price_catalog.sql</code>
           </p>
@@ -494,24 +487,24 @@ export default async function CostSheetEstimatesPage(
         <>
           <div className="stat-grid">
             <article className="stat-card">
-              <p className="stat-label">Planirani prihod (BoQ)</p>
+              <p className="stat-label">Budgeted Revenue (BoQ)</p>
               <p className="stat-value">{money(plannedTotal)}</p>
-              <p className="stat-meta">Kolicina x jed. cijena iz troskovnika</p>
+              <p className="stat-meta">Quantity x units. price from the cost book</p>
             </article>
             <article className="stat-card">
-              <p className="stat-label">Predvideni trosak materijala</p>
+              <p className="stat-label">Estimated cost of materials</p>
               <p className="stat-value">{money(materialTotal)}</p>
-              <p className="stat-meta">{`Povezano materijalima: ${linkedRowsCount} stavki`}</p>
+              <p className="stat-meta">{`Related materials: ${linkedRowsCount} items`}</p>
             </article>
             <article className="stat-card">
-              <p className="stat-label">Predvideni trosak radnika</p>
+              <p className="stat-label">Estimated cost of workers</p>
               <p className="stat-value">{money(laborTotal)}</p>
-              <p className="stat-meta">Rucni unos po stavkama</p>
+              <p className="stat-meta">Manual entry by item</p>
             </article>
             <article className="stat-card">
-              <p className="stat-label">Predvidena marza</p>
+              <p className="stat-label">Estimated margin</p>
               <p className="stat-value">{money(predictedMarginTotal)}</p>
-              <p className="stat-meta">{`Ukupni predv. trosak: ${money(predictedCostTotal)}`}</p>
+              <p className="stat-meta">{`Total prev. expense: ${money(predictedCostTotal)}`}</p>
             </article>
           </div>
 
@@ -520,7 +513,7 @@ export default async function CostSheetEstimatesPage(
             <input type="hidden" name="cost_sheet_id" value={selectedCostSheet.id} />
             <div className="row-between">
               <div>
-                <h3 className="section-title">Unos po stavkama</h3>
+                <h3 className="section-title">Entry by item</h3>
               </div>
               <div className="row items-center gap-2">
                 <a
@@ -535,7 +528,7 @@ export default async function CostSheetEstimatesPage(
                 >
                   Export CSV
                 </a>
-                <button type="submit">Spremi predvidene troskove</button>
+                <button type="submit">Save estimated costs</button>
               </div>
             </div>
             <CostSheetEstimatesTable
@@ -544,7 +537,7 @@ export default async function CostSheetEstimatesPage(
               rows={rows}
               materialCatalog={materialCatalog.map((material) => ({
                 id: material.id,
-                name: String(material.name ?? "").trim() || "Materijal",
+                name: String(material.name ?? "").trim() || "Material",
                 icon: String(material.icon_key ?? "").trim() || "generic",
                 unit: String(material.unit ?? "").trim() || "kom",
                 unitPrice: Math.max(0, toNumber(material.unit_price)),
@@ -558,9 +551,8 @@ export default async function CostSheetEstimatesPage(
           <article className="card overflow-hidden">
             <div className="row-between">
               <div>
-                <h3 className="section-title">Rekapitulacija po kategorijama</h3>
-                <p className="section-subtitle">
-                  Predvideni troskovi i marza razvrstano po kategorijama troskovnika.
+                <h3 className="section-title">Totals by category</h3>
+                <p className="section-subtitle">Estimated costs and margin classified by bill of quantities categories.
                 </p>
               </div>
             </div>
@@ -568,12 +560,12 @@ export default async function CostSheetEstimatesPage(
               <table className="app-table min-w-[1200px]">
                 <thead>
                   <tr>
-                    <th>Kategorija</th>
-                    <th className="text-right">Plan prihod</th>
-                    <th className="text-right">Predv. mat.</th>
-                    <th className="text-right">Predv. rad</th>
-                    <th className="text-right">Ukupni predv. trosak</th>
-                    <th className="text-right">Predv. marza</th>
+                    <th>Category</th>
+                    <th className="text-right">Income plan</th>
+                    <th className="text-right">Estimated materials</th>
+                    <th className="text-right">Estimated labor</th>
+                    <th className="text-right">Total prev. charge</th>
+                    <th className="text-right">Prev. margin</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -594,7 +586,7 @@ export default async function CostSheetEstimatesPage(
                 {categoryTotals.length > 0 ? (
                   <tfoot>
                     <tr className="bg-slate-100">
-                      <td className="px-4 py-3 text-sm font-semibold text-slate-900">UKUPNO</td>
+                      <td className="px-4 py-3 text-sm font-semibold text-slate-900">TOTAL</td>
                       <td className="px-4 py-3 text-right text-sm font-semibold text-slate-900">
                         {money(plannedTotal)}
                       </td>
@@ -625,24 +617,23 @@ export default async function CostSheetEstimatesPage(
             <div className="row-between">
               <div>
                 <h3 className="section-title">BOM (Bill of Materials)</h3>
-                <p className="section-subtitle">
-                  Ukupna potrebna kolicina i trosak razvrstano po materijalima.
+                <p className="section-subtitle">Total required quantity and cost classified by materials.
                 </p>
               </div>
-              <p className="small">{`Povezane stavke: ${linkedRowsCount} | Nepovezane: ${manualRowsCount}`}</p>
+              <p className="small">{`Related Items: ${linkedRowsCount} | Unaffiliated: ${manualRowsCount}`}</p>
             </div>
             <div className="table-wrap">
               <table className="app-table min-w-[1050px]">
                 <thead>
                   <tr>
-                    <th>Materijal</th>
-                    <th>JM</th>
-                    <th className="text-right">Ukupna kolicina</th>
-                    <th className="text-right">Cijena/JM</th>
-                    <th className="text-right">Ukupni trosak</th>
-                    <th>Omjer</th>
-                    <th className="text-right">Procjena komada</th>
-                    <th className="text-right">Koristeno u stavki</th>
+                    <th>Material</th>
+                    <th>Unit</th>
+                    <th className="text-right">Total quantity</th>
+                    <th className="text-right">Price/JM</th>
+                    <th className="text-right">Total cost</th>
+                    <th>Ratio</th>
+                    <th className="text-right">Estimated quantity</th>
+                    <th className="text-right">Used in items</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -665,18 +656,18 @@ export default async function CostSheetEstimatesPage(
                   {bomRows.length === 0 ? (
                     <EmptyTableStateRow
                       colSpan={8}
-                      message="Nema povezanih materijala. Odaberi materijal u stavkama i spremi."
+                      message="There are no related materials. Select the material in the items and save."
                     />
                   ) : null}
                 </tbody>
               </table>
             </div>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
-              <p className="small">{`BOM materijal ukupno: ${money(bomCostTotal)}`}</p>
+              <p className="small">{`BOM material total: ${money(bomCostTotal)}`}</p>
               <p className="small">
                 {manualRowsCount > 0
-                  ? "Dio stavki nema povezan materijal, pa njihov trosak materijala nije u BOM grupiranju."
-                  : "Sve stavke materijala su povezane kroz katalog."}
+                  ? "Some of the items do not have an associated material, so their material cost is not in the BOM grouping."
+                  : "All material items are linked through the catalog."}
               </p>
             </div>
           </article>

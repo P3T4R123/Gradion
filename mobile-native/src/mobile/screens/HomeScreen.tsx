@@ -50,49 +50,48 @@ export function HomeScreen({
     <View style={styles.container}>
       <ScreenHeader
         title="Gradion"
-        rightAction={<Pill label="Odjava" onPress={onSignOut} />}
+        rightAction={<Pill label="Sign out" onPress={onSignOut} />}
       />
 
       <SectionCard>
         <View style={styles.wipHeader}>
           <View style={styles.wipRing}>
             <Text style={styles.wipPercent}>{pct(financials.executionPct)}</Text>
-            <Text style={styles.wipRingLabel}>izvedeno</Text>
+            <Text style={styles.wipRingLabel}>performed</Text>
           </View>
           <View style={styles.wipCopy}>
-            <Text style={styles.wipTitle}>Izvedeno / preostalo za naplatu</Text>
+            <Text style={styles.wipTitle}>Completed work and remaining contract value</Text>
             <Text style={styles.wipAmount}>{formatCurrency(financials.executedNet)}</Text>
-            <Text style={styles.wipMeta}>
-              Preostalo {formatCurrency(financials.remainingToBill)} · fakturirano {pct(financials.billedPct)}
+            <Text style={styles.wipMeta}>Remaining {formatCurrency(financials.remainingToBill)} · fakturirano {pct(financials.billedPct)}
             </Text>
           </View>
         </View>
         <ProgressBar value={financials.executionPct} />
         <View style={styles.splitMetrics}>
-          <StatCard label="Plan ukupno" value={formatCurrency(financials.plan)} meta="ugovori + dodaci" />
-          <StatCard label="Fakturirano" value={formatCurrency(financials.invoiced)} meta={pct(financials.billedPct)} />
+          <StatCard label="Plan in total" value={formatCurrency(financials.plan)} meta="contracts and change orders" />
+          <StatCard label="Invoiced" value={formatCurrency(financials.invoiced)} meta={pct(financials.billedPct)} />
         </View>
       </SectionCard>
 
       <View style={styles.stats}>
-        <StatCard label="Zadnji troškovi" value={formatCurrency(recentExpenses)} tone="accent" />
-        <StatCard label="Sati" value={`${loggedHours.toFixed(1)} h`} meta="zadnji unosi" />
-        <StatCard label="Radnici mj." value={formatCurrency(monthlyLaborNet)} meta="neto 160 h" />
+        <StatCard label="Last expenses" value={formatCurrency(recentExpenses)} tone="accent" />
+        <StatCard label="Hours" value={`${loggedHours.toFixed(1)} h`} meta="Recent entries" />
+        <StatCard label="Workers m.a." value={formatCurrency(monthlyLaborNet)} meta="net 160 h" />
       </View>
 
       <SectionCard>
         <Pressable style={styles.collapsibleHeader} onPress={() => setTodosOpen((open) => !open)} accessibilityRole="button" accessibilityState={{ expanded: todosOpen }}>
-          <Text style={styles.collapsibleTitle}>Nedovršene stavke</Text>
-          <Text style={styles.collapsibleToggle}>{todosOpen ? "Sakrij" : "Otvori"}</Text>
+          <Text style={styles.collapsibleTitle}>Unfinished items</Text>
+          <Text style={styles.collapsibleToggle}>{todosOpen ? "Hide" : "Open it"}</Text>
         </Pressable>
         {todosOpen ? <>
         <View style={styles.todoSummary}>
           <Text style={styles.todoCount}>
-            {unfinishedItems.length} {unfinishedItems.length === 1 ? 'stavka' : 'stavki'}
+            {unfinishedItems.length} {unfinishedItems.length === 1 ? "item" : "items"}
           </Text>
           {hiddenUnfinishedCount > 0 ? (
             <Pill
-              label={`Vrati skrivene (${hiddenUnfinishedCount})`}
+              label={`Return hidden ( ${hiddenUnfinishedCount} )`}
               onPress={onRestoreUnfinishedItems}
             />
           ) : null}
@@ -100,11 +99,11 @@ export function HomeScreen({
 
         {unfinishedItems.length === 0 ? (
           <EmptyState
-            title='Nema nedovršenih stavki'
+            title="There are no unfinished items"
             subtitle={
               hiddenUnfinishedCount > 0
-                ? 'Sve preostale stavke su skrivene. Možeš ih vratiti gumbom iznad.'
-                : 'Kad u troškovniku ostane neizvedena količina, pojavit će se ovdje.'
+                ? "All remaining items are hidden. You can return them with the button above."
+                : "When there is an unexecuted quantity in the bill of quantities, it will appear here."
             }
           />
         ) : (
@@ -118,13 +117,13 @@ export function HomeScreen({
                     {item.project_name} · {item.sheet_name}
                   </Text>
                   <Text style={styles.todoMeta}>
-                    {item.display_code} · preostalo {item.remaining_quantity.toLocaleString('hr-HR')} {item.unit}
+                    {item.display_code}· remaining {item.remaining_quantity.toLocaleString('en-GB')} {item.unit}
                     {item.remaining_amount > 0 ? ` · ${formatCurrency(item.remaining_amount)}` : ''}
                   </Text>
                 </View>
                 <Pressable
                   accessibilityRole='button'
-                  accessibilityLabel={`Sakrij nedovršenu stavku ${item.description}`}
+                  accessibilityLabel={`Hide unfinished item ${item.description}`}
                   hitSlop={10}
                   style={({ pressed }) => [styles.todoDismiss, pressed ? styles.todoDismissPressed : null]}
                   onPress={() => onDismissUnfinishedItem(item.id)}
@@ -139,15 +138,15 @@ export function HomeScreen({
         </> : null}
       </SectionCard>
 
-      <SectionCard title="Zadnji troškovi">
+      <SectionCard title="Last expenses">
         {expenses.length === 0 ? (
-          <EmptyState title="Još nema troškova" subtitle="Prvi mobilni unos će se pojaviti ovdje." />
+          <EmptyState title="No costs yet" subtitle="The first mobile entry will appear here." />
         ) : (
           <View style={styles.list}>
             {expenses.slice(0, 5).map((expense) => (
               <View key={expense.id} style={styles.listRow}>
                 <View style={styles.listMeta}>
-                  <Text style={styles.listTitle}>{expense.projects?.name ?? "Režijski trošak"}</Text>
+                  <Text style={styles.listTitle}>{expense.projects?.name ?? "Overhead cost"}</Text>
                   <Text style={styles.listSubtitle}>
                     {expense.category} · {formatDateLong(expense.date)}
                   </Text>

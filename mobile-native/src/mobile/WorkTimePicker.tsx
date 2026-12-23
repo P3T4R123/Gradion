@@ -76,26 +76,26 @@ export function WorkTimePicker({ start, end, disabled, onChange }: { start: stri
   function show(part: "start" | "end") { setDraft({ start, end }); setTarget(part); setOpen(true); }
 
   return <View style={styles.range}>
-    <Text style={styles.fieldLabel}>Radno vrijeme</Text>
+    <Text style={styles.fieldLabel}>Working hours</Text>
     <View style={styles.fields}>
-      {(["start", "end"] as const).map((part) => <Pressable key={part} accessibilityRole="button" accessibilityLabel={`${part === "start" ? "Početak rada" : "Kraj rada"}: ${part === "start" ? start : end}`} disabled={disabled} onPress={() => show(part)} style={styles.timeField}>
-        <View style={styles.labelRow}><View style={[styles.dot, part === "end" ? styles.endDot : null]} /><Text style={styles.mutedLabel}>{part === "start" ? "Početak rada" : "Kraj rada"}</Text></View>
+      {(["start", "end"] as const).map((part) => <Pressable key={part} accessibilityRole="button" accessibilityLabel={`${part === "start" ? "Start of work" : "End of work"}: ${part === "start" ? start : end}`} disabled={disabled} onPress={() => show(part)} style={styles.timeField}>
+        <View style={styles.labelRow}><View style={[styles.dot, part === "end" ? styles.endDot : null]} /><Text style={styles.mutedLabel}>{part === "start" ? "Start of work" : "End of work"}</Text></View>
         <Text style={styles.timeValue}>{part === "start" ? start : end}</Text>
       </Pressable>)}
     </View>
-    <View style={styles.summary}><Text style={styles.mutedLabel}>Ukupno rada{duration?.overnight ? " · sljedeći dan" : ""}</Text><Text style={styles.total}>{duration ? formatWorkDuration(duration.minutes) : "Odaberi kraj"}</Text></View>
+    <View style={styles.summary}><Text style={styles.mutedLabel}>Total work{duration?.overnight ? " · the next day" : ""}</Text><Text style={styles.total}>{duration ? formatWorkDuration(duration.minutes) : "Choose an ending"}</Text></View>
     {open ? <Modal visible transparent animationType="slide" onRequestClose={() => setOpen(false)}>
       <View style={styles.overlay}>
-        <Pressable style={StyleSheet.absoluteFill} accessibilityRole="button" accessibilityLabel="Zatvori birač vremena" onPress={() => setOpen(false)} />
+        <Pressable style={StyleSheet.absoluteFill} accessibilityRole="button" accessibilityLabel="Close the time picker" onPress={() => setOpen(false)} />
         <SafeAreaView style={styles.sheet} accessibilityViewIsModal>
           <ScrollView bounces={false} contentContainerStyle={styles.sheetContent}>
             <View style={styles.handle} />
-            <View style={styles.header}><View><Text style={styles.eyebrow}>RADNO VRIJEME · 24 H</Text><Text style={styles.title}>Odaberi vrijeme</Text></View><Pressable accessibilityRole="button" accessibilityLabel="Zatvori birač vremena" style={styles.close} onPress={() => setOpen(false)}><Text style={styles.closeText}>×</Text></Pressable></View>
-            <View style={styles.fields}>{(["start", "end"] as const).map((part) => <Pressable key={part} accessibilityRole="button" accessibilityState={{ selected: target === part }} onPress={() => setTarget(part)} style={[styles.tab, target === part ? styles.activeTab : null]}><Text style={styles.mutedLabel}>{part === "start" ? "Početak rada" : "Kraj rada"}</Text><Text style={styles.tabTime}>{draft[part]}</Text></Pressable>)}</View>
-            <View key={target} style={styles.wheels}><Wheel label="Sat" value={hour} count={24} onChange={(next) => update(`${pad(next)}:${pad(minute)}`)} /><Text style={styles.colon}>:</Text><Wheel label="Minuta" value={minute} count={60} onChange={(next) => update(`${pad(hour)}:${pad(next)}`)} /></View>
+            <View style={styles.header}><View><Text style={styles.eyebrow}>WORKING HOURS · 24 H</Text><Text style={styles.title}>Choose a time</Text></View><Pressable accessibilityRole="button" accessibilityLabel="Close the time picker" style={styles.close} onPress={() => setOpen(false)}><Text style={styles.closeText}>×</Text></Pressable></View>
+            <View style={styles.fields}>{(["start", "end"] as const).map((part) => <Pressable key={part} accessibilityRole="button" accessibilityState={{ selected: target === part }} onPress={() => setTarget(part)} style={[styles.tab, target === part ? styles.activeTab : null]}><Text style={styles.mutedLabel}>{part === "start" ? "Start of work" : "End of work"}</Text><Text style={styles.tabTime}>{draft[part]}</Text></Pressable>)}</View>
+            <View key={target} style={styles.wheels}><Wheel label="Hour" value={hour} count={24} onChange={(next) => update(`${pad(next)}:${pad(minute)}`)} /><Text style={styles.colon}>:</Text><Wheel label="Minute" value={minute} count={60} onChange={(next) => update(`${pad(hour)}:${pad(next)}`)} /></View>
             <View style={styles.shortcuts}>{[0, 15, 30, 45].map((next) => <Pressable key={next} accessibilityRole="button" accessibilityLabel={`${next} minuta`} accessibilityState={{ selected: minute === next }} style={[styles.shortcut, minute === next ? styles.activeTab : null]} onPress={() => update(`${pad(hour)}:${pad(next)}`)}><Text style={styles.shortcutText}>{pad(next)}</Text></Pressable>)}</View>
-            <View style={styles.duration}><Text style={styles.total}>{draftDuration ? formatWorkDuration(draftDuration.minutes) : "Početak i kraj moraju biti različiti"}</Text>{draftDuration?.overnight ? <Text style={styles.overnight}>Kraj sljedeći dan</Text> : null}</View>
-            <PrimaryButton label="Potvrdi vrijeme" disabled={!draftDuration} onPress={() => { onChange(draft); setOpen(false); }} />
+            <View style={styles.duration}><Text style={styles.total}>{draftDuration ? formatWorkDuration(draftDuration.minutes) : "The beginning and the end must be different"}</Text>{draftDuration?.overnight ? <Text style={styles.overnight}>End next day</Text> : null}</View>
+            <PrimaryButton label="Confirm time" disabled={!draftDuration} onPress={() => { onChange(draft); setOpen(false); }} />
           </ScrollView>
         </SafeAreaView>
       </View>

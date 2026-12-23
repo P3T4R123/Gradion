@@ -23,6 +23,8 @@ function sanitizeFileName(value: string) {
   return value.replace(/[^a-zA-Z0-9._-]/g, "_");
 }
 
+const FINAL_CERTIFICATE_NAME = "Final progress certificate";
+
 function nextSituationName(existingNames: string[]) {
   let maxOrder = 0;
   for (const rawName of existingNames) {
@@ -46,7 +48,7 @@ export async function createProgressCertificate(formData: FormData) {
   const collected_to_date_cents_input = parseAmountToCents(formData.get("collected_to_date"));
 
   if (!project_id || !cost_sheet_id) {
-    redirect("/situations?error=Nedostaje+projekt+ili+tro%C5%A1kovnik.");
+    redirect("/situations?error=Select+a+project+and+a+bill+of+quantities.");
   }
 
   const { data: costSheet, error: costSheetError } = await supabase
@@ -58,14 +60,14 @@ export async function createProgressCertificate(formData: FormData) {
   if (costSheetError || !costSheet) {
     redirect(
       `/situations?error=${encodeURIComponent(
-        `Odabrani troškovnik nije pronađen: ${costSheetError?.message ?? "Unknown error"}`
+        `The selected bill of quantities was not found: ${costSheetError?.message ?? "Unknown error"}`
       )}`
     );
   }
 
   if (costSheet.project_id !== project_id) {
     redirect(
-      "/situations?error=Odabrani+tro%C5%A1kovnik+ne+pripada+odabranom+projektu."
+      "/situations?error=The+bill+of+quantities+does+not+belong+to+the+selected+project."
     );
   }
 
@@ -87,15 +89,15 @@ export async function createProgressCertificate(formData: FormData) {
 
   const existingNames = (existingCertificates ?? []).map((row) => String(row.name ?? "").trim());
   const hasFinalSituation = existingNames.some(
-    (existingName) => existingName.toLowerCase() === "okončana situacija"
+    (existingName) => ["okončana situacija", FINAL_CERTIFICATE_NAME.toLowerCase()].includes(existingName.toLowerCase())
   );
   const name =
     situation_kind === "final"
-      ? "Okončana situacija"
+      ? FINAL_CERTIFICATE_NAME
       : nextSituationName(existingNames);
 
   if (situation_kind === "final" && hasFinalSituation) {
-    redirect("/situations?error=Okon%C4%8Dana+situacija+ve%C4%87+postoji+za+ovaj+projekt+i+tro%C5%A1kovnik.");
+    redirect("/situations?error=A+final+progress+certificate+already+exists+for+this+bill+of+quantities.");
   }
 
   let previousItems: Array<{
@@ -158,7 +160,7 @@ export async function createProgressCertificate(formData: FormData) {
   if (createError || !created) {
     redirect(
       `/situations?error=${encodeURIComponent(
-        `Neuspjelo kreiranje situacije: ${createError?.message ?? "Unknown error"}`
+        `Failed to create progress certificate: ${createError?.message ?? "Unknown error"}`
       )}`
     );
   }
@@ -174,9 +176,7 @@ export async function createProgressCertificate(formData: FormData) {
     } catch (error) {
       redirect(
         `/situations?error=${encodeURIComponent(
-          `Situacija je kreirana, ali Naplaceno do sada nije spremljeno: ${
-            error instanceof Error ? error.message : "Unknown error"
-          }`
+          `The progress certificate has been created, but the Charged has not been saved yet: ${error instanceof Error ? error.message : "Unknown error"}`
         )}`
       );
     }
@@ -210,7 +210,7 @@ export async function createProgressCertificate(formData: FormData) {
       copied_from_previous: previous?.id ?? null
     }
   });
-  await setSuccessToast("Situacija je spremljena.");
+  await setSuccessToast("The progress certificate is saved.");
   redirect(`/situations/${created.id}`);
 }
 
@@ -234,7 +234,7 @@ export async function deleteProgressCertificate(formData: FormData) {
     action: "delete",
     payload: { name: certificate?.name ?? null, project_id: certificate?.project_id ?? null }
   });
-  await setSuccessToast("Situacija je obrisana.");
+  await setSuccessToast("The progress certificate has been deleted.");
   revalidatePath("/situations");
   revalidatePath("/projects");
 }
@@ -263,7 +263,7 @@ export async function addSituationComment(formData: FormData) {
     payload: { has_attachment: !!attachmentUrl }
   });
 
-  await setSuccessToast("Komentar na situaciji je spremljen.");
+  await setSuccessToast("The comment on the progress certificate has been saved.");
   revalidatePath(`/situations/${certificateId}`);
 }
 
@@ -286,23 +286,23 @@ export async function createLegacySituationArchive(formData: FormData) {
   };
 
   if (!projectId || !archiveTitleRaw) {
-    redirectWith("error", "Nedostaje projekt ili naziv stare situacije.");
+    redirectWith("error", "Missing project or old progress certificate name.");
   }
   if (!(file instanceof File) || file.size <= 0) {
-    redirectWith("error", "Odaberi PDF dokument za upload.");
+    redirectWith("error", "Select a PDF document to upload.");
   }
   const pdfFile = file as File;
   if (paidToDateNetCents > totalNetCents) {
-    redirectWith("error", "Do sada placeno ne moze biti vece od ukupne neto vrijednosti.");
+    redirectWith("error", "The amount paid so far cannot be greater than the total net value.");
   }
 
   const lowerName = pdfFile.name.toLowerCase();
   const isPdf = lowerName.endsWith(".pdf") || String(pdfFile.type ?? "").toLowerCase().includes("pdf");
   if (!isPdf) {
-    redirectWith("error", "Dozvoljen je samo PDF format.");
+    redirectWith("error", "Only PDF format is allowed.");
   }
   if (pdfFile.size > 20 * 1024 * 1024) {
-    redirectWith("error", "PDF je prevelik. Maksimalno 20MB.");
+    redirectWith("error", "The PDF exceeds the 20 MB limit.");
   }
 
   const safeName = sanitizeFileName(pdfFile.name);
@@ -312,12 +312,12 @@ export async function createLegacySituationArchive(formData: FormData) {
     .upload(path, pdfFile, { cacheControl: "3600", upsert: false });
 
   if (uploadError) {
-    redirectWith("error", `Upload nije uspio: ${uploadError.message}`);
+    redirectWith("error", `Upload failed: ${uploadError.message}`);
   }
 
   const { data } = supabase.storage.from("receipts").getPublicUrl(path);
   const fallbackTitle = safeName.replace(/\.pdf$/i, "").trim();
-  const archiveTitle = archiveTitleRaw || fallbackTitle || "Stara situacija";
+  const archiveTitle = archiveTitleRaw || fallbackTitle || "Old progress certificate";
 
   const { error: archiveInsertError } = await supabase.from("legacy_situation_archives").insert({
     project_id: projectId,
@@ -330,7 +330,7 @@ export async function createLegacySituationArchive(formData: FormData) {
   if (archiveInsertError) {
     redirectWith(
       "error",
-      `Spremanje stare situacije nije uspjelo: ${archiveInsertError.message}. Ako spominje tablicu, pokreni DB migracije.`
+      `Failed to save old progress certificate: ${archiveInsertError.message} . If it mentions a table, run DB migrations.`
     );
   }
 
@@ -348,9 +348,9 @@ export async function createLegacySituationArchive(formData: FormData) {
     }
   });
 
-  await setSuccessToast("Stara situacija je dodana u arhivu.");
+  await setSuccessToast("The old progress certificate has been added to the archive.");
   revalidatePath("/situations");
-  redirectWith("success", `Stara situacija "${archiveTitle}" je dodana u arhivu.`);
+  redirectWith("success", `The old progress certificate " ${archiveTitle} " has been added to the archive.`);
 }
 
 export async function toggleLegacySituationPaid(formData: FormData) {
@@ -364,7 +364,7 @@ export async function toggleLegacySituationPaid(formData: FormData) {
   const nextPaid = String(formData.get("paid") ?? "0") === "1";
 
   if (!sourceId) {
-    redirect(`/situations?error=${encodeURIComponent("Nedostaje identifikator stare situacije.")}`);
+    redirect(`/situations?error=${encodeURIComponent("The identifier of the old progress certificate is missing.")}`);
   }
 
   if (source === "table") {
@@ -377,7 +377,7 @@ export async function toggleLegacySituationPaid(formData: FormData) {
     if (updateError && !isLegacySchemaError(updateError.message)) {
       redirect(
         `/situations?error=${encodeURIComponent(
-          `Neuspjelo spremanje statusa plaćanja: ${updateError.message}`
+          `Failed to save payment status: ${updateError.message}`
         )}${projectId ? `&projectId=${projectId}` : ""}`
       );
     }
@@ -398,7 +398,7 @@ export async function toggleLegacySituationPaid(formData: FormData) {
     }
   });
 
-  await setSuccessToast(nextPaid ? "Stara situacija označena je kao plaćena." : "Stara situacija vraćena je na neplaćeno.");
+  await setSuccessToast(nextPaid ? "The old progress certificate is marked as paid." : "The old progress certificate was returned to unpaid.");
   revalidatePath("/situations");
   revalidatePath("/dashboard");
   if (projectId) {
@@ -406,6 +406,6 @@ export async function toggleLegacySituationPaid(formData: FormData) {
   }
   redirect(`/situations?${new URLSearchParams({
     ...(projectId ? { projectId } : {}),
-    success: nextPaid ? "Stara situacija je označena kao plaćena." : "Status plaćanja je uklonjen."
+    success: nextPaid ? "The old progress certificate is marked as paid." : "The payment status has been removed."
   }).toString()}`);
 }

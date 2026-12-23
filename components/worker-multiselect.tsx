@@ -12,7 +12,7 @@ export function WorkerMultiSelect({ workers }: { workers: Worker[] }) {
   return (
     <div className="grid gap-2">
       <input type="hidden" name="worker_ids" value={serialized} />
-      <span className="text-sm font-medium text-slate-700">Radnici</span>
+      <span className="text-sm font-medium text-slate-700">Workers</span>
       <div className="flex flex-wrap gap-2">
         {workers.map((worker) => {
           const checked = selected.includes(worker.id);

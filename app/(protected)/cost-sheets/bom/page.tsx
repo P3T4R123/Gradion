@@ -26,8 +26,8 @@ type ItemRow = {
 };
 
 const statusLabel: Record<string, string> = {
-  priced: "Cijena upisana",
-  needs_quantity: "Potvrditi količinu",
+  priced: "Price entered",
+  needs_quantity: "Confirm quantity",
   needs_product: "Odabrati proizvod",
   reuse: "Ponovna uporaba",
   service: "Usluga"
@@ -86,50 +86,48 @@ export default async function CostSheetBomPage(
       <CostSheetsModuleTabs />
       <div className="row-between">
         <div>
-          <h1 className="section-title">Popis materijala (BOM)</h1>
+          <h1 className="section-title">Bill of Materials (BOM)</h1>
           <p className="section-subtitle">
-            {selected?.name ?? "Odaberi troškovnik"} · više materijala po obračunskoj stavci
+            {selected?.name ?? "Select the bill of quantities"}· more materials per billing item
           </p>
         </div>
         <Link
           href={`/cost-sheets/estimates?costSheetId=${encodeURIComponent(sheetId)}&projectId=${encodeURIComponent(selected?.project_id ?? "")}`}
           className="button secondary"
-        >
-          Predviđeni trošak
+        >Estimated cost
         </Link>
       </div>
 
-      {bomError ? <p className="text-red-700">BOM nije dostupan: {bomError.message}</p> : null}
+      {bomError ? <p className="text-red-700">BOM is not available: {bomError.message}</p> : null}
       {!bomError && rows.length === 0 ? (
-        <p>Za ovaj troškovnik još nema zasebnog popisa materijala.</p>
+        <p>There is no separate list of materials for this bill of materials yet.</p>
       ) : null}
 
       {rows.length > 0 ? (
         <>
           <div className="card space-y-2">
             <p>
-              <strong>{rows.length}</strong> materijalnih redaka · <strong>{priced.length}</strong> potvrđenih · <strong>{open}</strong> čeka potvrdu proizvoda ili količine
+              <strong>{rows.length}</strong> material rows · <strong>{priced.length}</strong>confirmed · <strong>{open}</strong>awaiting product or quantity confirmation
             </p>
-            <p>
-              Zbroj upisanih cijena, uključujući privremene odabire: <strong>{formatMoney(amountCents / 100)}</strong>. Ovo nije ukupan trošak nabave dok otvoreni redci ne budu razriješeni.
+            <p>Sum of entered prices, including temporary selections: <strong>{formatMoney(amountCents / 100)}</strong>. Resolve all open items before using this as the procurement total.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Link href={filterHref("open")} className="button secondary">Otvoreno ({open})</Link>
-            <Link href={filterHref("priced")} className="button secondary">Potvrđeno ({priced.length})</Link>
-            <Link href={filterHref("all")} className="button secondary">Sve ({rows.length})</Link>
+            <Link href={filterHref("open")} className="button secondary">Open ({open})</Link>
+            <Link href={filterHref("priced")} className="button secondary">Confirmed ({priced.length})</Link>
+            <Link href={filterHref("all")} className="button secondary">All ({rows.length})</Link>
           </div>
           <div className="overflow-x-auto rounded-xl border border-slate-200">
             <table className="w-full min-w-[980px] text-sm">
               <thead className="bg-slate-50 text-left">
                 <tr>
-                  <th className="p-3">Stavka</th>
-                  <th className="p-3">Materijal</th>
-                  <th className="p-3">Količina</th>
-                  <th className="p-3">Jed. cijena</th>
-                  <th className="p-3">Trošak</th>
+                  <th className="p-3">Item</th>
+                  <th className="p-3">Material</th>
+                  <th className="p-3">Amount</th>
+                  <th className="p-3">Eat. price</th>
+                  <th className="p-3">Expense</th>
                   <th className="p-3">Status</th>
-                  <th className="p-3">Napomena</th>
+                  <th className="p-3">Remark</th>
                 </tr>
               </thead>
               <tbody>
@@ -146,7 +144,7 @@ export default async function CostSheetBomPage(
                       )}
                     </td>
                     <td className="p-3 whitespace-nowrap">
-                      {row.quantity === null ? "—" : Number(row.quantity).toLocaleString("hr-HR", { maximumFractionDigits: 3 })}{" "}
+                      {row.quantity === null ? "—" : Number(row.quantity).toLocaleString("en-GB", { maximumFractionDigits: 3 })}{" "}
                       {row.unit ?? ""}
                     </td>
                     <td className="p-3 whitespace-nowrap">

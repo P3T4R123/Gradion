@@ -72,7 +72,7 @@ function resolveTimeRange(input: IncomingTimeRange | null | undefined): TimeRang
     from,
     to: today,
     days,
-    label: `Zadnjih ${days} dana`
+    label: `In the last ${days} days`
   };
 }
 
@@ -182,13 +182,13 @@ export async function POST(request: Request) {
   const tablesUsed = ["projects", "income", "expenses"];
 
   if (workLogsRes.error) {
-    dataGaps.push("Nema dostupnih work_logs podataka za obračun troška rada.");
+    dataGaps.push("There is no work_logs data available for labor costing.");
   } else {
     tablesUsed.push("work_logs", "workers");
   }
 
   if (materialLogsRes.error) {
-    dataGaps.push("Nema dostupnih material_logs podataka za obračun troška materijala.");
+    dataGaps.push("There is no material_logs data available for material costing.");
   } else {
     tablesUsed.push("material_logs", "materials");
   }
@@ -200,13 +200,13 @@ export async function POST(request: Request) {
   const materialLogRows = materialLogsRes.error ? [] : materialLogsRes.data ?? [];
 
   if (incomeRows.length === 0) {
-    dataGaps.push("Nema prihoda u odabranom periodu. Potrebno je redovno unositi prihode.");
+    dataGaps.push("There is no income in the selected period. It is necessary to regularly enter income.");
   }
   if (expenseRows.length === 0) {
-    dataGaps.push("Nema troškova u odabranom periodu. Potrebno je redovno unositi troškove.");
+    dataGaps.push("There are no costs in the selected period. It is necessary to enter expenses regularly.");
   }
   if (workLogRows.length === 0) {
-    dataGaps.push("Nema satnica u periodu. Za bolju analizu profitabilnosti unosite work_logs.");
+    dataGaps.push("There are no hourly rates in the period. For a better analysis of profitability, enter work_logs.");
   }
 
   const projectNameById = new Map(projects.map((p) => [p.id, p.name]));
@@ -258,7 +258,7 @@ export async function POST(request: Request) {
   }
   if (workLogsWithoutRate > 0) {
     dataGaps.push(
-      `Za ${workLogsWithoutRate} zapisa nedostaje dogovorena cijena rada. Potrebno je popuniti satnicu ili dnevnicu radnika.`
+      `For the ${workLogsWithoutRate} record, the agreed labor price is missing. It is necessary to fill in the hourly or daily wage of the worker.`
     );
   }
 
@@ -304,7 +304,7 @@ export async function POST(request: Request) {
         const margin = income > 0 ? (profit / income) * 100 : 0;
         return {
           projectId,
-          name: projectNameById.get(projectId) ?? `Projekt ${projectId.slice(0, 8)}`,
+          name: projectNameById.get(projectId) ?? `Project ${projectId.slice(0, 8)}`,
           income: fromCents(income),
           expenses: fromCents(expenses),
           laborCost: fromCents(laborCost),
@@ -336,7 +336,7 @@ export async function POST(request: Request) {
     Array.from(expenseByProject.entries())
       .map(([projectId, amountCents]) => ({
         projectId,
-        name: projectNameById.get(projectId) ?? `Projekt ${projectId.slice(0, 8)}`,
+        name: projectNameById.get(projectId) ?? `Project ${projectId.slice(0, 8)}`,
         amount: fromCents(amountCents)
       }))
       .sort((a, b) => b.amount - a.amount),

@@ -23,7 +23,7 @@ export function RunRemindersButton() {
         | Record<string, never>;
 
       if (!response.ok) {
-        throw new Error(String(payload.error ?? "Neuspjelo pokretanje remindera."));
+        throw new Error(String(payload.error ?? "Failed to start reminder."));
       }
 
       setResult({
@@ -32,11 +32,11 @@ export function RunRemindersButton() {
       });
       window.dispatchEvent(
         new CustomEvent("gbm:toast", {
-          detail: { message: "Reminder scheduler je pokrenut." }
+          detail: { message: "Reminder scheduler started." }
         })
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Greška pri pokretanju.");
+      setError(err instanceof Error ? err.message : "Startup error.");
     } finally {
       setPending(false);
     }
@@ -45,11 +45,11 @@ export function RunRemindersButton() {
   return (
     <div className="row">
       <button type="button" className="secondary" onClick={run} disabled={pending}>
-        {pending ? "Pokrećem..." : "Pokreni reminder scheduler"}
+        {pending ? "I'm running..." : "Start the reminder scheduler"}
       </button>
       {result ? (
         <span className="small text-emerald-700">
-          Kreirano: {result.remindersCreated} | Poslano: {result.notificationsSent}
+          Created: {result.remindersCreated}| Sent: {result.notificationsSent}
         </span>
       ) : null}
       {error ? <span className="small text-red-600">{error}</span> : null}

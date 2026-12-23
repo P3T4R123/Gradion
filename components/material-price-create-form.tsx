@@ -15,7 +15,7 @@ function parseNet(value: string) {
 }
 
 const UNIT_LABELS: Record<string, string> = {
-  kom: "kom - komad",
+  kom: "kom - a piece",
   m: "m - metar",
   cm: "cm - centimetar",
   m2: "m2 - cetvorni metar",
@@ -25,7 +25,7 @@ const UNIT_LABELS: Record<string, string> = {
   t: "t - tona",
   l: "l - litra",
   sat: "sat - sat rada",
-  dan: "dan - radni dan"
+  dan: "day - working day"
 };
 
 export function MaterialPriceCreateForm({
@@ -89,18 +89,17 @@ export function MaterialPriceCreateForm({
   return (
     <section className="material-create-shell">
       <div className="material-create-header">
-        <span className="material-create-badge">Katalog materijala</span>
-        <h3 className="material-create-title">Novi materijal</h3>
-        <p className="material-create-subtitle">
-          Unesi <strong>neto cijenu bez PDV-a</strong> - PDV (25%) i bruto iznos racunaju se automatski.
+        <span className="material-create-badge">Catalog of materials</span>
+        <h3 className="material-create-title">New material</h3>
+        <p className="material-create-subtitle">Enter <strong>net price without VAT</strong>- VAT (25%) and the gross amount are calculated automatically.
         </p>
       </div>
 
       <form ref={formRef} action={submitCreate} className="material-create-card">
-        <div className="material-create-label">Osnovne informacije</div>
+        <div className="material-create-label">Basic information</div>
         <div className="material-create-grid-2">
           <label className={`material-create-field ${showNameError ? "is-error" : nameIsValid ? "is-valid" : ""}`}>
-            <span>Naziv materijala</span>
+            <span>Name of the material</span>
             <input
               name="name"
               value={name}
@@ -108,15 +107,15 @@ export function MaterialPriceCreateForm({
                 setName(event.target.value);
                 if (!nameTouched) setNameTouched(true);
               }}
-              placeholder="npr. Sitna cigla"
+              placeholder="eg small brick"
               required
             />
             <small className={`material-create-hint ${showNameError ? "is-error" : ""}`}>
-              {showNameError ? "Naziv mora imati barem 2 znaka." : ""}
+              {showNameError ? "The name must have at least 2 characters." : ""}
             </small>
           </label>
           <label className="material-create-field">
-            <span>Jedinica mjere</span>
+            <span>Unit of measure</span>
             <span className="material-select-wrap">
               <select
                 name="unit"
@@ -138,7 +137,7 @@ export function MaterialPriceCreateForm({
         </div>
 
         <div className="material-create-field">
-          <span>Kategorija materijala</span>
+          <span>Material category</span>
           <input type="hidden" name="icon_key" value={selectedIconKey} />
           <div className="material-icon-picker">
             {MATERIAL_ICON_OPTIONS.map((option) => (
@@ -157,15 +156,15 @@ export function MaterialPriceCreateForm({
           <div className="material-selected-label">
             <span className="material-selected-icon">{selectedIcon.emoji}</span>
             <span className="material-selected-text">{selectedIcon.label}</span>
-            <span className="material-selected-check">odabrano</span>
+            <span className="material-selected-check">selected</span>
           </div>
         </div>
 
         <div className="material-divider" />
 
-        <div className="material-create-label">Cijenovanje</div>
+        <div className="material-create-label">Pricing</div>
         <label className="material-create-field">
-          <span>Cijena bez PDV-a ({defaultCurrency})</span>
+          <span>Price without VAT ({defaultCurrency})</span>
           <span className="material-input-prefix">
             <span className="material-prefix">{defaultCurrency}</span>
             <input
@@ -182,18 +181,18 @@ export function MaterialPriceCreateForm({
         </label>
 
         <div className="material-price-block">
-          <p className="material-price-top-label">Ukupna cijena s PDV-om</p>
+          <p className="material-price-top-label">Total price including VAT</p>
           <div className="material-price-main">
             <span className="material-price-amount">{gross.toFixed(2)}</span>
             <span className="material-price-currency">{defaultCurrency}</span>
           </div>
           <div className="material-price-row">
             <div className="material-price-item">
-              <span className="material-price-item-label">Neto (bez PDV-a)</span>
+              <span className="material-price-item-label">Net (without VAT)</span>
               <span className="material-price-item-value">{parseNet(netPrice).toFixed(2)}</span>
             </div>
             <div className="material-price-item is-tax">
-              <span className="material-price-item-label">PDV 25%</span>
+              <span className="material-price-item-label">VAT 25%</span>
               <span className="material-price-item-value">{vat.toFixed(2)}</span>
             </div>
           </div>
@@ -201,14 +200,14 @@ export function MaterialPriceCreateForm({
 
         <div className="material-divider" />
 
-        <div className="material-create-label">Detalji</div>
+        <div className="material-create-label">Details</div>
         <div className="material-create-grid-2">
           <label className="material-create-field">
-            <span>Komada po jedinici</span>
-            <input name="pieces_per_unit" type="number" min="0" step="0.001" placeholder="npr. 420" />
+            <span>Pieces per unit</span>
+            <input name="pieces_per_unit" type="number" min="0" step="0.001" placeholder="eg 420" />
           </label>
           <label className="material-create-field">
-            <span>Jedinica za kom/JM</span>
+            <span>Unit for pc/JM</span>
             <span className="material-select-wrap">
               <select
                 name="pieces_unit"
@@ -227,13 +226,13 @@ export function MaterialPriceCreateForm({
 
         <div className="material-divider" />
 
-        <div className="material-create-label">Dobavljac</div>
+        <div className="material-create-label">Supplier</div>
         <div className="material-create-grid-2">
           <label className="material-create-field">
-            <span>Postojeci dobavljac</span>
+            <span>Existing supplier</span>
             <span className="material-select-wrap">
               <select name="supplier_select" defaultValue="">
-                <option value="">-- bez odabira --</option>
+                <option value="">-- no selection --</option>
                 {supplierOptions.map((supplier) => (
                   <option key={`supplier-${supplier}`} value={supplier}>
                     {supplier}
@@ -243,17 +242,17 @@ export function MaterialPriceCreateForm({
             </span>
           </label>
           <label className="material-create-field">
-            <span>Novi dobavljac</span>
-            <input name="supplier_custom" placeholder="Upisi ako nije na listi" />
+            <span>New supplier</span>
+            <input name="supplier_custom" placeholder="Entries if not on the list" />
           </label>
         </div>
 
         <div className="material-divider" />
 
-        <div className="material-create-label">Ostalo</div>
+        <div className="material-create-label">Other</div>
         <div className="material-create-grid-1">
           <label className="material-create-field">
-            <span>Link izvora</span>
+            <span>Source URL</span>
             <span className="material-input-prefix">
               <span className="material-prefix">https://</span>
               <input
@@ -261,25 +260,23 @@ export function MaterialPriceCreateForm({
                 type="text"
                 value={sourceUrl}
                 onChange={(event) => setSourceUrl(event.target.value)}
-                placeholder="www.dobavljac.hr/..."
+                placeholder="https://supplier.example/"
               />
             </span>
           </label>
         </div>
         <div className="material-create-grid-1">
           <label className="material-create-field">
-            <span>Napomena</span>
-            <textarea name="note" placeholder="npr. Standardna cijena za ovaj kvartal, sezonski popust..." />
+            <span>Remark</span>
+            <textarea name="note" placeholder="eg standard price for this quarter, seasonal discount..." />
           </label>
         </div>
 
         <div className="material-button-row">
           <button type="submit" className="material-btn-primary">
-            <span className="material-btn-icon">✦</span>
-            Dodaj materijal
+            <span className="material-btn-icon">✦</span>Add material
           </button>
-          <button type="button" className="material-btn-secondary" onClick={resetForm}>
-            Ponisti
+          <button type="button" className="material-btn-secondary" onClick={resetForm}>Undo
           </button>
           <div className="material-progress-dots">
             <span className="dot is-active" />

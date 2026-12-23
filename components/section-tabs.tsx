@@ -14,7 +14,7 @@ export function SectionTabs({ items }: { items: Tab[] }) {
   if (items.length === 0) return null;
 
   return (
-    <nav className="section-tabs" aria-label="Sekcije stranice">
+    <nav className="section-tabs" aria-label="Page sections">
       {items.map((item) => {
         const active = item.href.startsWith("#")
           ? false

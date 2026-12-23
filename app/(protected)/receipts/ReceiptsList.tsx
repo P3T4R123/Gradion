@@ -49,17 +49,17 @@ export default function ReceiptsList({
       <article className="card">
         <div className="mb-4">
           <h3 className="section-title">{term("receiptPlural")}</h3>
-          <p className="section-subtitle">Klik na red za pregled dokumenta.</p>
+          <p className="section-subtitle">Click on the line to view the document.</p>
         </div>
         <div className="table-wrap">
           <table className="app-table">
             <thead>
               <tr>
-                <th>Datum</th>
-                <th>Projekt</th>
-                <th className="text-right">Iznos</th>
-                <th>Kategorija</th>
-                <th>Pregled</th>
+                <th>Date</th>
+                <th>Project</th>
+                <th className="text-right">Amount</th>
+                <th>Category</th>
+                <th>Overview</th>
               </tr>
             </thead>
             <tbody>
@@ -74,8 +74,7 @@ export default function ReceiptsList({
                     <td>{receipt.category}</td>
                     <td>
                       {pdf ? (
-                        <a href={receipt.imageUrl} target="_blank" rel="noreferrer">
-                          Otvori PDF
+                        <a href={receipt.imageUrl} target="_blank" rel="noreferrer">Open the PDF
                         </a>
                       ) : (
                         <button
@@ -85,13 +84,13 @@ export default function ReceiptsList({
                         >
                           <Image
                             src={receipt.imageUrl}
-                            alt="Thumbnail računa"
+                            alt="Account thumbnail"
                             width={52}
                             height={52}
                             className="receipt-thumbnail"
                             unoptimized
                           />
-                          <span>Otvori pregled</span>
+                          <span>Open overview</span>
                         </button>
                       )}
                     </td>
@@ -105,32 +104,30 @@ export default function ReceiptsList({
       </article>
 
       {selectedReceipt ? (
-        <div className="lightbox" role="dialog" aria-modal="true" aria-label="Pregled računa">
+        <div className="lightbox" role="dialog" aria-modal="true" aria-label="Account overview">
           <button
             type="button"
             className="lightbox-backdrop"
-            aria-label="Zatvori pregled"
+            aria-label="Close overview"
             onClick={() => setSelectedReceipt(null)}
           />
           <div className="lightbox-content card">
             <div className="row-between">
               <h4 className="section-title">{term("receiptSingular")} • {selectedReceipt.projectName}</h4>
-              <button type="button" className="secondary" onClick={() => setSelectedReceipt(null)}>
-                Zatvori
+              <button type="button" className="secondary" onClick={() => setSelectedReceipt(null)}>Close
               </button>
             </div>
             <Image
               src={selectedReceipt.imageUrl}
-              alt="Račun"
+              alt="Invoice"
               width={1200}
               height={900}
               className="receipt-image"
               unoptimized
             />
-            <p className="small">
-              Ako slika nije čitljiva,{" "}
+            <p className="small">If the image is not legible,{" "}
               <a href={selectedReceipt.imageUrl} target="_blank" rel="noreferrer">
-                otvorite je u novoj kartici
+                open it in a new tab
               </a>.
             </p>
           </div>

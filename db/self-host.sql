@@ -91,3 +91,7 @@ $$;
 -- Login reads only the workspace name before a member has authenticated.
 revoke all on public.app_settings from anon;
 grant select(app_name) on public.app_settings to anon;
+
+-- Default new English workspaces to the English number format.
+alter table public.app_settings alter column amount_format set default 'us';
+update public.app_settings set amount_format = 'us' where id = true;

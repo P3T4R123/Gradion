@@ -83,7 +83,7 @@ export async function createMaterialPrice(formData: FormData) {
     .single();
 
   if (error) {
-    await setSuccessToast(`Spremanje materijala nije uspjelo: ${error.message}`);
+    await setSuccessToast(`Failed to save material: ${error.message}`);
     revalidateMaterialPages();
     return { ok: false };
   }
@@ -96,7 +96,7 @@ export async function createMaterialPrice(formData: FormData) {
     payload
   });
 
-  await setSuccessToast("Materijal je spremljen.");
+  await setSuccessToast("The material has been saved.");
   revalidateMaterialPages();
   return { ok: true };
 }
@@ -132,7 +132,7 @@ export async function updateMaterialPrice(formData: FormData) {
 
   const { error } = await supabase.from("material_price_catalog").update(payload).eq("id", id);
   if (error) {
-    await setSuccessToast(`Azuriranje materijala nije uspjelo: ${error.message}`);
+    await setSuccessToast(`Failed to update material: ${error.message}`);
     revalidateMaterialPages();
     return;
   }
@@ -145,7 +145,7 @@ export async function updateMaterialPrice(formData: FormData) {
     payload
   });
 
-  await setSuccessToast("Materijal je azuriran.");
+  await setSuccessToast("The material is updated.");
   revalidateMaterialPages();
 }
 
@@ -159,7 +159,7 @@ export async function deleteMaterialPrice(formData: FormData) {
 
   const { error } = await supabase.from("material_price_catalog").delete().eq("id", id);
   if (error) {
-    await setSuccessToast(`Brisanje materijala nije uspjelo: ${error.message}`);
+    await setSuccessToast(`Failed to delete material: ${error.message}`);
     revalidateMaterialPages();
     return;
   }
@@ -172,6 +172,6 @@ export async function deleteMaterialPrice(formData: FormData) {
     payload: { id }
   });
 
-  await setSuccessToast("Materijal je obrisan.");
+  await setSuccessToast("The material has been deleted.");
   revalidateMaterialPages();
 }

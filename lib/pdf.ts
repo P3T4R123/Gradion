@@ -66,7 +66,7 @@ export async function buildPdfBuffer(options: PdfOptions) {
     doc.moveDown(0.8);
 
     options.lines.forEach((line) => {
-      doc.fontSize(10).fillColor("#334155").text(`${line.label}: `, { continued: true });
+      doc.fontSize(10).fillColor("#334155").text(`${line.label}:`, { continued: true });
       doc.fontSize(10).fillColor("#0f172a").text(line.value);
     });
 

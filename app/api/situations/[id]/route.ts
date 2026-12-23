@@ -103,7 +103,7 @@ export async function PUT(
       lockRow.locked_until > new Date().toISOString()
     ) {
       return NextResponse.json(
-        { error: "Situaciju trenutno uređuje drugi korisnik. Pokušaj ponovno uskoro." },
+        { error: "The progress certificate is currently being edited by another user. Try again soon." },
         { status: 409 }
       );
     }
@@ -117,7 +117,7 @@ export async function PUT(
 
   if (certificateError || !certificate) {
     return NextResponse.json(
-      { error: certificateError?.message ?? "Situacija nije pronađena." },
+      { error: certificateError?.message ?? "No progress certificate found." },
       { status: 404 }
     );
   }
@@ -167,7 +167,7 @@ export async function PUT(
   for (const row of normalizedIncoming) {
     if (duplicateGuard.has(row.cost_sheet_item_id)) {
       return NextResponse.json(
-        { error: `Duplikat stavke u payloadu: ${row.cost_sheet_item_id}` },
+        { error: `Duplicate item in payload: ${row.cost_sheet_item_id}` },
         { status: 400 }
       );
     }
@@ -185,7 +185,7 @@ export async function PUT(
     const boqItem = boqMap.get(row.cost_sheet_item_id);
     if (!boqItem) {
       return NextResponse.json(
-        { error: `Stavka ne pripada odabranom troškovniku: ${row.cost_sheet_item_id}` },
+        { error: `The item does not belong to the selected bill of quantities: ${row.cost_sheet_item_id}` },
         { status: 400 }
       );
     }
@@ -195,7 +195,7 @@ export async function PUT(
 
     if (!isInputRow && row.executed_quantity > 0) {
       return NextResponse.json(
-        { error: `Kategorije/podkategorije ne mogu imati izvedenu količinu (${row.cost_sheet_item_id}).` },
+        { error: `Categories/subcategories cannot have a derived quantity ( ${row.cost_sheet_item_id} ).` },
         { status: 400 }
       );
     }
@@ -256,7 +256,7 @@ export async function PUT(
           error:
             fallbackError instanceof Error
               ? fallbackError.message
-              : "Neuspjelo spremanje Naplaceno do sada."
+              : "Failed to save Paid so far."
         },
         { status: 500 }
       );
@@ -301,7 +301,7 @@ export async function PUT(
           error:
             propagationError instanceof Error
               ? propagationError.message
-              : "Neuspjelo ažuriranje kasnijih situacija."
+              : "Failed to update later progress certificates."
         },
         { status: 500 }
       );

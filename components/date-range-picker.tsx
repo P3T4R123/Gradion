@@ -33,17 +33,17 @@ function addDays(date: Date, days: number) {
 }
 
 function dayLabel(date: Date) {
-  return date.toLocaleDateString("hr-HR", { day: "2-digit" });
+  return date.toLocaleDateString("en-GB", { day: "2-digit" });
 }
 
 function monthLabel(date: Date) {
-  return date.toLocaleDateString("hr-HR", { month: "long", year: "numeric" });
+  return date.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
 }
 
 function weekdays() {
   const base = startOfWeekMonday(new Date());
   return Array.from({ length: 7 }).map((_, i) =>
-    addDays(base, i).toLocaleDateString("hr-HR", { weekday: "short" })
+    addDays(base, i).toLocaleDateString("en-GB", { weekday: "short" })
   );
 }
 
@@ -131,24 +131,22 @@ export function DateRangePicker({ from, to }: Props) {
   return (
     <>
       <button type="button" className="secondary" onClick={() => setOpen(true)}>
-        {from && to ? `Raspon: ${formatDateHR(from)} - ${formatDateHR(to)}` : "Odaberi raspon datuma"}
+        {from && to ? `Raspon: ${formatDateHR(from)} - ${formatDateHR(to)}` : "Select a date range"}
       </button>
 
       {open ? (
-        <div className="lightbox" role="dialog" aria-modal="true" aria-label="Odabir raspona datuma">
-          <button type="button" className="lightbox-backdrop" onClick={() => setOpen(false)} aria-label="Zatvori" />
+        <div className="lightbox" role="dialog" aria-modal="true" aria-label="Select a date range">
+          <button type="button" className="lightbox-backdrop" onClick={() => setOpen(false)} aria-label="Close" />
           <div className="lightbox-content card max-w-3xl">
             <div className="space-y-3">
               <div className="row-between">
                 <div>
-                  <h4 className="section-title">Odaberi raspon datuma</h4>
-                  <p className="section-subtitle">
-                    Klikni prvi datum, zatim drugi. Prevuci miš za pregled raspona.
+                  <h4 className="section-title">Select a date range</h4>
+                  <p className="section-subtitle">Click the first date, then the second. Drag the mouse to view the range.
                   </p>
                 </div>
                 <div className="row">
-                  <button type="button" className="secondary" onClick={() => setOpen(false)}>
-                    Zatvori
+                  <button type="button" className="secondary" onClick={() => setOpen(false)}>Close
                   </button>
                 </div>
               </div>
@@ -168,8 +166,7 @@ export function DateRangePicker({ from, to }: Props) {
                 </button>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600">
-                Trenutni mjesec:{" "}
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600">Current month:{" "}
                 <span className="font-semibold text-slate-800">{monthLabel(new Date())}</span>
               </div>
 
@@ -229,7 +226,7 @@ export function DateRangePicker({ from, to }: Props) {
 
               <div className="row-between">
                 <div className="small">
-                  {start ? `Od: ${formatDateHR(toISO(start))}` : "Od: -"} |{" "}
+                  {start ? `From: ${formatDateHR(toISO(start))}` : "From: -"} |{" "}
                   {end ? `Do: ${formatDateHR(toISO(end))}` : "Do: -"}
                 </div>
                 <div className="row">
@@ -237,7 +234,7 @@ export function DateRangePicker({ from, to }: Props) {
                     Reset
                   </button>
                   <button type="button" onClick={apply} disabled={!start || !end}>
-                    Primijeni raspon
+                    Apply range
                   </button>
                 </div>
               </div>

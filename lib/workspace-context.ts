@@ -23,71 +23,71 @@ type WorkspaceMatcher = WorkspaceContext & {
 const WORKSPACE_MATCHERS: WorkspaceMatcher[] = [
   {
     matches: (pathname) => pathname.startsWith("/dashboard"),
-    group: "Danas",
+    group: "Today",
     title: "Dashboard",
-    subtitle: "Pregled prioriteta, upozorenja i ključnih financijskih signala.",
-    focus: "Glavna radnja: otvori idući problem ili zadatak koji traži reakciju danas.",
+    subtitle: "Overview of priorities, alerts and key financial signals.",
+    focus: "Main Action: Open the next problem or task that requires a reaction today.",
     actions: [
-      { href: "/work-logs", label: "Radni sati" },
-      { href: "/projects", label: "Projekti" },
-      { href: "/alerts", label: "Upozorenja" }
+      { href: "/work-logs", label: "Time logs" },
+      { href: "/projects", label: "Projects" },
+      { href: "/alerts", label: "Alerts" }
     ]
   },
   {
     matches: (pathname) => pathname.startsWith("/notifications"),
-    group: "Danas",
-    title: "Notifikacije",
-    subtitle: "Jedinstveni inbox za podsjetnike, blokere i operativne poruke.",
-    focus: "Glavna radnja: očisti inbox do nule ili otvori samo stvarno relevantne stavke.",
+    group: "Today",
+    title: "Notifications",
+    subtitle: "A unique inbox for reminders, blockers and operational messages.",
+    focus: "Main action: clear the inbox to zero or open only really relevant items.",
     actions: [
       { href: "/dashboard", label: "Dashboard" },
-      { href: "/alerts", label: "Upozorenja" }
+      { href: "/alerts", label: "Alerts" }
     ]
   },
   {
     matches: (pathname) => pathname.startsWith("/search"),
-    group: "Danas",
-    title: "Pretraga",
-    subtitle: "Brzo pronalaženje modula, projekata i podataka bez prolaska kroz navigaciju.",
-    focus: "Glavna radnja: traži po realnim nazivima projekata, ljudi i dokumenata.",
+    group: "Today",
+    title: "Search",
+    subtitle: "Quickly find modules, projects and data without going through the navigation.",
+    focus: "Main action: searches by real names of projects, people and documents.",
     actions: [
-      { href: "/projects", label: "Projekti" },
-      { href: "/cost-sheets", label: "Troškovnici" }
+      { href: "/projects", label: "Projects" },
+      { href: "/cost-sheets", label: "Bills of quantities" }
     ]
   },
   {
     matches: (pathname) => pathname.startsWith("/projects/") && pathname.includes("/overview"),
-    group: "Gradilište",
-    title: "Projektni cockpit",
-    subtitle: "Sve vezano uz projekt na jednom mjestu: dokumenti, naplata, trošak i napredak.",
-    focus: "Glavna radnja: provjeri što kasni i iz ove stranice otvori sljedeći operativni korak.",
+    group: "Site",
+    title: "Project overview",
+    subtitle: "Everything related to the project in one place: documents, billing, cost and progress.",
+    focus: "Main action: check what is late and open the next operational step from this page.",
     actions: [
-      { href: "/projects", label: "Svi projekti" },
-      { href: "#documents", label: "Dokumenti" },
-      { href: "#finance", label: "Financije" }
+      { href: "/projects", label: "All projects" },
+      { href: "#documents", label: "Documents" },
+      { href: "#finance", label: "Finance" }
     ]
   },
   {
     matches: (pathname) => pathname.startsWith("/projects"),
-    group: "Gradilište",
-    title: "Projekti",
-    subtitle: "Kreiranje, filtriranje i brza operativna kontrola po projektu.",
-    focus: "Glavna radnja: pronađi projekt ili otvori quick-add za novi zapis.",
+    group: "Site",
+    title: "Projects",
+    subtitle: "Creation, filtering and quick operational control per project.",
+    focus: "Main action: find a project or open quick-add for a new record.",
     actions: [
-      { href: "/projects#quick-add", label: "Brzo dodaj" },
-      { href: "/work-logs", label: "Radni sati" },
-      { href: "/dashboard", label: "Na dashboard" }
+      { href: "/projects#quick-add", label: "Add quickly" },
+      { href: "/work-logs", label: "Time logs" },
+      { href: "/dashboard", label: "Back to dashboard" }
     ]
   },
   {
     matches: (pathname) => pathname.startsWith("/cost-sheets/") && pathname.includes("/versions"),
-    group: "Dokumenti",
-    title: "Verzije troškovnika",
-    subtitle: "Usporedba izmjena i povrat prethodnih verzija.",
-    focus: "Glavna radnja: usporedi promjene prije rollbacka ili finalizacije.",
+    group: "Documents",
+    title: "Versions of bills of quantities",
+    subtitle: "Comparison of changes and rollback of previous versions.",
+    focus: "Main action: compare changes before rollback or finalization.",
     actions: [
-      { href: "/cost-sheets", label: "Lista troškovnika" },
-      { href: "#versions", label: "Verzije" }
+      { href: "/cost-sheets", label: "List of bills of quantities" },
+      { href: "#versions", label: "Versions" }
     ]
   },
   {
@@ -95,159 +95,159 @@ const WORKSPACE_MATCHERS: WorkspaceMatcher[] = [
       pathname.startsWith("/material-prices") ||
       pathname.startsWith("/cost-sheets/estimates") ||
       pathname.startsWith("/cost-sheets/progress"),
-    group: "Dokumenti",
-    title: "Pomoćni alati troškovnika",
-    subtitle: "Materijali, procjene i pomoćni pregledi vezani uz troškovnike.",
-    focus: "Glavna radnja: koristi pomoćni alat kao podršku editoru, ne kao zaseban tok rada bez konteksta.",
+    group: "Documents",
+    title: "Auxiliary tools of the bill of quantities",
+    subtitle: "Materials, estimates and ancillary reviews related to bills of quantities.",
+    focus: "Main Action: Use the helper to support the editor, not as a separate workflow without context.",
     actions: [
-      { href: "/cost-sheets", label: "Troškovnici" },
-      { href: "/material-prices", label: "Materijali" }
+      { href: "/cost-sheets", label: "Bills of quantities" },
+      { href: "/material-prices", label: "Materials" }
     ]
   },
   {
     matches: (pathname) => pathname.startsWith("/cost-sheets/"),
-    group: "Dokumenti",
-    title: "Editor troškovnika",
-    subtitle: "Brži unos stavki, validacija i rad s većim tablicama bez gubljenja konteksta.",
-    focus: "Glavna radnja: dodaj ili zalijepi stavke, provjeri total i spremi promjene.",
+    group: "Documents",
+    title: "Bill of quantities editor",
+    subtitle: "Faster entry of items, validation and work with larger tables without losing context.",
+    focus: "Main action: add or paste items, check total and save changes.",
     actions: [
-      { href: "#editor-summary", label: "Sažetak" },
-      { href: "#editor-table", label: "Tablica" },
-      { href: "/cost-sheets", label: "Natrag" }
+      { href: "#editor-summary", label: "Summary" },
+      { href: "#editor-table", label: "Table" },
+      { href: "/cost-sheets", label: "Back" }
     ]
   },
   {
     matches: (pathname) => pathname.startsWith("/cost-sheets"),
-    group: "Dokumenti",
-    title: "Troškovnici",
-    subtitle: "Kreiranje, import i upravljanje troškovnicima po projektu.",
-    focus: "Glavna radnja: brzo otvori postojeći troškovnik ili uvezi novi iz Excela/CSV-a.",
+    group: "Documents",
+    title: "Bills of quantities",
+    subtitle: "Creation, import and management of bills of quantities per project.",
+    focus: "Main action: quickly open an existing bill of quantities or import a new one from Excel/CSV.",
     actions: [
-      { href: "/cost-sheets#quick-add", label: "Novi troškovnik" },
+      { href: "/cost-sheets#quick-add", label: "New bill of quantities" },
       { href: "/cost-sheets#import", label: "Import" },
-      { href: "/material-prices", label: "Materijali" }
+      { href: "/material-prices", label: "Materials" }
     ]
   },
   {
     matches: (pathname) => pathname.startsWith("/situations/"),
-    group: "Dokumenti",
-    title: "Editor situacije",
-    subtitle: "Obračun izvedenih količina s rekapitulacijom, odstupanjima i statusom naplate.",
-    focus: "Glavna radnja: unesi izvedeno, provjeri odstupanja i zaključi situaciju kad je spremna.",
+    group: "Documents",
+    title: "Progress certificate editor",
+    subtitle: "Calculation of derived quantities with recapitulation, deviations and billing status.",
+    focus: "Main action: enter the output, check the deviations and conclude the progress certificate when it is ready.",
     actions: [
-      { href: "#editor-summary", label: "Sažetak" },
-      { href: "#editor-table", label: "Tablica" },
-      { href: "#construction-book", label: "Građevinska knjiga" },
-      { href: "#comments", label: "Komentari" }
+      { href: "#editor-summary", label: "Summary" },
+      { href: "#editor-table", label: "Table" },
+      { href: "#construction-book", label: "Construction log" },
+      { href: "#comments", label: "Comments" }
     ]
   },
   {
     matches: (pathname) => pathname.startsWith("/situations"),
-    group: "Dokumenti",
-    title: "Privremene situacije",
-    subtitle: "Kreiranje, filtriranje i praćenje naplate po situacijama.",
-    focus: "Glavna radnja: kreiraj novu situaciju ili otvori postojeću za nastavak unosa.",
+    group: "Documents",
+    title: "Progress certificates",
+    subtitle: "Creation, filtering and tracking of billing by progress certificate.",
+    focus: "Main action: create a new progress certificate or open an existing one to continue input.",
     actions: [
-      { href: "/situations#quick-add", label: "Nova situacija" },
-      { href: "/situations#list", label: "Lista" },
-      { href: "/receipts", label: "Računi" }
+      { href: "/situations#quick-add", label: "New progress certificate" },
+      { href: "/situations#list", label: "List" },
+      { href: "/receipts", label: "Invoices" }
     ]
   },
   {
     matches: (pathname) => pathname.startsWith("/quick-entry"),
-    group: "Danas",
-    title: "Brzi unos",
-    subtitle: "Najkraći put za unos terenskih troškova i sati bez otvaranja više modula.",
-    focus: "Glavna radnja: odaberi projekt i unesi zapis u par koraka, online ili offline.",
+    group: "Today",
+    title: "Quick entry",
+    subtitle: "The shortest way to enter field costs and hours without opening multiple modules.",
+    focus: "Main action: choose a project and enter a record in a few steps, online or offline.",
     actions: [
-      { href: "#expense-form", label: "Trošak" },
-      { href: "#hours-form", label: "Satnice" },
-      { href: "/work-logs", label: "Sve satnice" }
+      { href: "#expense-form", label: "Expense" },
+      { href: "#hours-form", label: "Time logs" },
+      { href: "/work-logs", label: "All hourly rates" }
     ]
   },
   {
     matches: (pathname) => pathname.startsWith("/expenses"),
-    group: "Financije",
-    title: "Troškovi",
-    subtitle: "Operativni troškovi, kategorije i veza s projektima.",
-    focus: "Glavna radnja: pronađi trošak ili unesi novi bez mijenjanja konteksta rada.",
+    group: "Finance",
+    title: "Expenses",
+    subtitle: "Operating costs, categories and connection to projects.",
+    focus: "Main action: find a cost or enter a new one without changing the work context.",
     actions: [
-      { href: "/quick-entry", label: "Brzi unos" },
-      { href: "/projects", label: "Projekti" }
+      { href: "/quick-entry", label: "Quick entry" },
+      { href: "/projects", label: "Projects" }
     ]
   },
   {
     matches: (pathname) => pathname.startsWith("/income"),
-    group: "Financije",
-    title: "Prihodi",
-    subtitle: "Praćenje naplata, uplata i ukupne realizacije.",
-    focus: "Glavna radnja: provjeri što je naplaćeno i što još treba pretvoriti u račun/prihod.",
+    group: "Finance",
+    title: "Income",
+    subtitle: "Monitoring of collections, payments and overall realization.",
+    focus: "Main action: check what has been charged and what still needs to be converted into an invoice/revenue.",
     actions: [
-      { href: "/receipts", label: "Računi" },
-      { href: "/dashboard", label: "Na dashboard" }
+      { href: "/receipts", label: "Invoices" },
+      { href: "/dashboard", label: "Back to dashboard" }
     ]
   },
   {
     matches: (pathname) => pathname.startsWith("/receipts"),
-    group: "Financije",
-    title: "Računi i fakture",
-    subtitle: "Odvojeni pregledi izlaznih faktura i ulaznih računa troškova.",
-    focus: "Glavna radnja: prati izlaznu fakturu od situacije do naplate.",
+    group: "Finance",
+    title: "Invoices",
+    subtitle: "Separate reviews of outgoing invoices and incoming expense accounts.",
+    focus: "Main action: tracks the outgoing invoice from progress certificate to collection.",
     actions: [
-      { href: "/situations", label: "Situacije" },
-      { href: "/income", label: "Prihodi" }
+      { href: "/situations", label: "Progress certificates" },
+      { href: "/income", label: "Income" }
     ]
   },
   {
     matches: (pathname) => pathname.startsWith("/workers"),
-    group: "Gradilište",
-    title: "Radnici",
-    subtitle: "Ljudi, satnice i raspored po projektima.",
-    focus: "Glavna radnja: provjeri raspoložive radnike i ažuriraj tim po projektu.",
+    group: "Site",
+    title: "Workers",
+    subtitle: "People, hourly rates and schedule by project.",
+    focus: "Main action: check available workers and update team per project.",
     actions: [
-      { href: "/work-logs", label: "Radni sati" },
-      { href: "/projects", label: "Projekti" }
+      { href: "/work-logs", label: "Time logs" },
+      { href: "/projects", label: "Projects" }
     ]
   },
   {
     matches: (pathname) => pathname.startsWith("/work-logs"),
-    group: "Gradilište",
-    title: "Radni sati",
-    subtitle: "Dnevni unos, pregled i kontrola satnica po projektu.",
-    focus: "Glavna radnja: zatvori nedostajuće satnice prije kraja dana.",
+    group: "Site",
+    title: "Time logs",
+    subtitle: "Daily entry, review and control of hourly rates per project.",
+    focus: "Main action: close the missing time sheets before the end of the day.",
     actions: [
-      { href: "/quick-entry", label: "Brzi unos" },
-      { href: "/workers", label: "Radnici" }
+      { href: "/quick-entry", label: "Quick entry" },
+      { href: "/workers", label: "Workers" }
     ]
   },
   {
     matches: (pathname) => pathname.startsWith("/assets"),
-    group: "Gradilište",
-    title: "Imovina i oprema",
-    subtitle: "Alati, vozila, materijali i oprema na jednom mjestu.",
-    focus: "Glavna radnja: pronađi resurs i provjeri gdje je, koliko vrijedi i kome je dodijeljen.",
+    group: "Site",
+    title: "Property and equipment",
+    subtitle: "Tools, vehicles, materials and equipment in one place.",
+    focus: "Main action: find a resource and check where it is, how much it is worth and who it is assigned to.",
     actions: [
-      { href: "/assets", label: "Pregled imovine" },
-      { href: "/projects", label: "Projekti" }
+      { href: "/assets", label: "Property overview" },
+      { href: "/projects", label: "Projects" }
     ]
   },
   {
     matches: (pathname) => pathname.startsWith("/change-orders"),
-    group: "Dokumenti",
-    title: "Aneksi",
-    subtitle: "Promjene ugovora, statusi i utjecaj na plan vrijednosti.",
-    focus: "Glavna radnja: potvrdi izmjene koje utječu na plan i daljnju naplatu.",
+    group: "Documents",
+    title: "Change orders",
+    subtitle: "Contract changes, statuses and impact on value plan.",
+    focus: "Main Action: Confirm changes affecting the plan and further billing.",
     actions: [
-      { href: "/projects", label: "Projekti" },
-      { href: "/situations", label: "Situacije" }
+      { href: "/projects", label: "Projects" },
+      { href: "/situations", label: "Progress certificates" }
     ]
   },
   {
     matches: (pathname) => pathname.startsWith("/alerts"),
-    group: "Kontrola",
-    title: "Upozorenja",
-    subtitle: "Mjesto za blokere, kašnjenja, prekoračenja i rizične signale.",
-    focus: "Glavna radnja: riješi najkritičnije upozorenje prije nastavka dnevnog rada.",
+    group: "Control",
+    title: "Alerts",
+    subtitle: "A place for blockers, delays, overruns and risky signals.",
+    focus: "Main Action: Resolve the most critical alert before continuing the day's work.",
     actions: [
       { href: "/dashboard", label: "Dashboard" },
       { href: "/notifications", label: "Inbox" }
@@ -255,54 +255,54 @@ const WORKSPACE_MATCHERS: WorkspaceMatcher[] = [
   },
   {
     matches: (pathname) => pathname.startsWith("/audit"),
-    group: "Kontrola",
+    group: "Control",
     title: "Audit log",
-    subtitle: "Tko je što promijenio i kada, bez kopanja po modulima.",
-    focus: "Glavna radnja: provjeri zadnju izmjenu prije rollbacka ili korekcije.",
+    subtitle: "Who changed what and when, without digging through modules.",
+    focus: "Main action: check the last change before rollback or correction.",
     actions: [
-      { href: "/settings", label: "Postavke" },
-      { href: "/projects", label: "Projekti" }
+      { href: "/settings", label: "Settings" },
+      { href: "/projects", label: "Projects" }
     ]
   },
   {
     matches: (pathname) => pathname.startsWith("/ai"),
-    group: "Kontrola",
+    group: "Control",
     title: "AI Assistant",
-    subtitle: "Sažeci, preporuke i signalizacija rizika iz poslovnih podataka.",
-    focus: "Glavna radnja: koristi AI za sljedeći korak, ne za generički pregled podataka.",
+    subtitle: "Summaries, recommendations and risk signaling from business data.",
+    focus: "Main Action: Use AI for the next step, not for generic data review.",
     actions: [
       { href: "/dashboard", label: "Dashboard" },
-      { href: "/alerts", label: "Upozorenja" }
+      { href: "/alerts", label: "Alerts" }
     ]
   },
   {
     matches: (pathname) => pathname.startsWith("/export"),
-    group: "Financije",
-    title: "Export i izvještaji",
-    subtitle: "Izvoz podataka, povijest jobova i priprema datoteka za dalje.",
-    focus: "Glavna radnja: izvezi samo ono što je stvarno potrebno za sljedeći proces.",
+    group: "Finance",
+    title: "Export and reports",
+    subtitle: "Data export, job history and file preparation for further processing.",
+    focus: "Main action: export only what is really needed for the next process.",
     actions: [
-      { href: "/export#accounting", label: "Knjigovodstveni paket" },
+      { href: "/export#accounting", label: "Accounting package" },
       { href: "/dashboard", label: "Dashboard" }
     ]
   },
   {
     matches: (pathname) => pathname.startsWith("/accounting-export"),
-    group: "Financije",
-    title: "Knjigovodstvo",
-    subtitle: "Mjesečni paketi, ZIP export i priprema za računovodstvo.",
-    focus: "Glavna radnja: generiraj samo provjeren paket za zatvaranje perioda.",
+    group: "Finance",
+    title: "Accounting",
+    subtitle: "Monthly packages, ZIP export and preparation for accounting.",
+    focus: "Main action: generate only verified package for period closing.",
     actions: [
-      { href: "/export", label: "Ostali exporti" },
-      { href: "/receipts", label: "Računi" }
+      { href: "/export", label: "Other exports" },
+      { href: "/receipts", label: "Invoices" }
     ]
   },
   {
     matches: (pathname) => pathname.startsWith("/settings"),
-    group: "Postavke",
-    title: "Postavke",
-    subtitle: "Kontrola korisnika, prava, branding i feature toggleovi.",
-    focus: "Glavna radnja: mijenjaj samo postavke koje imaju jasan operativni razlog.",
+    group: "Settings",
+    title: "Settings",
+    subtitle: "User control, rights, branding and feature toggles.",
+    focus: "Main action: change only settings that have a clear operational reason.",
     actions: [
       { href: "/audit", label: "Audit log" },
       { href: "/dashboard", label: "Dashboard" }
@@ -311,12 +311,12 @@ const WORKSPACE_MATCHERS: WorkspaceMatcher[] = [
   {
     matches: () => true,
     group: "Workspace",
-    title: "Aplikacija",
-    subtitle: "Radni prostor za projekte, financije i terensku operativu.",
-    focus: "Glavna radnja: otvori modul koji ti treba za sljedeći konkretan korak.",
+    title: "Application",
+    subtitle: "Workspace for projects, finance and field operations.",
+    focus: "Main action: open the module you need for the next specific step.",
     actions: [
       { href: "/dashboard", label: "Dashboard" },
-      { href: "/projects", label: "Projekti" }
+      { href: "/projects", label: "Projects" }
     ]
   }
 ];
@@ -327,36 +327,36 @@ export function getWorkspaceContext(pathname: string): WorkspaceContext {
 
 const SEGMENT_LABELS: Record<string, string> = {
   dashboard: "Dashboard",
-  notifications: "Notifikacije",
-  search: "Pretraga",
-  projects: "Projekti",
+  notifications: "Notifications",
+  search: "Search",
+  projects: "Projects",
   overview: "Cockpit",
   timeline: "Timeline",
-  "cost-sheets": "Troskovnici",
-  estimates: "Predvideni trosak",
-  progress: "Nedovrsene stavke",
-  versions: "Verzije",
-  "material-prices": "Cijene materijala",
-  situations: "Situacije",
-  receipts: "Racuni",
+  "cost-sheets": "Bills of quantities",
+  estimates: "Estimated cost",
+  progress: "Incomplete items",
+  versions: "Versions",
+  "material-prices": "Material prices",
+  situations: "Progress certificates",
+  receipts: "Invoices",
   preview: "Preview",
-  expenses: "Troskovi",
-  income: "Prihodi",
-  workers: "Radnici",
-  "work-logs": "Radni sati",
-  assets: "Imovina",
-  vehicles: "Vozila",
-  tools: "Alati",
+  expenses: "Costs",
+  income: "Income",
+  workers: "Workers",
+  "work-logs": "Time logs",
+  assets: "Assets",
+  vehicles: "Vehicles",
+  tools: "Tools",
   materials: "Materijali",
   equipment: "Oprema",
-  "quick-entry": "Brzi unos",
-  alerts: "Upozorenja",
+  "quick-entry": "Quick entry",
+  alerts: "Alerts",
   audit: "Audit log",
   ai: "AI Assistant",
   export: "Export",
-  "accounting-export": "Knjigovodstvo",
-  settings: "Postavke",
-  "change-orders": "Aneksi"
+  "accounting-export": "Accounting",
+  settings: "Settings",
+  "change-orders": "Change orders"
 };
 
 function isRecordLikeSegment(segment: string) {
@@ -365,10 +365,10 @@ function isRecordLikeSegment(segment: string) {
 
 function dynamicSegmentLabel(previousSegment: string | undefined) {
   if (previousSegment === "projects") return "Projekt";
-  if (previousSegment === "cost-sheets") return "Troskovnik";
-  if (previousSegment === "situations") return "Situacija";
-  if (previousSegment === "receipts") return "Racun";
-  if (previousSegment === "assets") return "Kategorija";
+  if (previousSegment === "cost-sheets") return "Bill of quantities";
+  if (previousSegment === "situations") return "Progress certificate";
+  if (previousSegment === "receipts") return "Invoice";
+  if (previousSegment === "assets") return "Category";
   return "Detalj";
 }
 

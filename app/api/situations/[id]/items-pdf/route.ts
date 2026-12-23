@@ -108,7 +108,7 @@ export async function GET(
     return NextResponse.json({ error: certificateError.message }, { status: 500 });
   }
   if (!certificate) {
-    return NextResponse.json({ error: "Situacija nije pronađena" }, { status: 404 });
+    return NextResponse.json({ error: "No progress certificate found" }, { status: 404 });
   }
   if (allSheetItemsError) {
     return NextResponse.json({ error: allSheetItemsError.message }, { status: 500 });
@@ -196,10 +196,10 @@ export async function GET(
     if (itemType === "category") {
       currentCategoryId = row.id;
       categoryIdByItemId.set(row.id, row.id);
-      const categoryCodePrefix = row.code ? `${row.code} ` : "";
+      const categoryCodePrefix = row.code ? `${row.code}` : "";
       categoryLabelById.set(
         row.id,
-        `${categoryCodePrefix}${row.description ?? "Kategorija"}`.trim()
+        `${categoryCodePrefix}${row.description ?? "Category"}`.trim()
       );
       orderedCategoryIds.push(row.id);
       continue;
@@ -271,7 +271,7 @@ export async function GET(
     const rb = isSubitem
       ? toAsciiText(subLabelRaw.toUpperCase())
       : toAsciiText(codeRaw || String(index + 1));
-    const description = toAsciiText(row.description ?? meta?.description ?? "Stavka");
+    const description = toAsciiText(row.description ?? meta?.description ?? "Item");
     const quantity = situationQuantityForItem(row.id);
     const unitPrice = Number(current?.unit_price ?? row.unit_price ?? 0);
     const currentQuantity = Number(current?.executed_quantity ?? 0);
@@ -296,7 +296,7 @@ export async function GET(
         meta?.parent_item_id ? toAsciiText(itemMetaById.get(meta.parent_item_id)?.code ?? "") : "",
       parentDescription:
         meta?.parent_item_id
-          ? toAsciiText(itemMetaById.get(meta.parent_item_id)?.description ?? "Stavka")
+          ? toAsciiText(itemMetaById.get(meta.parent_item_id)?.description ?? "Item")
           : "",
       rb,
       description,
@@ -323,7 +323,7 @@ export async function GET(
     if (row.parentItemId && row.parentItemId !== lastParentItemId) {
       rows.push([
         row.parentDisplayCode || "-",
-        row.parentDescription || "Stavka",
+        row.parentDescription || "Item",
         "",
         "",
         "",
@@ -360,11 +360,11 @@ export async function GET(
     if (!nextRow || nextRow.categoryId !== row.categoryId) {
       const categoryLabelRaw =
         row.categoryId === uncategorizedId
-          ? "Nedefinirana kategorija"
-          : categoryLabelById.get(row.categoryId) ?? "Kategorija";
+          ? "Undefined category"
+          : categoryLabelById.get(row.categoryId) ?? "Category";
       rows.push([
         "",
-        `${toAsciiText(categoryLabelRaw).toUpperCase()} UKUPNO:`,
+        ` ${toAsciiText(categoryLabelRaw).toUpperCase()} TOTAL:`,
         "",
         "",
         "",
@@ -383,10 +383,10 @@ export async function GET(
     const amount = (recapByCategoryCents.get(categoryId) ?? 0) / 100;
     const labelRaw =
       categoryId === uncategorizedId
-        ? "Nedefinirana kategorija"
-        : categoryLabelById.get(categoryId) ?? "Kategorija";
+        ? "Undefined category"
+        : categoryLabelById.get(categoryId) ?? "Category";
     return [
-      `${toAsciiText(labelRaw).toUpperCase()} UKUPNO:`,
+      ` ${toAsciiText(labelRaw).toUpperCase()} TOTAL:`,
       formatMoney(amount, {
         format: settings.amount_format,
         currency: settings.default_currency,
@@ -412,7 +412,7 @@ export async function GET(
     ...(recapRows.length > 0
       ? recapRows
       : [[
-          "NEMA KATEGORIJA UKUPNO:",
+          "NO CATEGORIES TOTAL:",
           formatMoney(0, {
             format: settings.amount_format,
             currency: settings.default_currency,
@@ -422,7 +422,7 @@ export async function GET(
         ]]),
     ["", ""],
     [
-      `UKUPNO ${rangeLabel}:`,
+      `TOTAL ${rangeLabel} :`,
       formatMoney(recapNet, {
         format: settings.amount_format,
         currency: settings.default_currency,
@@ -456,14 +456,14 @@ export async function GET(
     .map(({ index }) => index);
 
   const pdf = await buildPdfBuffer({
-    title: toAsciiText(`Popis stavki ${number}`),
+    title: toAsciiText(`List of items ${number}`),
     subtitle: toAsciiText(
-      `${certificate.name} | Projekt: ${(certificate.projects as { name?: string } | null)?.name ?? "-"}`
+      ` ${certificate.name} | Project: ${(certificate.projects as { name?: string } | null)?.name ?? "-"}`
     ),
     lines: [
-      { label: "Broj", value: toAsciiText(number) },
+      { label: "Number", value: toAsciiText(number) },
       {
-        label: "Troskovnik",
+        label: "Bill of quantities",
         value: toAsciiText((certificate.cost_sheets as { name?: string } | null)?.name ?? "-")
       },
       {
@@ -473,15 +473,15 @@ export async function GET(
       ...(reverseCharge
         ? [
             {
-              label: "Porez",
-              value: "Prijenos porezne obveze - PDV nije obracunat"
+              label: "Tax",
+              value: "Transfer of tax liability - VAT is not calculated"
             }
           ]
         : [])
     ],
     table: {
       title: "REKAPITULACIJA",
-      headers: ["STAVKA", "IZNOS"],
+      headers: ["ITEM", "AMOUNT"],
       rows: finalRecapRows,
       columnWidths: [5, 2],
       aligns: ["left", "right"],
@@ -489,14 +489,14 @@ export async function GET(
     },
     extraTables: [
       {
-        title: "POPIS STAVKI",
-        headers: ["R.b.", "Opis", "JM", "Kolicina", "Cijena", "Iznos"],
+        title: "LIST OF ITEMS",
+        headers: ["R.b.", "Description", "JM", "Amount", "Price", "Amount"],
         rows:
           rows.length > 0
             ? rows
             : [[
                 "-",
-                "Nema stavki",
+                "There are no items",
                 "-",
                 formatAmount(0, {
                   format: settings.amount_format,
@@ -520,7 +520,7 @@ export async function GET(
         boldRowIndexes: detailBoldRowIndexes
       }
     ],
-    footerNote: toAsciiText(`Dokument ${number} | Generirano ${formatDate(new Date())}`)
+    footerNote: toAsciiText(`Document ${number} | Generated by ${formatDate(new Date())}`)
   });
 
   await Promise.all([
@@ -541,7 +541,7 @@ export async function GET(
   return new NextResponse(new Uint8Array(pdf), {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `inline; filename="${number}-popis-stavki.pdf"`,
+      "Content-Disposition": `inline filename=" ${number}-list-items.pdf"`,
       "Cache-Control": "private, no-store, max-age=0",
       "Pragma": "no-cache",
       "Expires": "0"

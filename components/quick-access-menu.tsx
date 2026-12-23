@@ -71,16 +71,15 @@ export function QuickAccessMenu() {
         aria-expanded={open}
       >
         <SparkIcon className="h-4 w-4" />
-        <span className="hidden xl:inline">Brzi pristup</span>
+        <span className="hidden xl:inline">Quick access</span>
       </button>
 
       {open ? (
-        <div className="quick-access-menu" role="group" aria-label="Brzi pristup">
+        <div className="quick-access-menu" role="group" aria-label="Quick access">
           <div className="quick-access-section">
             <div className="quick-access-header">
-              <p className="quick-access-title">Nedavno otvoreno</p>
-              <button type="button" className="secondary !px-2 !py-1 text-xs" onClick={() => setOpen(false)}>
-                Zatvori
+              <p className="quick-access-title">Recently opened</p>
+              <button type="button" className="secondary !px-2 !py-1 text-xs" onClick={() => setOpen(false)}>Close
               </button>
             </div>
             <div className="quick-access-list">
@@ -90,14 +89,14 @@ export function QuickAccessMenu() {
                   <span className="quick-access-item-subtitle">{item.subtitle ?? "Workspace"}</span>
                 </Link>
               ))}
-              {recent.length === 0 ? <p className="small">Jos nema nedavno otvorenih stranica.</p> : null}
+              {recent.length === 0 ? <p className="small">There are no recently opened pages yet.</p> : null}
             </div>
           </div>
 
           <div className="quick-access-divider" />
 
           <div className="quick-access-section">
-            <p className="quick-access-title">Favoriti</p>
+            <p className="quick-access-title">Favorites</p>
             <div className="quick-access-list">
               {favorites.map((item) => (
                 <Link key={item.id} href={item.href} className="quick-access-item" onClick={() => setOpen(false)}>
@@ -105,7 +104,7 @@ export function QuickAccessMenu() {
                   <span className="quick-access-item-subtitle">{item.client ?? "Projekt"}</span>
                 </Link>
               ))}
-              {favorites.length === 0 ? <p className="small">Dodaj projekt u favorite da se pojavi ovdje.</p> : null}
+              {favorites.length === 0 ? <p className="small">Add the project to your favorites so that it appears here.</p> : null}
             </div>
           </div>
         </div>

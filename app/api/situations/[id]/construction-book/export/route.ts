@@ -85,7 +85,7 @@ function buildDefaultLines(quantity: number): ConstructionBookLine[] {
   return [
     {
       id: "line-1",
-      description: "Izvedeno u ovoj situaciji",
+      description: "Performed in this progress certificate",
       count: String(roundQty(quantity)),
       length: "",
       width: "",
@@ -233,7 +233,7 @@ export async function GET(
 
   if (certificateError || !certificate) {
     return NextResponse.json(
-      { error: certificateError?.message ?? "Situacija nije pronađena." },
+      { error: certificateError?.message ?? "No progress certificate found." },
       { status: 404 }
     );
   }
@@ -321,7 +321,7 @@ export async function GET(
   for (const item of (allItems ?? []) as CostSheetItem[]) {
     const type = toItemType(item.item_type);
     if (type === "category" || type === "section") {
-      currentCategory = `${item.code ? `${item.code} ` : ""}${item.description ?? ""}`.trim();
+      currentCategory = `${item.code ? `${item.code}` : ""}${item.description ?? ""}`.trim();
     }
     categoryByItemId.set(item.id, currentCategory);
   }
@@ -339,7 +339,7 @@ export async function GET(
       const currentQuantity = current?.quantity ?? 0;
       const situationQuantity = roundQty(Math.max(0, currentQuantity - previous));
       const parent = item.parent_item_id ? itemById.get(item.parent_item_id) : null;
-      const descriptionPrefix = parent ? `${parent.code ? `${parent.code} ` : ""}${parent.description ?? ""} ` : "";
+      const descriptionPrefix = parent ? `${parent.code ? `${parent.code} ` : ""}${parent.description ?? ""}` : "";
       return {
         item,
         index,
@@ -356,13 +356,13 @@ export async function GET(
 
   const workbook = XLSX.utils.book_new();
   const summaryRows = [
-    ["Građevinska knjiga", certificate.name],
+    ["Construction log", certificate.name],
     ["Projekt", (certificate.projects as { name?: string } | null)?.name ?? "-"],
-    ["Troškovnik", (certificate.cost_sheets as { name?: string } | null)?.name ?? "-"],
+    ["Bill of quantities", (certificate.cost_sheets as { name?: string } | null)?.name ?? "-"],
     ["Period", `${formatDate(certificate.period_from)} - ${formatDate(certificate.period_to)}`],
-    ["Datum exporta", formatDate(new Date())],
+    ["Date of export", formatDate(new Date())],
     [],
-    ["GK", "Redni broj", "Opis", "JM", "Količina ove situacije", "Dokaznica"]
+    ["GK", "Ordinal number", "Description", "JM", "The amount of this progress certificate", "Dokaznica"]
   ];
 
   bookItems.forEach((row, index) => {
@@ -382,8 +382,8 @@ export async function GET(
   const usedSheetNames = new Set(["POPIS"]);
   bookItems.forEach((row, index) => {
     const sheetRows: Array<Array<string | number>> = [
-      ["GRAĐEVINA :", (certificate.projects as { name?: string } | null)?.name ?? "-", "", "", "Stranica:", index + 1],
-      ["OPIS RADOVA :", certificate.name, "", row.category],
+      ["BUILDING:", (certificate.projects as { name?: string } | null)?.name ?? "-", "", "", "Page:", index + 1],
+      ["DESCRIPTION OF WORK:", certificate.name, "", row.category],
       ["", row.category],
       [row.description],
       [],
@@ -392,12 +392,12 @@ export async function GET(
       [],
       [],
       [],
-      ["Redni broj predračuna :", "Jedinica mjere :", "Ukupna količina po predračunu :", "Jedinična cijena :", "Obavljena količina radova :", ""],
-      [row.rb, row.unit, row.totalQuantity, row.unitPrice, "mjesečno", "ukupno"],
+      ["Serial number of the invoice:", "Jedinica mjere :", "Total quantity according to the estimate:", "Unit price:", "Completed amount of works:", ""],
+      [row.rb, row.unit, row.totalQuantity, row.unitPrice, "monthly", "ukupno"],
       ["", "", "", "DONOS:", "", ""],
       [],
-      ["Dokaznica mjera", "", "", "", "", "Količina"],
-      ["Opis", "Broj", "Duljina", "Širina", "Visina", "Ukupno"]
+      ["Dokaznica mjera", "", "", "", "", "Amount"],
+      ["Description", "Number", "Length", "Width", "Height", "In total"]
     ];
     const lines = linesByItemId.get(row.item.id)?.length
       ? linesByItemId.get(row.item.id) ?? []
@@ -417,8 +417,8 @@ export async function GET(
       sheetRows.push(["", "", "", "", "", ""]);
     }
     const totalRow = sheetRows.length + 1;
-    sheetRows.push(["", "", "", "", "UKUPNO DOKAZNICA:", ""]);
-    sheetRows.push(["", "", "", "", "KOLIČINA U SITUACIJI:", row.situationQuantity]);
+    sheetRows.push(["", "", "", "", "TOTAL RECEIPTS:", ""]);
+    sheetRows.push(["", "", "", "", "QUANTITY IN THE progress certificate:", row.situationQuantity]);
 
     const sheet = XLSX.utils.aoa_to_sheet(sheetRows);
     sheet["!cols"] = [
@@ -494,7 +494,7 @@ export async function GET(
   });
 
   const buffer = XLSX.write(workbook, { type: "buffer", bookType: "xlsx" });
-  const filename = `${safeName(`gradevinska-knjiga-${certificate.name ?? "situacija"}`)}.xlsx`;
+  const filename = `${safeName(`building-book- ${certificate.name ?? "situacija"}`)}.xlsx`;
 
   await Promise.all([
     logDownload({

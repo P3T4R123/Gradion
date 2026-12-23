@@ -29,10 +29,11 @@ export function LoginScreen({
   return (
     <View style={styles.container}>
       <View style={styles.brand}>
-        <Image source={require("../../../assets/gradion-wordmark.png")} style={styles.brandWordmark} resizeMode="contain" accessibilityLabel="Gradion — poslovno-informacijski sustav" />
+        <Image source={require("../../../assets/icon.png")} style={styles.brandWordmark} resizeMode="contain" accessibilityLabel="Gradion" />
+        <Text style={styles.brandName}>Gradion</Text>
       </View>
 
-      <SectionCard title={registering ? "Registracija" : "Prijava"}>
+      <SectionCard title={registering ? "Sign up" : "Login"}>
         <View style={styles.form}>
           <AppTextInput
             autoCapitalize="none"
@@ -44,7 +45,7 @@ export function LoginScreen({
           <View style={styles.passwordField}>
             <AppTextInput
               secureTextEntry={!passwordVisible}
-              placeholder="Lozinka"
+              placeholder="Password"
               value={password}
               onChangeText={onPasswordChange}
             />
@@ -52,20 +53,20 @@ export function LoginScreen({
               style={styles.passwordToggle}
               onPress={() => setPasswordVisible((visible) => !visible)}
               accessibilityRole="button"
-              accessibilityLabel={passwordVisible ? "Sakrij lozinku" : "Prikazi lozinku"}
+              accessibilityLabel={passwordVisible ? "Hide password" : "Show password"}
             >
-              <Text style={styles.passwordToggleText}>{passwordVisible ? "Sakrij" : "Prikazi"}</Text>
+              <Text style={styles.passwordToggleText}>{passwordVisible ? "Hide" : "Apply filters"}</Text>
             </Pressable>
           </View>
           {error ? <Text style={styles.error}>{error}</Text> : null}
-          <PrimaryButton label={loading ? "Obrada..." : registering ? "Zatrazi pristup" : "Udi"} onPress={registering ? onRegister : onSubmit} disabled={loading} />
+          <PrimaryButton label={loading ? "Processing..." : registering ? "Request access" : "Sign in"} onPress={registering ? onRegister : onSubmit} disabled={loading} />
           {!registering && process.env.EXPO_PUBLIC_ENABLE_GOOGLE_LOGIN === "true" ? (
             <Pressable style={styles.googleButton} onPress={onGoogleSignIn} disabled={loading}>
-              <Text style={styles.googleButtonText}>Nastavi s Googleom</Text>
+              <Text style={styles.googleButtonText}>Continue with Google</Text>
             </Pressable>
           ) : null}
           {process.env.EXPO_PUBLIC_ENABLE_SIGNUP === "true" ? (          <Pressable style={styles.registerButton} onPress={() => setRegistering((value) => !value)} disabled={loading}>
-            <Text style={styles.registerButtonText}>{registering ? "Vec imam racun" : "Registriraj se za Gradion"}</Text>
+            <Text style={styles.registerButtonText}>{registering ? "I already have an account" : "Register for Gradion"}</Text>
           </Pressable>) : null}
           {loading ? <ActivityIndicator color={colors.ink} /> : null}
         </View>
@@ -85,10 +86,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing.sm,
   },
-  brandWordmark: {
-    width: 280,
-    height: 104,
-  },
+  brandWordmark: { width: 76, height: 76 },
+  brandName: { fontSize: 26, fontWeight: "800", color: colors.textStrong },
   form: {
     gap: spacing.md,
   },

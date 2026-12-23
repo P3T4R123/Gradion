@@ -58,7 +58,7 @@ export async function POST() {
   const todayStartISO = startOfTodayISO();
   const settings = await getPublicAppSettings();
   if (!settings.reminder_enabled) {
-    return NextResponse.json({ ok: true, disabled: true, message: "Reminder je isključen u settings." });
+    return NextResponse.json({ ok: true, disabled: true, message: "Reminder is turned off in settings." });
   }
   const upcomingDays = Math.max(1, Math.min(30, Number(settings.reminder_upcoming_days ?? 3)));
   const inThreeDays = new Date();
@@ -119,11 +119,11 @@ export async function POST() {
     const dueLabel = invoice.due_date;
     const level = type === "overdue" ? "error" : "warning";
     const title =
-      type === "overdue" ? "Račun je dospio" : "Račun uskoro dospijeva";
+      type === "overdue" ? "The invoice is due" : "The invoice is due soon";
     const message =
       type === "overdue"
-        ? `Račun ${invoice.invoice_no} (${projectName}) je dospio ${dueLabel}.`
-        : `Račun ${invoice.invoice_no} (${projectName}) dospijeva ${dueLabel}.`;
+        ? `Account ${invoice.invoice_no} ( ${projectName} ) is due ${dueLabel} .`
+        : `Invoice ${invoice.invoice_no} ( ${projectName} ) is due ${dueLabel} .`;
 
     for (const targetUserId of targetUsers) {
       await pushNotification({

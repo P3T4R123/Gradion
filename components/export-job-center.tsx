@@ -62,14 +62,14 @@ export function ExportJobCenter() {
       });
       const payload = (await response.json().catch(() => ({}))) as { error?: string };
       if (!response.ok) {
-        throw new Error(String(payload.error ?? "Queue job nije uspio."));
+        throw new Error(String(payload.error ?? "Queue job failed."));
       }
       await refresh();
       window.dispatchEvent(
-        new CustomEvent("gbm:toast", { detail: { message: "Export job je kreiran." } })
+        new CustomEvent("gbm:toast", { detail: { message: "Export job created." } })
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Greška kod queue joba.");
+      setError(err instanceof Error ? err.message : "Queue job error.");
     } finally {
       setPendingType(null);
     }
@@ -79,14 +79,13 @@ export function ExportJobCenter() {
     <article className="card space-y-4">
       <div>
         <h3 className="section-title">Background export jobs</h3>
-        <p className="section-subtitle">
-          Queue za teže exporte + povijest preuzimanja.
+        <p className="section-subtitle">Queue for more difficult exports + download history.
         </p>
       </div>
 
       <div className="row">
         <label className="field w-full sm:!max-w-[220px]">
-          <span>Mjesec (YYYY-MM)</span>
+          <span>Month (YYYY-MM)</span>
           <input value={month} onChange={(event) => setMonth(event.target.value)} placeholder="2026-02" />
         </label>
         <button
@@ -95,10 +94,9 @@ export function ExportJobCenter() {
           disabled={pendingType !== null}
           onClick={() => queueJob("accounting_zip", { month })}
         >
-          {pendingType === "accounting_zip" ? "Queue..." : "Queue računovodstvo ZIP"}
+          {pendingType === "accounting_zip" ? "Queue..." : "Queue accounting ZIP"}
         </button>
-        <button type="button" className="secondary w-full sm:w-auto" onClick={refresh}>
-          Osvježi listu
+        <button type="button" className="secondary w-full sm:w-auto" onClick={refresh}>Refresh the list
         </button>
       </div>
       {error ? <p className="small text-red-600">{error}</p> : null}
@@ -111,16 +109,15 @@ export function ExportJobCenter() {
               <div key={job.id} className="rounded-lg border border-slate-200 bg-slate-50 p-2 text-sm">
                 <p className="font-semibold text-slate-900">{job.type}</p>
                 <p className="small">Status: {job.status}</p>
-                <p className="small">Kreirano: {job.created_at}</p>
+                <p className="small">Created: {job.created_at}</p>
                 {job.file_url ? (
-                  <a className="button secondary mt-2" href={job.file_url}>
-                    Preuzmi
+                  <a className="button secondary mt-2" href={job.file_url}>Download
                   </a>
                 ) : null}
                 {job.error ? <p className="small text-red-600">{job.error}</p> : null}
               </div>
             ))}
-            {jobs.length === 0 ? <p className="small">Nema export jobova.</p> : null}
+            {jobs.length === 0 ? <p className="small">There are no export jobs.</p> : null}
           </div>
         </article>
 
@@ -130,10 +127,10 @@ export function ExportJobCenter() {
             {history.map((entry) => (
               <div key={entry.id} className="rounded-lg border border-slate-200 bg-slate-50 p-2 text-sm">
                 <p className="font-medium text-slate-900">{entry.endpoint}</p>
-                <p className="small">Vrijeme: {entry.created_at}</p>
+                <p className="small">Time: {entry.created_at}</p>
               </div>
             ))}
-            {history.length === 0 ? <p className="small">Nema preuzimanja.</p> : null}
+            {history.length === 0 ? <p className="small">No download.</p> : null}
           </div>
         </article>
       </div>

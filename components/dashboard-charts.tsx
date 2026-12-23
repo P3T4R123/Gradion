@@ -153,9 +153,8 @@ export function DashboardCharts({
     <section className="grid gap-4 xl:grid-cols-12">
       <article className="card xl:col-span-8">
         <div className="mb-3">
-          <h3 className="section-title">Cashflow trend (8 mjeseci)</h3>
-          <p className="section-subtitle">
-            Jasno poređenje prihoda i ukupnog troška kroz vrijeme.
+          <h3 className="section-title">Cashflow trend (8 months)</h3>
+          <p className="section-subtitle">Clear comparison of revenue and total cost over time.
           </p>
         </div>
         <div className="mb-3 flex flex-wrap gap-2">
@@ -169,8 +168,7 @@ export function DashboardCharts({
             <span
               className="h-2 w-2 rounded-full"
               style={{ backgroundColor: chartPalette.revenue }}
-            />
-            Prihod
+            />Income
           </span>
           <span
             className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium text-slate-700"
@@ -182,8 +180,7 @@ export function DashboardCharts({
             <span
               className="h-2 w-2 rounded-full"
               style={{ backgroundColor: chartPalette.cost }}
-            />
-            Trosak + rad
+            />Cost + work
           </span>
         </div>
         <div className="w-full">
@@ -252,9 +249,8 @@ export function DashboardCharts({
 
       <article className="card xl:col-span-4">
         <div className="mb-3">
-          <h3 className="section-title">Struktura troskova</h3>
-          <p className="section-subtitle">
-            Top kategorije po udjelu u ukupnoj potrosnji.
+          <h3 className="section-title">Cost structure</h3>
+          <p className="section-subtitle">Top categories by share in total consumption.
           </p>
         </div>
         <div className="space-y-3">
@@ -287,9 +283,8 @@ export function DashboardCharts({
 
       <article className="card xl:col-span-7">
         <div className="mb-3">
-          <h3 className="section-title">Profit po projektu</h3>
-          <p className="section-subtitle">
-            Najprofitabilniji projekti u trenutnom datasetu.
+          <h3 className="section-title">Profit per project</h3>
+          <p className="section-subtitle">The most profitable projects in the current dataset.
           </p>
         </div>
         <div className="space-y-3">
@@ -332,15 +327,13 @@ export function DashboardCharts({
 
       <article className="card xl:col-span-5">
         <div className="mb-3">
-          <h3 className="section-title">Dnevni troskovi (14 dana)</h3>
-          <p className="section-subtitle">
-            Brzi signal potrošnje kroz zadnje dvije sedmice.
+          <h3 className="section-title">Daily expenses (14 days)</h3>
+          <p className="section-subtitle">Fast consumption signal over the last two weeks.
           </p>
         </div>
         <div className="mb-4 grid gap-3 sm:grid-cols-3">
           <div className="rounded-xl border border-slate-200 bg-white/70 px-3 py-2">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
-              Ukupno
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">In total
             </p>
             <p className="mt-1 text-base font-semibold text-slate-900">
               {fmtCurrency(totalDaily)}
@@ -348,7 +341,7 @@ export function DashboardCharts({
           </div>
           <div className="rounded-xl border border-slate-200 bg-white/70 px-3 py-2">
             <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
-              Prosjek
+              Average
             </p>
             <p className="mt-1 text-base font-semibold text-slate-900">
               {fmtCurrency(averageDaily)}
@@ -356,7 +349,7 @@ export function DashboardCharts({
           </div>
           <div className="rounded-xl border border-slate-200 bg-white/70 px-3 py-2">
             <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
-              Peak dan
+              Peak day
             </p>
             <p className="mt-1 text-base font-semibold text-slate-900">
               {dailyPeak
@@ -370,7 +363,7 @@ export function DashboardCharts({
             viewBox={`0 0 ${dailyChartWidth} ${dailyChartHeight}`}
             className="h-[220px] w-full sm:h-[250px]"
             role="img"
-            aria-label="Stupčasti dijagram dnevnih troškova za zadnjih 14 dana"
+            aria-label="Bar chart of daily costs for the last 14 days"
           >
             {[0, 0.25, 0.5, 0.75, 1].map((ratio) => {
               const y =

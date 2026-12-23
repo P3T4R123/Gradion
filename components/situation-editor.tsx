@@ -34,15 +34,15 @@ const COLUMN_DEFS: Array<{
   defaultWidth: number;
 }> = [
   { key: "include", label: "Include", minWidth: 90, maxWidth: 180, defaultWidth: 104 },
-  { key: "description", label: "Opis stavke", minWidth: 280, maxWidth: 920, defaultWidth: 560 },
+  { key: "description", label: "Item description", minWidth: 280, maxWidth: 920, defaultWidth: 560 },
   { key: "unit", label: "JM", minWidth: 84, maxWidth: 180, defaultWidth: 96 },
-  { key: "boq_quantity", label: "BoQ količina", align: "right", minWidth: 110, maxWidth: 220, defaultWidth: 132 },
-  { key: "already_executed", label: "Već izvedeno", align: "right", minWidth: 110, maxWidth: 220, defaultWidth: 132 },
-  { key: "remaining", label: "Preostalo", align: "right", minWidth: 110, maxWidth: 220, defaultWidth: 132 },
-  { key: "current_executed", label: "Izvedeno (ova)", align: "right", minWidth: 130, maxWidth: 260, defaultWidth: 148 },
-  { key: "variance", label: "Odstupanje", align: "right", minWidth: 120, maxWidth: 240, defaultWidth: 140 },
-  { key: "unit_price", label: "Jed. cijena", align: "right", minWidth: 120, maxWidth: 240, defaultWidth: 136 },
-  { key: "amount", label: "Iznos", align: "right", minWidth: 120, maxWidth: 260, defaultWidth: 148 }
+  { key: "boq_quantity", label: "BoQ quantity", align: "right", minWidth: 110, maxWidth: 220, defaultWidth: 132 },
+  { key: "already_executed", label: "Already performed", align: "right", minWidth: 110, maxWidth: 220, defaultWidth: 132 },
+  { key: "remaining", label: "Remaining", align: "right", minWidth: 110, maxWidth: 220, defaultWidth: 132 },
+  { key: "current_executed", label: "Derived (this)", align: "right", minWidth: 130, maxWidth: 260, defaultWidth: 148 },
+  { key: "variance", label: "Variance", align: "right", minWidth: 120, maxWidth: 240, defaultWidth: 140 },
+  { key: "unit_price", label: "Eat. price", align: "right", minWidth: 120, maxWidth: 240, defaultWidth: 136 },
+  { key: "amount", label: "Amount", align: "right", minWidth: 120, maxWidth: 260, defaultWidth: 148 }
 ];
 
 function defaultColumnLayout(): ColumnLayoutState {
@@ -134,8 +134,8 @@ function parseNum(raw: string) {
 
 function propagationMessage(count: number) {
   if (count <= 0) return "";
-  if (count === 1) return " Ažurirana je i 1 kasnija PS.";
-  return ` Ažurirane su i ${count} kasnije PS.`;
+  if (count === 1) return " 1 later PS was also updated.";
+  return ` Also updated ${count} later PS.`;
 }
 
 function roundToCents(value: number) {
@@ -204,7 +204,7 @@ function proofLineHasContent(line: ConstructionBookLine) {
 }
 
 function formatQuantity(value: number) {
-  return Number(value.toFixed(3)).toLocaleString("hr-HR", {
+  return Number(value.toFixed(3)).toLocaleString("en-GB", {
     minimumFractionDigits: 0,
     maximumFractionDigits: 3
   });
@@ -561,7 +561,7 @@ export function SituationEditor({
   const categoryLabelById = useMemo(() => {
     const map = new Map<string, string>();
     for (const row of computedRows) {
-      const label = `${row.code ? `${row.code} ` : ""}${row.description}`.trim();
+      const label = `${row.code ? `${row.code}` : ""}${row.description}`.trim();
       if (row.level === 1) {
         map.set(row.cost_sheet_item_id, label);
       } else if (row.level === 2 && row.categoryId === row.cost_sheet_item_id) {
@@ -598,7 +598,7 @@ export function SituationEditor({
 
       return orderedCategoryIds.map((categoryId) => ({
         categoryId,
-        label: categoryLabelById.get(categoryId) ?? "Kategorija",
+        label: categoryLabelById.get(categoryId) ?? "Category",
         totalCents: categoryTotalsCents.get(categoryId) ?? 0
       }));
     },
@@ -689,7 +689,7 @@ export function SituationEditor({
         rowsWithSubtotal.push({
           kind: "subtotal",
           categoryId: currentCategoryId,
-          label: categoryLabelById.get(currentCategoryId) ?? "Kategorija",
+          label: categoryLabelById.get(currentCategoryId) ?? "Category",
           totalCents: visibleCategoryTotalsCents.get(currentCategoryId) ?? 0
         });
       }
@@ -802,45 +802,45 @@ export function SituationEditor({
 
     return [
       {
-        label: "Ciljani status",
+        label: "Target status",
         value: status === nextStatus ? nextStatus : `${status} -> ${nextStatus}`,
         tone: status === nextStatus ? "neutral" : nextStatus === "final" ? "warn" : "good"
       },
       {
-        label: "Promijenjene stavke",
+        label: "Changed items",
         value: String(changedRowCount),
         tone: changedRowCount > 0 ? "warn" : "neutral"
       },
       {
-        label: "Odabrane stavke",
+        label: "Selected items",
         value: String(selectedCount),
         tone: selectedCount > 0 ? "good" : "neutral"
       },
       {
-        label: "Ukupno situacije",
+        label: "Total progress certificate",
         value: fromCents(situationTotalCents, amountFormat, currency)
       },
       {
-        label: "Za naplatu",
+        label: "For billing",
         value: fromCents(toBillCents, amountFormat, currency),
         tone: toBillCents > 0 ? "good" : "neutral"
       },
       {
-        label: "Prekoracenja",
+        label: "Overages",
         value:
           overrunCount > 0
-            ? `${overrunCount} stavki / ${fromCents(overrunAmountCents, amountFormat, currency)}`
-            : "Nema",
+            ? ` ${overrunCount} items / ${fromCents(overrunAmountCents, amountFormat, currency)}`
+            : "There is none",
         tone: overrunCount > 0 ? "warn" : "good"
       },
       {
         label: "Period",
-        value: periodChanged ? "Promijenjen" : "Bez promjene",
+        value: periodChanged ? "Changed" : "No change",
         tone: periodChanged ? "good" : "neutral"
       },
       {
-        label: "Naziv i naplaceno",
-        value: nameChanged || collectedChanged ? "Azurirano" : "Bez promjene",
+        label: "Name and charge",
+        value: nameChanged || collectedChanged ? "Updated" : "No change",
         tone: nameChanged || collectedChanged ? "good" : "neutral"
       }
     ] as Array<{ label: string; value: string; tone?: "neutral" | "warn" | "good" }>;
@@ -879,7 +879,7 @@ export function SituationEditor({
 
         if (!active) return;
         if (!response.ok) {
-          throw new Error(payload?.error ?? "Neuspjelo učitavanje građevinske knjige.");
+          throw new Error(payload?.error ?? "Failed to load construction log.");
         }
 
         const nextEntries: Record<string, ConstructionBookLine[]> = {};
@@ -889,14 +889,14 @@ export function SituationEditor({
         setConstructionBookEntries(nextEntries);
         setConstructionBookSetupRequired(Boolean(payload?.setupRequired));
         if (payload?.setupRequired) {
-          setConstructionBookMessage(payload.message ?? "Treba pokrenuti novu migraciju za građevinsku knjigu.");
+          setConstructionBookMessage(payload.message ?? "A new migration for the construction log needs to be started.");
         }
       } catch (loadError) {
         if (!active) return;
         setConstructionBookError(
           loadError instanceof Error
             ? loadError.message
-            : "Neuspjelo učitavanje građevinske knjige."
+            : "Failed to load construction log."
         );
       }
     }
@@ -1044,7 +1044,7 @@ export function SituationEditor({
       )
     );
     setHasUnsavedChanges(true);
-    setConstructionBookMessage("Ukupno iz dokaznice je prebačeno u količinu stavke. Spremi situaciju za trajni upis.");
+    setConstructionBookMessage("The total from the receipt is transferred to the quantity of the item. Save the progress certificate for permanent registration.");
   }
 
   async function saveConstructionBook() {
@@ -1065,17 +1065,17 @@ export function SituationEditor({
       });
       const payload = (await response.json().catch(() => null)) as { error?: string } | null;
       if (!response.ok) {
-        throw new Error(payload?.error ?? "Neuspjelo spremanje građevinske knjige.");
+        throw new Error(payload?.error ?? "Failed to save construction log.");
       }
 
       setConstructionBookDirty(false);
       setConstructionBookSetupRequired(false);
-      setConstructionBookMessage("Građevinska knjiga je spremljena.");
+      setConstructionBookMessage("The construction log has been saved.");
     } catch (saveError) {
       setConstructionBookError(
         saveError instanceof Error
           ? saveError.message
-          : "Neuspjelo spremanje građevinske knjige."
+          : "Failed to save construction log."
       );
     } finally {
       setIsConstructionBookSaving(false);
@@ -1215,23 +1215,23 @@ export function SituationEditor({
       case "include":
         return "Include";
       case "description":
-        return "Opis stavke";
+        return "Item description";
       case "unit":
         return "JM";
       case "boq_quantity":
-        return "BoQ količina";
+        return "BoQ quantity";
       case "already_executed":
-        return "Već izvedeno";
+        return "Already performed";
       case "remaining":
-        return "Preostalo";
+        return "Remaining";
       case "current_executed":
-        return "Izvedeno (ova)";
+        return "Derived (this)";
       case "variance":
-        return "Odstupanje";
+        return "Variance";
       case "unit_price":
-        return "Jed. cijena";
+        return "Eat. price";
       case "amount":
-        return "Iznos";
+        return "Amount";
       default:
         return "";
     }
@@ -1243,8 +1243,8 @@ export function SituationEditor({
     const overrun = varianceState === "overrun";
     const underrun = varianceState === "underrun";
     const descriptionPrefix =
-      row.level === 4 && row.sub_label ? `${row.sub_label.toUpperCase()}) ` : "";
-    const codePrefix = row.code ? `${row.code} ` : "";
+      row.level === 4 && row.sub_label ? `${row.sub_label.toUpperCase()})` : "";
+    const codePrefix = row.code ? `${row.code}` : "";
 
     switch (columnKey) {
       case "include":
@@ -1367,7 +1367,7 @@ export function SituationEditor({
 
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error(String(payload?.error ?? "Neuspjelo spremanje situacije."));
+        throw new Error(String(payload?.error ?? "Failed to save progress certificate."));
       }
 
       setStatus(nextStatus);
@@ -1377,9 +1377,9 @@ export function SituationEditor({
       const successMessage =
         nextStatus === "final"
           ? updatingExistingFinal
-            ? "Final situacija je ažurirana."
-            : "Situacija je zaključena (final)."
-          : "Situacija je spremljena.";
+            ? "The final progress certificate has been updated."
+            : "The progress certificate is concluded (final)."
+          : "The progress certificate is saved.";
       const fullSuccessMessage = `${successMessage}${propagationMessage(propagatedCertificates)}`;
       setMessage(fullSuccessMessage);
       window.dispatchEvent(
@@ -1390,7 +1390,7 @@ export function SituationEditor({
         })
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Greška pri spremanju.");
+      setError(err instanceof Error ? err.message : "Error saving.");
     } finally {
       setIsSaving(false);
     }
@@ -1460,9 +1460,8 @@ export function SituationEditor({
       <article id="editor-summary" className="rounded-2xl border border-slate-300 bg-white/95 p-4 shadow-card backdrop-blur">
         <div className="row-between items-start">
           <div>
-            <h2 className="section-title">Editor situacije</h2>
-            <p className="section-subtitle">
-              Projekt: {projectName} | Troškovnik: {costSheetName}
+            <h2 className="section-title">Progress certificate editor</h2>
+            <p className="section-subtitle">Project: {projectName}| bill of quantities: {costSheetName}
             </p>
           </div>
           <div className="row w-full sm:w-auto sm:justify-end">
@@ -1475,7 +1474,7 @@ export function SituationEditor({
                   disabled={isSaving}
                   onClick={() => requestSave("final")}
                 >
-                  {isSaving ? "Spremam..." : "Spremi izmjene (final)"}
+                  {isSaving ? "Saving..." : "Save changes (final)"}
                 </button>
               ) : (
                 <>
@@ -1485,15 +1484,14 @@ export function SituationEditor({
                     disabled={isSaving}
                     onClick={() => requestSave("draft")}
                   >
-                    {isSaving ? "Spremam..." : "Spremi draft"}
+                    {isSaving ? "Saving..." : "Save the draft"}
                   </button>
                   <button
                     type="button"
                     className="w-full sm:w-auto"
                     disabled={isSaving}
                     onClick={() => requestSave("final")}
-                  >
-                    Zaključi (final)
+                  >Conclude (final)
                   </button>
                 </>
               )
@@ -1503,7 +1501,7 @@ export function SituationEditor({
 
         <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-8">
           <label className="field lg:col-span-2">
-            <span>Naziv situacije</span>
+            <span>The name of the progress certificate</span>
             <input
               value={name}
               onChange={(e) => {
@@ -1514,7 +1512,7 @@ export function SituationEditor({
             />
           </label>
           <label className="field">
-            <span>Period od</span>
+            <span>Period of</span>
             <input
               type="date"
               value={periodFrom}
@@ -1526,7 +1524,7 @@ export function SituationEditor({
             />
           </label>
           <label className="field">
-            <span>Period do</span>
+            <span>Period end</span>
             <input
               type="date"
               value={periodTo}
@@ -1538,7 +1536,7 @@ export function SituationEditor({
             />
           </label>
           <label className="field lg:col-span-2">
-            <span>Naplaćeno do sada ({currency})</span>
+            <span>Charged so far ({currency})</span>
             <input
               type="number"
               min="0"
@@ -1552,46 +1550,45 @@ export function SituationEditor({
             />
           </label>
           <article className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-            <p className="kpi-label">Ukupno</p>
+            <p className="kpi-label">In total</p>
             <p className="text-lg font-semibold text-slate-900">
               {fromCents(situationTotalCents, amountFormat, currency)}
             </p>
           </article>
           <article className="rounded-xl border border-blue-300 bg-blue-50 p-3">
-            <p className="kpi-label text-blue-700">Za naplatu (ova PS)</p>
+            <p className="kpi-label text-blue-700">For payment (this PS)</p>
             <p className="text-lg font-semibold text-blue-800">
               {fromCents(toBillCents, amountFormat, currency)}
             </p>
             {overCollectedCents > 0 ? (
-              <p className="small text-red-700">
-                Naplaćeno više od ukupnog: {fromCents(overCollectedCents, amountFormat, currency)}
+              <p className="small text-red-700">Charged more than the total: {fromCents(overCollectedCents, amountFormat, currency)}
               </p>
             ) : null}
           </article>
           <article className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-            <p className="kpi-label">Odabrane stavke</p>
+            <p className="kpi-label">Selected items</p>
             <p className="text-lg font-semibold text-slate-900">{selectedCount}</p>
           </article>
           <article className="rounded-xl border border-emerald-300 bg-emerald-50 p-3">
-            <p className="kpi-label text-emerald-700">Prekoračenje ({currency})</p>
+            <p className="kpi-label text-emerald-700">Exceeding ({currency})</p>
             <p className="text-lg font-semibold text-emerald-800">
               {fromCents(overrunAmountCents, amountFormat, currency)}
             </p>
             <p className="small text-emerald-700">
-              {overrunSharePct.toFixed(1)}% od ukupno
+              {overrunSharePct.toFixed(1)}% of total
             </p>
           </article>
           <article className="rounded-xl border border-yellow-300 bg-yellow-50 p-3">
-            <p className="kpi-label text-red-700">Ispod plana ({currency})</p>
+            <p className="kpi-label text-red-700">Below plan ({currency})</p>
             <p className="text-lg font-semibold text-red-700">
               {fromCents(underrunAmountCents, amountFormat, currency)}
             </p>
             <p className="small text-red-700">
-              {underrunSharePct.toFixed(1)}% od ukupno
+              {underrunSharePct.toFixed(1)}% of total
             </p>
           </article>
           <article className="rounded-xl border border-slate-300 bg-slate-50 p-3">
-            <p className="kpi-label text-slate-700">Razlika ({currency})</p>
+            <p className="kpi-label text-slate-700">Difference ({currency})</p>
             <p
               className={`text-lg font-semibold ${
                 varianceBalanceCents > 0
@@ -1603,26 +1600,24 @@ export function SituationEditor({
             >
               {fromCents(varianceBalanceCents, amountFormat, currency)}
             </p>
-            <p className="small text-slate-600">Prekoračenje minus ispod plana</p>
+            <p className="small text-slate-600">Overrun minus below plan</p>
           </article>
         </div>
 
         <div className="mt-3 row-between items-start">
           <div className="row w-full">
-            <span className="small">Napredak: {progressPct.toFixed(1)}%</span>
+            <span className="small">Progress: {progressPct.toFixed(1)}%</span>
             {externalLock ? (
-              <span className="rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-700">
-                Zaključano od drugog korisnika
+              <span className="rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-700">Locked by another user
               </span>
             ) : null}
             {overrunCount > 0 ? (
-              <span className="rounded-full border border-emerald-300 bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">
-                Prekoračenja: {overrunCount} ({fromCents(overrunAmountCents, amountFormat, currency)})
+              <span className="rounded-full border border-emerald-300 bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">Overages: {overrunCount} ({fromCents(overrunAmountCents, amountFormat, currency)})
               </span>
             ) : null}
             {underrunCount > 0 ? (
               <span className="rounded-full border border-yellow-300 bg-yellow-100 px-2.5 py-1 text-xs font-semibold text-red-700">
-                Ispod plana: {underrunCount} ({fromCents(underrunAmountCents, amountFormat, currency)})
+                Below plan: {underrunCount} ({fromCents(underrunAmountCents, amountFormat, currency)})
               </span>
             ) : null}
             {hasUnsavedChanges ? (
@@ -1630,14 +1625,13 @@ export function SituationEditor({
                 Unsaved changes
               </span>
             ) : (
-              <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700">
-                Sve spremljeno
+              <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700">All saved
               </span>
             )}
           </div>
           <div className="row w-full lg:w-auto">
             <label className="field !mb-0 w-full sm:min-w-[220px]">
-              <span>Filter stavki</span>
+              <span>Filter items</span>
               <select
                 value={tableFilter}
                 onChange={(e) =>
@@ -1648,25 +1642,21 @@ export function SituationEditor({
                   )
                 }
               >
-                <option value="all">Sve stavke</option>
-                <option value="overrun">Samo prekoračenja</option>
-                <option value="underrun">Samo ispod plana</option>
+                <option value="all">All items</option>
+                <option value="overrun">Only overdrafts</option>
+                <option value="underrun">Just below plan</option>
               </select>
             </label>
-            <button type="button" className="secondary w-full sm:w-auto" onClick={expandAll}>
-              Proširi sve
+            <button type="button" className="secondary w-full sm:w-auto" onClick={expandAll}>Expand all
             </button>
-            <button type="button" className="secondary w-full sm:w-auto" onClick={collapseAll}>
-              Sažmi sve
+            <button type="button" className="secondary w-full sm:w-auto" onClick={collapseAll}>Sum it all up
             </button>
             {!isReadOnly ? (
-              <button type="button" className="secondary w-full sm:w-auto" onClick={selectAllRows}>
-                Odaberi sve stavke
+              <button type="button" className="secondary w-full sm:w-auto" onClick={selectAllRows}>Select all items
               </button>
             ) : null}
             {!isReadOnly ? (
-              <button type="button" className="secondary w-full sm:w-auto" onClick={clearSelectedRows}>
-                Poništi odabir
+              <button type="button" className="secondary w-full sm:w-auto" onClick={clearSelectedRows}>Unselect
               </button>
             ) : null}
           </div>
@@ -1679,9 +1669,8 @@ export function SituationEditor({
       <article className="rounded-2xl border border-slate-300 bg-white p-4">
         <div className="row-between items-start">
           <div>
-            <h3 className="section-title">Rekapitulacija</h3>
-            <p className="section-subtitle">
-              Sažetak ukupnih iznosa po kategorijama u ovoj situaciji.
+            <h3 className="section-title">Summary</h3>
+            <p className="section-subtitle">Summary of totals by category in this progress certificate.
             </p>
           </div>
           <div className="row w-full sm:w-auto">
@@ -1690,13 +1679,13 @@ export function SituationEditor({
               className="secondary w-full sm:w-auto"
               onClick={() => setRecapPositiveOnly((prev) => !prev)}
             >
-              {recapPositiveOnly ? "Prikaži sve kategorije" : `Prikaži samo > 0 ${currency}`}
+              {recapPositiveOnly ? "Show all categories" : `Show only > 0 ${currency}`}
             </button>
             <a
               className="button secondary w-full sm:w-auto"
               href={`/api/situations/${certificateId}/recap-export`}
             >
-              Export rekapitulacije (Excel)
+              Export summary (Excel)
             </a>
           </div>
         </div>
@@ -1704,8 +1693,8 @@ export function SituationEditor({
           <table className="app-table w-full min-w-[640px]">
             <thead>
               <tr>
-                <th>Kategorija</th>
-                <th className="text-right">Ukupno</th>
+                <th>Category</th>
+                <th className="text-right">In total</th>
               </tr>
             </thead>
             <tbody>
@@ -1717,7 +1706,7 @@ export function SituationEditor({
                       className="recap-category-link"
                       onClick={() => jumpToCategory(row.categoryId)}
                     >
-                      {`${row.label.toUpperCase()} UKUPNO:`}
+                      {` ${row.label.toUpperCase()} TOTAL:`}
                     </button>
                   </td>
                   <td className="num font-semibold text-slate-900">
@@ -1729,7 +1718,7 @@ export function SituationEditor({
             </tbody>
             <tfoot>
               <tr>
-                <td className="font-semibold text-slate-900">Ukupno situacija</td>
+                <td className="font-semibold text-slate-900">Total progress certificate</td>
                 <td className="num font-semibold text-slate-900">
                   {fromCents(situationTotalCents, amountFormat, currency)}
                 </td>
@@ -1742,9 +1731,8 @@ export function SituationEditor({
       <article id="editor-table" className="rounded-2xl border border-slate-300 bg-slate-100/80 p-4">
         <div className="row-between mb-3 items-start">
           <div>
-            <h3 className="section-title">Tablica stavki</h3>
-            <p className="section-subtitle">
-              Unos izvedenih količina i pregled obračuna po stavkama.
+            <h3 className="section-title">Table of items</h3>
+            <p className="section-subtitle">Input of derived quantities and overview of calculation by item.
             </p>
           </div>
           {canEditLayout ? (
@@ -1754,7 +1742,7 @@ export function SituationEditor({
                 className="secondary w-full sm:w-auto"
                 onClick={() => setLayoutEditMode((prev) => !prev)}
               >
-                {layoutEditMode ? "Zatvori edit mode" : "Edit mode tablice"}
+                {layoutEditMode ? "Close edit mode" : "Edit mode tables"}
               </button>
             </div>
           ) : null}
@@ -1763,13 +1751,12 @@ export function SituationEditor({
           <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-4">
             <div className="row-between mb-3 items-start">
               <div>
-                <h4 className="text-sm font-semibold text-slate-900">Postavke stupaca</h4>
-                <p className="small">
-                  Admin može sakriti stupce i podesiti njihove širine. Sprema se lokalno na ovom browseru.
+                <h4 className="text-sm font-semibold text-slate-900">Column settings</h4>
+                <p className="small">Admin can hide columns and adjust their widths. It is saved locally on this browser.
                 </p>
               </div>
               <button type="button" className="secondary" onClick={resetColumnLayout}>
-                Reset layouta
+                Reset layout
               </button>
             </div>
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -1788,7 +1775,7 @@ export function SituationEditor({
                   </label>
                   <div className="mt-3 space-y-1">
                     <div className="row-between">
-                      <span className="small">Širina</span>
+                      <span className="small">Width</span>
                       <span className="small">{columnLayout[column.key].width}px</span>
                     </div>
                     <input
@@ -1824,7 +1811,7 @@ export function SituationEditor({
                     </th>
                   ))
                 ) : (
-                  <th>Stupci</th>
+                  <th>Columns</th>
                 )}
               </tr>
             </thead>
@@ -1844,7 +1831,7 @@ export function SituationEditor({
                     return (
                       <tr key={`subtotal-${entry.categoryId}-${index}`} className="bg-slate-900/5">
                         <td colSpan={visibleColumnCount} className="num font-semibold text-slate-900">
-                          {`${entry.label.toUpperCase()} UKUPNO:`}
+                          {` ${entry.label.toUpperCase()} TOTAL:`}
                         </td>
                       </tr>
                     );
@@ -1852,7 +1839,7 @@ export function SituationEditor({
                   return (
                     <tr key={`subtotal-${entry.categoryId}-${index}`} className="bg-slate-900/5">
                       <td colSpan={Math.max(visibleColumnCount - 1, 1)} className="num font-semibold text-slate-900">
-                        {`${entry.label.toUpperCase()} UKUPNO:`}
+                        {` ${entry.label.toUpperCase()} TOTAL:`}
                       </td>
                       <td className="num font-semibold text-slate-900">
                         {fromCents(entry.totalCents, amountFormat, currency)}
@@ -1910,8 +1897,7 @@ export function SituationEditor({
                         </td>
                       ))
                     ) : (
-                      <td className="small text-slate-500">
-                        U edit modu uključi barem jedan stupac za prikaz tablice.
+                      <td className="small text-slate-500">In edit mode, include at least one column to display the table.
                       </td>
                     )}
                   </tr>
@@ -1927,16 +1913,14 @@ export function SituationEditor({
                   </td>
                 ) : amountColumnVisible ? (
                   <>
-                    <td colSpan={Math.max(visibleColumnCount - 1, 1)} className="num font-semibold text-slate-900">
-                      Ukupno situacija
+                    <td colSpan={Math.max(visibleColumnCount - 1, 1)} className="num font-semibold text-slate-900">Total progress certificate
                     </td>
                     <td className="num font-semibold text-slate-900">
                       {fromCents(situationTotalCents, amountFormat, currency)}
                     </td>
                   </>
                 ) : (
-                  <td colSpan={visibleColumnCount} className="num font-semibold text-slate-900">
-                    Ukupno situacija
+                  <td colSpan={visibleColumnCount} className="num font-semibold text-slate-900">Total progress certificate
                   </td>
                 )}
               </tr>
@@ -1948,17 +1932,15 @@ export function SituationEditor({
       <article id="construction-book" className="construction-book-panel">
         <div className="construction-book-header">
           <div>
-            <h3 className="section-title">Građevinska knjiga</h3>
-            <p className="section-subtitle">
-              Dokaznice mjera za stavke koje imaju izvedenu količinu u ovoj situaciji.
+            <h3 className="section-title">Construction log</h3>
+            <p className="section-subtitle">Measure vouchers for items that have a derived quantity in this progress certificate.
             </p>
           </div>
           <div className="construction-book-actions">
             <a
               className="button secondary w-full sm:w-auto"
               href={`/api/situations/${certificateId}/construction-book/export`}
-            >
-              Export građevinske knjige (Excel)
+            >Export construction books (Excel)
             </a>
             <button
               type="button"
@@ -1966,7 +1948,7 @@ export function SituationEditor({
               disabled={isConstructionBookSaving || constructionBookSetupRequired}
               onClick={() => void saveConstructionBook()}
             >
-              {isConstructionBookSaving ? "Spremam..." : "Spremi građevinsku knjigu"}
+              {isConstructionBookSaving ? "Saving..." : "Save the construction log"}
             </button>
           </div>
         </div>
@@ -1979,16 +1961,15 @@ export function SituationEditor({
             <aside className="construction-book-sidebar">
               <div className="construction-book-sidebar-head">
                 <div>
-                  <p className="construction-book-label">Stavke ove situacije</p>
-                  <p className="construction-book-count">{constructionBookRows.length} stavki za dokaznicu</p>
+                  <p className="construction-book-label">Items of this progress certificate</p>
+                  <p className="construction-book-count">{constructionBookRows.length}items for the proof</p>
                 </div>
                 {constructionBookDirty ? (
                   <span className="construction-book-status is-dirty">
-                    Nespremno
+                    Unsaved
                   </span>
                 ) : (
-                  <span className="construction-book-status is-saved">
-                    Spremljeno
+                  <span className="construction-book-status is-saved">Saved
                   </span>
                 )}
               </div>
@@ -2007,11 +1988,11 @@ export function SituationEditor({
                       onClick={() => setActiveConstructionItemId(row.cost_sheet_item_id)}
                     >
                       <span className="construction-book-item-title">
-                        {`${row.code ? `${row.code} ` : ""}${row.sub_label ? `${row.sub_label.toUpperCase()}) ` : ""}${row.description}`.trim()}
+                        {`${row.code ? `${row.code}` : ""}${row.sub_label ? `${row.sub_label.toUpperCase()})` : ""}${row.description}`.trim()}
                       </span>
                       <span className="construction-book-item-meta">
-                        <span>Ova PS: {formatQuantity(row.currentSituationDelta)} {row.unit}</span>
-                        {total > 0 ? <span>Dokaznica: {formatQuantity(total)} {row.unit}</span> : null}
+                        <span>This certificate: {formatQuantity(row.currentSituationDelta)} {row.unit}</span>
+                        {total > 0 ? <span>Measurement: {formatQuantity(total)} {row.unit}</span> : null}
                       </span>
                     </button>
                   );
@@ -2024,10 +2005,10 @@ export function SituationEditor({
                 <div className="construction-book-detail-head">
                   <div className="min-w-0">
                     <p className="construction-book-detail-code">
-                      {activeConstructionRow.code ? activeConstructionRow.code : activeConstructionRow.sub_label ? activeConstructionRow.sub_label.toUpperCase() : "Stavka"}
+                      {activeConstructionRow.code ? activeConstructionRow.code : activeConstructionRow.sub_label ? activeConstructionRow.sub_label.toUpperCase() : "Item"}
                     </p>
                     <h4 className="construction-book-detail-title">
-                      {`${activeConstructionRow.sub_label ? `${activeConstructionRow.sub_label.toUpperCase()}) ` : ""}${activeConstructionRow.description}`.trim()}
+                      {`${activeConstructionRow.sub_label ? `${activeConstructionRow.sub_label.toUpperCase()})` : ""}${activeConstructionRow.description}`.trim()}
                     </h4>
                   </div>
                   <div className="construction-book-detail-actions">
@@ -2035,37 +2016,35 @@ export function SituationEditor({
                       type="button"
                       className="secondary w-full sm:w-auto"
                       onClick={() => addConstructionBookLine(activeConstructionRow.cost_sheet_item_id)}
-                    >
-                      Dodaj red
+                    >Add row
                     </button>
                     <button
                       type="button"
                       className="secondary w-full sm:w-auto"
                       onClick={() => addConstructionBookLines(activeConstructionRow.cost_sheet_item_id, 5)}
-                    >
-                      Dodaj 5 redova
+                    >Add 5 rows
                     </button>
                     <button
                       type="button"
                       className="secondary w-full sm:w-auto"
                       onClick={() => applyConstructionTotalToSituation(activeConstructionRow)}
                     >
-                      Primijeni u stavku
+                      Apply to line item
                     </button>
                   </div>
                 </div>
 
                 <div className="construction-book-metrics">
                   <article>
-                    <span>Količina ove situacije</span>
+                    <span>The amount of this progress certificate</span>
                     <strong>{formatQuantity(activeConstructionRow.currentSituationDelta)} {activeConstructionRow.unit}</strong>
                   </article>
                   <article>
-                    <span>Ukupno dokaznica</span>
+                    <span>Total vouchers</span>
                     <strong>{formatQuantity(activeConstructionTotal)} {activeConstructionRow.unit}</strong>
                   </article>
                   <article>
-                    <span>Razlika</span>
+                    <span>Difference</span>
                     <strong>
                       {formatQuantity(activeConstructionTotal - activeConstructionRow.currentSituationDelta)} {activeConstructionRow.unit}
                     </strong>
@@ -2073,19 +2052,18 @@ export function SituationEditor({
                 </div>
 
                 <div className="construction-book-proof-shell">
-                  <div className="construction-book-proof-help">
-                    Svaka brojčana ćelija može biti broj ili izraz poput 5+5. Ukupno reda računa se kao Broj x Duljina x Širina x Visina.
+                  <div className="construction-book-proof-help">Each numeric cell can be a number or an expression like 5+5. The row total is calculated as Number x Length x Width x Height.
                   </div>
                   <div className="construction-book-proof-scroll">
                     <table className="construction-book-proof-table">
                       <thead>
                         <tr>
-                          <th>Opis dokaznice</th>
-                          <th className="text-right">Broj</th>
-                          <th className="text-right">Duljina</th>
-                          <th className="text-right">Širina</th>
-                          <th className="text-right">Visina</th>
-                          <th className="text-right">Ukupno</th>
+                          <th>Description of the proof</th>
+                          <th className="text-right">Number</th>
+                          <th className="text-right">Length</th>
+                          <th className="text-right">Width</th>
+                          <th className="text-right">Height</th>
+                          <th className="text-right">In total</th>
                           <th></th>
                         </tr>
                       </thead>
@@ -2097,7 +2075,7 @@ export function SituationEditor({
                               <td>
                                 <input
                                   value={line.description}
-                                  placeholder="npr. Zid prizemlje, prostorija 01"
+                                  placeholder="eg Ground floor wall, room 01"
                                   onChange={(e) =>
                                     updateConstructionBookLine(
                                       activeConstructionRow.cost_sheet_item_id,
@@ -2177,7 +2155,7 @@ export function SituationEditor({
                                     )
                                   }
                                 >
-                                  Ukloni
+                                  Remove
                                 </button>
                               </td>
                             </tr>
@@ -2186,8 +2164,7 @@ export function SituationEditor({
                       </tbody>
                       <tfoot>
                         <tr>
-                          <td colSpan={5} className="text-right font-semibold text-slate-900">
-                            Ukupno dokaznica
+                          <td colSpan={5} className="text-right font-semibold text-slate-900">Total vouchers
                           </td>
                           <td className="num construction-book-proof-total">
                             {formatQuantity(activeConstructionTotal)}
@@ -2202,8 +2179,7 @@ export function SituationEditor({
             ) : null}
           </div>
         ) : (
-          <p className="small mt-3">
-            Nema stavki s količinom u ovoj situaciji. Odaberi stavku i unesi izvedenu količinu pa će se pojaviti ovdje.
+          <p className="small mt-3">There are no quantity items in this progress certificate. Select an item and enter the derived quantity and it will appear here.
           </p>
         )}
       </article>
@@ -2211,11 +2187,11 @@ export function SituationEditor({
       <div className="editor-summary-bar">
         <div className="row-between">
           <div className="row">
-            <span className="helper-chip">Ukupno: {fromCents(situationTotalCents, amountFormat, currency)}</span>
-            <span className="helper-chip">Odabrano: {selectedCount}</span>
-            <span className="helper-chip">Napredak: {progressPct.toFixed(1)}%</span>
+            <span className="helper-chip">Total: {fromCents(situationTotalCents, amountFormat, currency)}</span>
+            <span className="helper-chip">Selected: {selectedCount}</span>
+            <span className="helper-chip">Progress: {progressPct.toFixed(1)}%</span>
             <span className={`helper-chip ${hasUnsavedChanges ? "!border-amber-200 !text-amber-700" : "!border-emerald-200 !text-emerald-700"}`}>
-              {hasUnsavedChanges ? "Nespremljene promjene" : "Sve spremljeno"}
+              {hasUnsavedChanges ? "Unsaved changes" : "All saved"}
             </span>
           </div>
           <div className="row">
@@ -2223,15 +2199,14 @@ export function SituationEditor({
             {!isReadOnly ? (
               isFinal ? (
                 <button type="button" onClick={() => requestSave("final")} disabled={isSaving}>
-                  {isSaving ? "Spremam..." : "Spremi izmjene"}
+                  {isSaving ? "Saving..." : "Save changes"}
                 </button>
               ) : (
                 <>
                   <button type="button" className="secondary" onClick={() => requestSave("draft")} disabled={isSaving}>
-                    {isSaving ? "Spremam..." : "Spremi draft"}
+                    {isSaving ? "Saving..." : "Save the draft"}
                   </button>
-                  <button type="button" onClick={() => requestSave("final")} disabled={isSaving}>
-                    Zaključi
+                  <button type="button" onClick={() => requestSave("final")} disabled={isSaving}>Conclude
                   </button>
                 </>
               )
@@ -2242,9 +2217,9 @@ export function SituationEditor({
 
       <ReviewSaveDialog
         open={reviewTarget !== null}
-        title="Provjeri promjene na situaciji"
-        subtitle="Ručni save sada ide kroz sažetak količina, statusa i iznosa prije potvrde."
-        confirmLabel={reviewTarget === "final" ? "Potvrdi final" : "Potvrdi spremanje"}
+        title="Check the progress certificate changes"
+        subtitle="Manual save now goes through summary of quantities, status and amount before confirmation."
+        confirmLabel={reviewTarget === "final" ? "Confirm final" : "Confirm save"}
         items={reviewItems}
         busy={isSaving}
         onCancel={() => setReviewTarget(null)}
@@ -2258,26 +2233,23 @@ export function SituationEditor({
 
       <article className="card space-y-3">
         <div>
-          <h3 className="section-title">Pomoć za unos</h3>
-          <p className="section-subtitle">Kako zadržati fokus na stvarno važnim stavkama u situaciji.</p>
+          <h3 className="section-title">Input help</h3>
+          <p className="section-subtitle">How to keep focus on the really important items in the progress certificate.</p>
         </div>
         <div className="guide-grid">
           <article className="guide-card">
-            <p className="page-focus-title">Filteri</p>
-            <p className="mt-1 text-sm text-slate-700">
-              Koristi `Samo prekoračenja` i `Samo ispod plana` kad želiš riješiti odstupanja bez šuma.
+            <p className="page-focus-title">Filters</p>
+            <p className="mt-1 text-sm text-slate-700">Use ``Overshoot Only&apos;&apos; and ``Under Plan Only&apos;&apos; when you want to solve deviations without noise.
             </p>
           </article>
           <article className="guide-card">
-            <p className="page-focus-title">Odabir</p>
-            <p className="mt-1 text-sm text-slate-700">
-              Odaberi samo redove koje stvarno obračunavaš. Time tablica ostaje lakša za čitanje i provjeru.
+            <p className="page-focus-title">Selection</p>
+            <p className="mt-1 text-sm text-slate-700">Choose only the rows that you actually calculate. This makes the table easier to read and check.
             </p>
           </article>
           <article className="guide-card">
-            <p className="page-focus-title">Sticky sažetak</p>
-            <p className="mt-1 text-sm text-slate-700">
-              Sažetak pri dnu drži ukupno, napredak i save akcije stalno vidljivima tijekom skrolanja.
+            <p className="page-focus-title">Sticky summary</p>
+            <p className="mt-1 text-sm text-slate-700">A summary at the bottom keeps the total, progress and save actions constantly visible while scrolling.
             </p>
           </article>
         </div>

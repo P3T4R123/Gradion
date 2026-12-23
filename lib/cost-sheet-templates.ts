@@ -23,66 +23,66 @@ type CostSheetTemplateDefinition = {
 const TEMPLATE_DEFINITIONS: CostSheetTemplateDefinition[] = [
   {
     key: "renovation_interior",
-    label: "Renovacija interijera",
-    description: "Stanovi, uredski prostori i lagani unutarnji radovi.",
+    label: "Interior renovation",
+    description: "Apartments, offices, and light interior works.",
     rows: [
-      { item_type: "category", code: "1.", description: "Pripremni radovi", unit: "-", quantity: 0, unit_price: 0 },
-      { item_type: "item", code: "1.1", description: "Zastita prostora i opreme", unit: "paušal", quantity: 1, unit_price: 0 },
-      { item_type: "item", code: "1.2", description: "Demontaza i odvoz", unit: "paušal", quantity: 1, unit_price: 0 },
-      { item_type: "category", code: "2.", description: "Gradjevinski radovi", unit: "-", quantity: 0, unit_price: 0 },
-      { item_type: "item", code: "2.1", description: "Gips kartonski radovi", unit: "m2", quantity: 0, unit_price: 0 },
-      { item_type: "item", code: "2.2", description: "Zidarski i sanacijski radovi", unit: "m2", quantity: 0, unit_price: 0 },
-      { item_type: "category", code: "3.", description: "Zavrsni radovi", unit: "-", quantity: 0, unit_price: 0 },
-      { item_type: "item", code: "3.1", description: "Soboslikarski radovi", unit: "m2", quantity: 0, unit_price: 0 },
-      { item_type: "item", code: "3.2", description: "Podopolagacki radovi", unit: "m2", quantity: 0, unit_price: 0 }
+      { item_type: "category", code: "1.", description: "Preparatory work", unit: "-", quantity: 0, unit_price: 0 },
+      { item_type: "item", code: "1.1", description: "Protect premises and equipment", unit: "lump sum", quantity: 1, unit_price: 0 },
+      { item_type: "item", code: "1.2", description: "Dismantling and removal", unit: "lump sum", quantity: 1, unit_price: 0 },
+      { item_type: "category", code: "2.", description: "Construction work", unit: "-", quantity: 0, unit_price: 0 },
+      { item_type: "item", code: "2.1", description: "Drywall work", unit: "m2", quantity: 0, unit_price: 0 },
+      { item_type: "item", code: "2.2", description: "Masonry and repairs", unit: "m2", quantity: 0, unit_price: 0 },
+      { item_type: "category", code: "3.", description: "Final works", unit: "-", quantity: 0, unit_price: 0 },
+      { item_type: "item", code: "3.1", description: "Painting and decorating", unit: "m2", quantity: 0, unit_price: 0 },
+      { item_type: "item", code: "3.2", description: "Flooring", unit: "m2", quantity: 0, unit_price: 0 }
     ]
   },
   {
     key: "facade_envelope",
-    label: "Fasada i ovojnica",
-    description: "Toplinska ovojnica, limarija, zavrsna obrada fasade.",
+    label: "Facade and envelope",
+    description: "Thermal envelope, sheet metal, finishing of the facade.",
     rows: [
-      { item_type: "category", code: "1.", description: "Skela i priprema", unit: "-", quantity: 0, unit_price: 0 },
-      { item_type: "item", code: "1.1", description: "Montaža i najam skele", unit: "m2", quantity: 0, unit_price: 0 },
-      { item_type: "item", code: "1.2", description: "Priprema podloge", unit: "m2", quantity: 0, unit_price: 0 },
-      { item_type: "category", code: "2.", description: "Fasadni sustav", unit: "-", quantity: 0, unit_price: 0 },
-      { item_type: "item", code: "2.1", description: "Toplinska izolacija", unit: "m2", quantity: 0, unit_price: 0 },
-      { item_type: "item", code: "2.2", description: "Armaturni sloj i mrežica", unit: "m2", quantity: 0, unit_price: 0 },
-      { item_type: "item", code: "2.3", description: "Zavrsna dekorativna zbuka", unit: "m2", quantity: 0, unit_price: 0 },
-      { item_type: "category", code: "3.", description: "Limarski detalji", unit: "-", quantity: 0, unit_price: 0 },
-      { item_type: "item", code: "3.1", description: "Opšavi, klupcice i okapnice", unit: "m", quantity: 0, unit_price: 0 }
+      { item_type: "category", code: "1.", description: "Scaffolding and preparation", unit: "-", quantity: 0, unit_price: 0 },
+      { item_type: "item", code: "1.1", description: "Installation and rental of scaffolding", unit: "m2", quantity: 0, unit_price: 0 },
+      { item_type: "item", code: "1.2", description: "Surface preparation", unit: "m2", quantity: 0, unit_price: 0 },
+      { item_type: "category", code: "2.", description: "Facade system", unit: "-", quantity: 0, unit_price: 0 },
+      { item_type: "item", code: "2.1", description: "Thermal insulation", unit: "m2", quantity: 0, unit_price: 0 },
+      { item_type: "item", code: "2.2", description: "Reinforcement layer and mesh", unit: "m2", quantity: 0, unit_price: 0 },
+      { item_type: "item", code: "2.3", description: "Decorative render finish", unit: "m2", quantity: 0, unit_price: 0 },
+      { item_type: "category", code: "3.", description: "Sheet metal details", unit: "-", quantity: 0, unit_price: 0 },
+      { item_type: "item", code: "3.1", description: "Skirtings, eaves and gutters", unit: "m", quantity: 0, unit_price: 0 }
     ]
   },
   {
     key: "installation_mep",
-    label: "Instalacije",
-    description: "Elektro, voda, odvodnja i pomoćni instalaterski radovi.",
+    label: "Building services",
+    description: "Electricity, water, drainage and auxiliary installation works.",
     rows: [
-      { item_type: "category", code: "1.", description: "Priprema i trasa", unit: "-", quantity: 0, unit_price: 0 },
-      { item_type: "item", code: "1.1", description: "Štemanje i priprema trasa", unit: "m", quantity: 0, unit_price: 0 },
-      { item_type: "item", code: "1.2", description: "Bušenja i prolazi", unit: "kom", quantity: 0, unit_price: 0 },
-      { item_type: "category", code: "2.", description: "Elektro instalacije", unit: "-", quantity: 0, unit_price: 0 },
-      { item_type: "item", code: "2.1", description: "Polaganje kabela i cijevi", unit: "m", quantity: 0, unit_price: 0 },
-      { item_type: "item", code: "2.2", description: "Montaža utičnica i prekidača", unit: "kom", quantity: 0, unit_price: 0 },
-      { item_type: "category", code: "3.", description: "Vodovod i odvodnja", unit: "-", quantity: 0, unit_price: 0 },
-      { item_type: "item", code: "3.1", description: "Razvod cijevi", unit: "m", quantity: 0, unit_price: 0 },
-      { item_type: "item", code: "3.2", description: "Montaža sanitarne opreme", unit: "kom", quantity: 0, unit_price: 0 }
+      { item_type: "category", code: "1.", description: "Preparation and routing", unit: "-", quantity: 0, unit_price: 0 },
+      { item_type: "item", code: "1.1", description: "Cleaning and preparation of routes", unit: "m", quantity: 0, unit_price: 0 },
+      { item_type: "item", code: "1.2", description: "Drilling and passages", unit: "kom", quantity: 0, unit_price: 0 },
+      { item_type: "category", code: "2.", description: "Electrical installation", unit: "-", quantity: 0, unit_price: 0 },
+      { item_type: "item", code: "2.1", description: "Cable and pipe installation", unit: "m", quantity: 0, unit_price: 0 },
+      { item_type: "item", code: "2.2", description: "Installation of sockets and switches", unit: "kom", quantity: 0, unit_price: 0 },
+      { item_type: "category", code: "3.", description: "Plumbing and drainage", unit: "-", quantity: 0, unit_price: 0 },
+      { item_type: "item", code: "3.1", description: "Pipework distribution", unit: "m", quantity: 0, unit_price: 0 },
+      { item_type: "item", code: "3.2", description: "Installation of sanitary equipment", unit: "kom", quantity: 0, unit_price: 0 }
     ]
   },
   {
     key: "site_works",
-    label: "Vanjski i zemljani radovi",
-    description: "Priprema terena, iskopi, tampon i završne vanjske površine.",
+    label: "Exterior and earthworks",
+    description: "Ground preparation, excavations, buffer and final exterior surfaces.",
     rows: [
-      { item_type: "category", code: "1.", description: "Priprema gradilista", unit: "-", quantity: 0, unit_price: 0 },
-      { item_type: "item", code: "1.1", description: "Iskolčenje i priprema", unit: "paušal", quantity: 1, unit_price: 0 },
-      { item_type: "item", code: "1.2", description: "Čišćenje i odvoz viška", unit: "m3", quantity: 0, unit_price: 0 },
-      { item_type: "category", code: "2.", description: "Zemljani radovi", unit: "-", quantity: 0, unit_price: 0 },
-      { item_type: "item", code: "2.1", description: "Iskop i planiranje", unit: "m3", quantity: 0, unit_price: 0 },
-      { item_type: "item", code: "2.2", description: "Nasipavanje i tampon", unit: "m3", quantity: 0, unit_price: 0 },
-      { item_type: "category", code: "3.", description: "Zavrsne vanjske povrsine", unit: "-", quantity: 0, unit_price: 0 },
-      { item_type: "item", code: "3.1", description: "Betonski rubnjaci", unit: "m", quantity: 0, unit_price: 0 },
-      { item_type: "item", code: "3.2", description: "Oplocnici ili asfalt", unit: "m2", quantity: 0, unit_price: 0 }
+      { item_type: "category", code: "1.", description: "Preparation of construction plan", unit: "-", quantity: 0, unit_price: 0 },
+      { item_type: "item", code: "1.1", description: "Staking and preparation", unit: "lump sum", quantity: 1, unit_price: 0 },
+      { item_type: "item", code: "1.2", description: "Cleaning and removal of excess", unit: "m3", quantity: 0, unit_price: 0 },
+      { item_type: "category", code: "2.", description: "Earthworks", unit: "-", quantity: 0, unit_price: 0 },
+      { item_type: "item", code: "2.1", description: "Excavation and grading", unit: "m3", quantity: 0, unit_price: 0 },
+      { item_type: "item", code: "2.2", description: "Backfill and subbase", unit: "m3", quantity: 0, unit_price: 0 },
+      { item_type: "category", code: "3.", description: "Exterior surface finishes", unit: "-", quantity: 0, unit_price: 0 },
+      { item_type: "item", code: "3.1", description: "Concrete curbs", unit: "m", quantity: 0, unit_price: 0 },
+      { item_type: "item", code: "3.2", description: "Pavers or asphalt", unit: "m2", quantity: 0, unit_price: 0 }
     ]
   }
 ];

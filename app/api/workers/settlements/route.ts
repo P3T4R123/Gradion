@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { loadSettlementOverview, settlementClient } from '@/lib/worker-settlement-server';
+import { loadSettlementOverview, settlementClient, SettlementAccessError } from '@/lib/worker-settlement-server';
 import type { SettlementWorker } from '@/lib/worker-settlement';
 export const dynamic='force-dynamic';
 export async function GET() {
@@ -9,7 +9,7 @@ export async function GET() {
     if(error)throw new Error(error.message);
     return NextResponse.json(await loadSettlementOverview(client,data as SettlementWorker[]),{headers:{'Cache-Control':'private, no-store'}});
   } catch(error) {
-    const message=error instanceof Error?error.message:'Pregled nije dostupan.';
-    return NextResponse.json({error:message},{status:message==='Prijavi se ponovno.'?401:message.startsWith('Nemaš dozvolu')?403:400});
+    const message=error instanceof Error?error.message:"Preview is not available.";
+    return NextResponse.json({error:message},{status:error instanceof SettlementAccessError ? error.status : 400});
   }
 }

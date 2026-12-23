@@ -78,7 +78,7 @@ export async function POST(request: Request) {
   for (const item of items) {
     try {
       if (!item?.id || !item.type) {
-        throw new Error("Neispravan queue zapis.");
+        throw new Error("Bad queue record.");
       }
 
       if (item.type === "expense") {
@@ -92,7 +92,7 @@ export async function POST(request: Request) {
         const materialCatalogId = String(item.payload.material_catalog_id ?? "").trim() || null;
         const materialQuantity = toAmount(item.payload.material_quantity);
         if ((scope === "project" && !normalizedProjectId) || amount <= 0 || !isISODate(date)) {
-          throw new Error("Neispravni podaci troška.");
+          throw new Error("Incorrect cost information.");
         }
 
         const insertPayload: {
@@ -136,7 +136,7 @@ export async function POST(request: Request) {
 
       if (item.type === "work_log_bulk") {
         if (role !== "admin" && role !== "voditelj") {
-          throw new Error("Nemaš pravo za unos satnica.");
+          throw new Error("You do not have the right to enter hourly rates.");
         }
 
         const projectId = String(item.payload.project_id ?? "").trim();
@@ -155,7 +155,7 @@ export async function POST(request: Request) {
           : [];
 
         if (!projectId || !isISODate(date) || hours <= 0 || workerIds.length === 0) {
-          throw new Error("Neispravni podaci satnice.");
+          throw new Error("Incorrect hourly rate data.");
         }
 
         const { error } = await supabase.from("work_logs").insert(
@@ -183,7 +183,7 @@ export async function POST(request: Request) {
     } catch (err) {
       failed.push({
         id: String(item?.id ?? ""),
-        reason: err instanceof Error ? err.message : "Greška sinkronizacije."
+        reason: err instanceof Error ? err.message : "Sync error."
       });
     }
   }

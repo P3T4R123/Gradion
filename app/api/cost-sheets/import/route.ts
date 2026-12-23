@@ -163,7 +163,7 @@ function parseRowsTemplate(rows: RawRecord[]) {
     const parent = codeMap.get(line.parentCode);
     if (!parent) {
       errors.push(
-        `Subitem u redu ${line.rowIndex}: parent_code '${line.parentCode}' ne postoji među non-subitem redovima.`
+        `Row ${line.rowIndex}: parent code '${line.parentCode}' does not match an item.`
       );
       continue;
     }
@@ -190,7 +190,7 @@ function isLikelyHeaderRow(cells: string[]) {
 }
 
 function detectUnit(cells: string[]) {
-  const unitPattern = /^(kom|m1|m2|m3|m|kg|l|sat|h|dan|set|pausal|paušal|m²|m³)$/i;
+  const unitPattern = /^(pcs|piece|pieces|kom|m1|m2|m3|m|kg|l|sat|h|dan|set|pausal|paušal|m²|m³)$/i;
   for (let idx = 2; idx < Math.min(cells.length, 7); idx++) {
     const value = String(cells[idx] ?? "").trim();
     if (!value) continue;
@@ -261,7 +261,7 @@ function parseLegacyMatrix(matrix: unknown[][]) {
       const subLabel = subMatch[1].toLowerCase();
       const description = [subMatch[2], second].filter(Boolean).join(" ").trim();
       if (!lastItemCode) {
-        errors.push(`Legacy import red ${rowIndex}: subitem (${subLabel}) nema prethodni item code.`);
+        errors.push(`Legacy import order ${rowIndex}: subitem (${subLabel}) has no previous item code.`);
         continue;
       }
       if (!description && !hasCostSignal) {
@@ -304,7 +304,7 @@ function parseLegacyMatrix(matrix: unknown[][]) {
       }
 
       if (!description) {
-        description = itemType === "category" ? `Kategorija ${code}` : `Stavka ${code}`;
+        description = itemType === "category" ? `Category ${code}` : `Item ${code}`;
       }
 
       parsed.push({
@@ -357,18 +357,18 @@ function parseLegacyMatrix(matrix: unknown[][]) {
   }
 
   if (parsed.length === 0) {
-    errors.push("Legacy parser nije pronašao niti jednu prepoznatljivu stavku.");
+    errors.push("The legacy parser did not find any recognizable items.");
   }
 
   const nonSubCodeMap = new Map<string, ParsedImportLine>();
   for (const line of parsed) {
     if (line.itemType === "subitem") continue;
     if (!line.code) {
-      errors.push(`Legacy import red ${line.rowIndex}: non-subitem mora imati code.`);
+      errors.push(`Legacy import order ${line.rowIndex} : non-subitem must have code.`);
       continue;
     }
     if (nonSubCodeMap.has(line.code)) {
-      errors.push(`Duplikat code vrijednosti u legacy importu: '${line.code}'.`);
+      errors.push(`Duplicate code value in legacy import: ' ${line.code} '.`);
       continue;
     }
     nonSubCodeMap.set(line.code, line);
@@ -382,7 +382,7 @@ function parseLegacyMatrix(matrix: unknown[][]) {
       continue;
     }
     if (parent.itemType !== "item") {
-      errors.push(`Legacy import red ${line.rowIndex}: parent '${line.parentCode}' mora biti item.`);
+      errors.push(`Legacy import row ${line.rowIndex} : parent ' ${line.parentCode} ' must be an item.`);
     }
   }
 
@@ -524,15 +524,15 @@ export async function POST(request: Request) {
   const file = formData.get("file");
 
   if (!projectId) {
-    return NextResponse.json({ error: "project_id je obavezan." }, { status: 400 });
+    return NextResponse.json({ error: "Project ID is required." }, { status: 400 });
   }
 
   if (!(file instanceof File) || file.size <= 0) {
-    return NextResponse.json({ error: "Učitaj datoteku za import." }, { status: 400 });
+    return NextResponse.json({ error: "Load the file to import." }, { status: 400 });
   }
 
   if (file.size > 10 * 1024 * 1024) {
-    return NextResponse.json({ error: "Datoteka je prevelika (max 10MB)." }, { status: 400 });
+    return NextResponse.json({ error: "The file is too big (max 10MB)." }, { status: 400 });
   }
 
   const lowerName = file.name.toLowerCase();
@@ -555,11 +555,11 @@ export async function POST(request: Request) {
       matrix = parsed.matrix;
     }
   } catch {
-    return NextResponse.json({ error: "Ne mogu pročitati datoteku. Koristi validan JSON/CSV/XLSX format." }, { status: 400 });
+    return NextResponse.json({ error: "This file could not be read. Upload a valid JSON, CSV, or XLSX file." }, { status: 400 });
   }
 
   if ((!rows || rows.length === 0) && (!matrix || matrix.length === 0)) {
-    return NextResponse.json({ error: "Import datoteka nema redove za obradu." }, { status: 400 });
+    return NextResponse.json({ error: "The import file contains no rows." }, { status: 400 });
   }
 
   const templateLike = hasTemplateColumns(rows);
@@ -579,7 +579,7 @@ export async function POST(request: Request) {
   if (parsed.lines.length === 0 || parsed.errors.length > 0) {
     return NextResponse.json(
       {
-        error: "Validacija importa nije prošla.",
+        error: "Import validation failed.",
         details: parsed.errors.slice(0, 30)
       },
       { status: 400 }
@@ -590,7 +590,7 @@ export async function POST(request: Request) {
     getValue(header, ["sheet_name", "name", "naziv", "sheetname"])
   ).trim();
 
-  const fallbackName = file.name.replace(/\.[^.]+$/, "").trim() || "Import troškovnik";
+  const fallbackName = file.name.replace(/\.[^.]+$/, "").trim() || "Import bill of quantities";
   const sheetName = explicitName || headerName || fallbackName;
 
   const nonSubitems = parsed.lines.filter((line) => line.itemType !== "subitem");
@@ -637,7 +637,7 @@ export async function POST(request: Request) {
 
   if (normalizedForInsert.some((line) => line.item_type === "subitem" && !line.parent_item_id)) {
     return NextResponse.json(
-      { error: "Subitem redovi imaju parent_code koji ne postoji među item kodovima." },
+      { error: "Subitem lines have a parent_code that does not exist among the item codes." },
       { status: 400 }
     );
   }
@@ -657,7 +657,7 @@ export async function POST(request: Request) {
 
   if (createSheetError || !createdSheet) {
     return NextResponse.json(
-      { error: createSheetError?.message ?? "Neuspjelo kreiranje troškovnika." },
+      { error: createSheetError?.message ?? "Failed to create the bill of quantities." },
       { status: 500 }
     );
   }
@@ -682,7 +682,7 @@ export async function POST(request: Request) {
   if (parentInsertError) {
     await supabase.from("cost_sheets").delete().eq("id", createdSheet.id);
     return NextResponse.json(
-      { error: `Neuspješan import (parent redovi): ${parentInsertError.message}` },
+      { error: `Import failed (parent rows): ${parentInsertError.message}` },
       { status: 500 }
     );
   }
@@ -694,7 +694,7 @@ export async function POST(request: Request) {
     if (subInsertError) {
       await supabase.from("cost_sheets").delete().eq("id", createdSheet.id);
       return NextResponse.json(
-        { error: `Neuspješan import (subitem redovi): ${subInsertError.message}` },
+        { error: `Import failed (subitem rows): ${subInsertError.message}` },
         { status: 500 }
       );
     }

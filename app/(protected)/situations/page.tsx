@@ -163,25 +163,25 @@ export default async function SituationsPage(
   return (
     <section className="space-y-5">
       <PageHeader
-        eyebrow="Projektni tijek / Situacije"
-        title="Situacije"
-        description="Tekući obračuni i arhiva starih PDF situacija odvojeni su u dva jasna pregleda."
-        focusText="Prvo nastavi nacrt ili zaključi situaciju. Tek finalna situacija može prijeći u fakturu."
+        eyebrow="Project flow / progress certificates"
+        title="Progress certificates"
+        description="Current calculations and the archive of old PDF progress certificates are separated into two clear views."
+        focusText="First, continue the draft or conclude the progress certificate. Only the final progress certificate can pass into the invoice."
         meta={[
-          `Tekuće: ${rows.length}`,
-          `Nacrti: ${rows.filter((row) => row.status === "draft").length}`,
-          `Stari PDF: ${legacyRows.length}`
+          `Current: ${rows.length}`,
+          `Drafts: ${rows.filter((row) => row.status === "draft").length}`,
+          `Old PDF: ${legacyRows.length}`
         ]}
         tabs={[
-          { href: "#list", label: "Tekuće situacije" },
-          { href: "#legacy", label: "Arhiva starih PDF-ova" }
+          { href: "#list", label: "Current progress certificates" },
+          { href: "#legacy", label: "Archive of old PDFs" }
         ]}
         actions={
           <>
             <ActionModalButton
-              label="Nova situacija"
-              title="Nova situacija"
-              subtitle="Otvori novu situaciju i nastavi unos direktno u editoru."
+              label="New progress certificate"
+              title="New progress certificate"
+              subtitle="Open a new progress certificate and continue the input directly in the editor."
               eyebrow="Quick add"
               defaultOpen={searchParams?.new === "1"}
             >
@@ -202,45 +202,43 @@ export default async function SituationsPage(
                     costSheetFieldName="cost_sheet_id"
                     defaultProjectId={selectedProjectId || ""}
                     defaultCostSheetId={selectedProjectId ? selectableCostSheets[0]?.id ?? "" : ""}
-                    projectLabel="Projekt"
-                    costSheetLabel="Troškovnik"
-                    projectHint="Obavezno. Ako već filtriraš listu po projektu, ovdje ostaje isti izbor."
-                    costSheetHint="Obavezno. Kad promijeniš projekt, troškovnik se odmah prebaci na prvi vezani troškovnik tog projekta."
-                    projectPlaceholder="Odaberi projekt"
-                    costSheetPlaceholder="Odaberi troškovnik"
+                    projectLabel="Project"
+                    costSheetLabel="Bill of quantities"
+                    projectHint="Required. The selected project filter is used here as well."
+                    costSheetHint="Required. Selecting a project sets its first bill of quantities as the default."
+                    projectPlaceholder="Select a project"
+                    costSheetPlaceholder="Select a bill of quantities"
                     projectRequired
                     costSheetRequired
                   />
                 </section>
 
                 <details className="details-shell quick-add-details">
-                  <summary>Napredna polja obračuna</summary>
+                  <summary>Advanced billing fields</summary>
                   <div className="quick-add-advanced-grid">
                     <label className="field">
-                      <span>Tip situacije</span>
+                      <span>The type of progress certificate</span>
                       <select name="situation_kind" defaultValue="temporary">
-                        <option value="temporary">
-                          Sljedeća privremena situacija (auto 1.PS, 2.PS, 3.PS...)
+                        <option value="temporary">Next interim progress certificate
                         </option>
-                        <option value="final">Okončana situacija</option>
+                        <option value="final">Final progress certificate</option>
                       </select>
-                      <p className="field-hint">
-                        Sustav automatski dodjeljuje naziv. Privremene situacije idu redom `1.PS`, `2.PS`, `3.PS`...
+                      <p className="field-hint">Gradion assigns the next certificate number automatically.
                       </p>
                     </label>
 
                     <label className="field">
-                      <span>Period od</span>
+                      <span>Period of</span>
                       <input name="period_from" type="date" />
                     </label>
 
                     <label className="field">
-                      <span>Period do</span>
+                      <span>Period end</span>
                       <input name="period_to" type="date" />
                     </label>
 
                     <label className="field">
-                      <span>Naplaćeno do sada (EUR)</span>
+                      <span>Billed so far (EUR)</span>
                       <input
                         name="collected_to_date"
                         type="number"
@@ -249,23 +247,22 @@ export default async function SituationsPage(
                         defaultValue="0"
                         placeholder="0.00"
                       />
-                      <p className="field-hint">
-                        Ako postoji prethodna situacija, iznos se može automatski preuzeti kao baza.
+                      <p className="field-hint">If there is a previous progress certificate, the amount can be automatically taken as a base.
                       </p>
                     </label>
                   </div>
                 </details>
 
                 <div className="quick-add-form-footer">
-                  <button type="submit">Kreiraj situaciju</button>
+                  <button type="submit">Create the progress certificate</button>
                 </div>
               </form>
             </ActionModalButton>
             <ActionModalButton
-              label="Stara situacija"
-              title="Stara situacija"
-              subtitle="Dodaj staru situaciju u arhivu i veži je uz odgovarajući projekt."
-              eyebrow="Arhiva"
+              label="Old progress certificate"
+              title="Old progress certificate"
+              subtitle="Add the old progress certificate to the archive and link it to the corresponding project."
+              eyebrow="Archives"
               variant="secondary"
             >
               <LegacySituationUploadForm
@@ -291,11 +288,11 @@ export default async function SituationsPage(
 
       <div className="w-full max-w-xs">
         <AutoSubmitSelect
-          label="Projekt"
+          label="Project"
           name="projectId"
           defaultValue={selectedProjectId}
           options={[
-            { label: "Svi projekti", value: "" },
+            { label: "All projects", value: "" },
             ...((projects ?? []).map((project) => ({
               label: project.name,
               value: project.id
@@ -309,16 +306,16 @@ export default async function SituationsPage(
           <table className="app-table">
             <thead>
               <tr>
-                <th>Projekt</th>
-                <th>Situacija</th>
-                <th>Troškovnik</th>
+                <th>Project</th>
+                <th>Progress certificate</th>
+                <th>Bill of quantities</th>
                 <th>Period</th>
-                <th className="text-right">Ukupno</th>
-                <th className="text-right">Naplaćeno</th>
-                <th className="text-right">Za naplatu</th>
+                <th className="text-right">In total</th>
+                <th className="text-right">Charged</th>
+                <th className="text-right">For billing</th>
                 <th>Status</th>
-                <th>Račun</th>
-                <th>Akcije</th>
+                <th>Invoice</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -349,24 +346,21 @@ export default async function SituationsPage(
                         <form action={createInvoiceFromCertificate}>
                           <input type="hidden" name="certificate_id" value={row.id} />
                           <input type="hidden" name="issue_date" value={new Date().toISOString().slice(0, 10)} />
-                          <button type="submit">Generiraj fakturu</button>
+                          <button type="submit">Generate invoice</button>
                         </form>
                       ) : (
-                        <Link href={`/situations/${row.id}`} className="button secondary">
-                          Prvo zaključi situaciju
+                        <Link href={`/situations/${row.id}`} className="button secondary">First conclude the progress certificate
                         </Link>
                       )}
                     </td>
 	                    <td>
 	                      <div className="row">
-                        <Link href={`/situations/${row.id}`} className="button secondary">
-                          Otvori
+                        <Link href={`/situations/${row.id}`} className="button secondary">Open it
                         </Link>
                         {row.status === "draft" ? (
                           <form action={deleteProgressCertificate}>
                             <input type="hidden" name="id" value={row.id} />
-                            <button type="submit" className="secondary">
-                              Obriši
+                            <button type="submit" className="secondary">Delete
                             </button>
                           </form>
                         ) : null}
@@ -386,9 +380,8 @@ export default async function SituationsPage(
       <article id="legacy" className="card overflow-hidden !p-0">
         <div className="px-6 pt-6">
           <div>
-            <h3 className="section-title">Arhiva starih situacija</h3>
-            <p className="section-subtitle">
-              Za svaku situaciju automatski izračun: neto za isplatu, PDV prema projektu i sveukupno.
+            <h3 className="section-title">Archive of old progress certificates</h3>
+            <p className="section-subtitle">For every progress certificate, automatic calculation: net for payment, VAT according to the project and overall.
             </p>
           </div>
         </div>
@@ -397,16 +390,16 @@ export default async function SituationsPage(
           <table className="app-table min-w-[1300px]">
             <thead>
               <tr>
-                <th>Projekt</th>
-                <th>Naziv</th>
-                <th className="text-right">Ukupno neto</th>
-                <th className="text-right">Do sada plaćeno neto</th>
-                <th className="text-right">Za isplatu neto</th>
+                <th>Project</th>
+                <th>Name</th>
+                <th className="text-right">Total net</th>
+                <th className="text-right">Paid net so far</th>
+                <th className="text-right">For payment net</th>
                 <th className="text-right">PDV</th>
-                <th className="text-right">Sveukupno za isplatu</th>
-                <th>Plaćeno</th>
+                <th className="text-right">Overall for payment</th>
+                <th>Paid</th>
                 <th>PDF</th>
-                <th>Datum</th>
+                <th>Date</th>
               </tr>
             </thead>
             <tbody>
@@ -432,13 +425,12 @@ export default async function SituationsPage(
                         <input type="hidden" name="project_id" value={row.project_id} />
                         <input type="hidden" name="paid" value={row.is_paid ? "0" : "1"} />
                         <button type="submit" className="secondary !px-2.5 !py-1 text-xs">
-                          {row.is_paid ? "☑ Plaćeno" : "☐ Plaćeno"}
+                          {row.is_paid ? "☑ Paid" : "☐ Paid"}
                         </button>
                       </form>
                     </td>
                     <td>
-                      <a href={receiptDownloadUrl(row.pdf_url)} target="_blank" rel="noreferrer" className="button secondary">
-                        Otvori PDF
+                      <a href={receiptDownloadUrl(row.pdf_url)} target="_blank" rel="noreferrer" className="button secondary">Open the PDF
                       </a>
                     </td>
                     <td>{formatDateHR(row.created_at)}</td>

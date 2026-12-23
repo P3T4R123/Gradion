@@ -56,13 +56,13 @@ export function ExpenseMaterialFields({
   return (
     <div ref={rootRef} className="contents">
       <label className="field">
-        <span>Materijal iz kataloga</span>
+        <span>Material from the catalog</span>
         <select
           name="material_catalog_id"
           value={materialId}
           onChange={(event) => setMaterialId(event.target.value)}
         >
-          <option value="">Bez odabira materijala</option>
+          <option value="">No material selected</option>
           {materials.map((material) => (
             <option key={material.id} value={material.id}>
               {material.name} ({toNumber(material.unit_price).toFixed(2)} {currency}/{material.unit ?? "kom"})
@@ -71,7 +71,7 @@ export function ExpenseMaterialFields({
         </select>
       </label>
       <label className="field">
-        <span>Količina materijala</span>
+        <span>Material quantity</span>
         <input
           name="material_quantity"
           type="number"
@@ -79,11 +79,11 @@ export function ExpenseMaterialFields({
           step="0.001"
           value={quantity}
           onChange={(event) => setQuantity(event.target.value)}
-          placeholder={selected ? selected.unit ?? "kom" : "opcionalno"}
+          placeholder={selected ? selected.unit ?? "kom" : "optional"}
         />
         {selected && total > 0 ? (
           <p className="field-hint">
-            Procjena: {total.toFixed(2)} {currency} za {quantityNumber} {selected.unit ?? "kom"}.
+            Estimate: {total.toFixed(2)} {currency}for {quantityNumber} {selected.unit ?? "kom"}.
           </p>
         ) : null}
       </label>

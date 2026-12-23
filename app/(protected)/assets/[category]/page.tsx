@@ -56,66 +56,64 @@ export default async function AssetCategoryPage(
     <section className="space-y-5">
       <div className="row-between">
         <div>
-          <h2 className="section-title">Imovina - {category.title}</h2>
+          <h2 className="section-title">Property - {category.title}</h2>
           <p className="section-subtitle">{category.subtitle}</p>
         </div>
-        <Link href="/assets" className="button secondary">
-          Nazad na imovinu
+        <Link href="/assets" className="button secondary">Back to property
         </Link>
       </div>
 
       {error ? (
-        <article className="card border-red-200 bg-red-50 text-red-700">
-          Tablica imovine nije dostupna. Pokreni DB migraciju za `asset_items`.
+        <article className="card border-red-200 bg-red-50 text-red-700">The property table is not available. Start DB migration for `asset_items`.
         </article>
       ) : null}
 
       <div className="stat-grid">
         <article className="stat-card">
-          <p className="stat-label">Ukupna vrijednost ({category.title})</p>
+          <p className="stat-label">Total value ({category.title})</p>
           <p className="stat-value">{money(totalValue)}</p>
-          <p className="stat-meta">Količina x cijena po stavci</p>
+          <p className="stat-meta">Quantity x price per item</p>
         </article>
         <article className="stat-card">
-          <p className="stat-label">Broj stavki</p>
+          <p className="stat-label">Number of items</p>
           <p className="stat-value">{(rows ?? []).length}</p>
-          <p className="stat-meta">Evidentirano u kategoriji</p>
+          <p className="stat-meta">Recorded in this category</p>
         </article>
         <article className="stat-card">
-          <p className="stat-label">Prosječna cijena/stavka</p>
+          <p className="stat-label">Average price/item</p>
           <p className="stat-value">{money(avgUnitPrice)}</p>
-          <p className="stat-meta">Najvažniji pregled cijena</p>
+          <p className="stat-meta">The most important price overview</p>
         </article>
       </div>
 
       {canManage ? (
         <form id="new-asset" action={createAssetItem} className="form-shell">
           <div>
-            <h3 className="section-title">Nova stavka - {category.title}</h3>
-            <p className="section-subtitle">Prvo unesite cijenu, zatim količinu i ostale podatke.</p>
+            <h3 className="section-title">New Item - {category.title}</h3>
+            <p className="section-subtitle">First enter the price, then the quantity and other information.</p>
           </div>
           <input type="hidden" name="category" value={category.slug} />
           <div className="form-grid">
             <label className="field">
-              <span>Naziv stavke</span>
+              <span>The name of the item</span>
               <input name="name" required />
             </label>
             <label className="field">
-              <span>Cijena po jedinici ({settings.default_currency})</span>
+              <span>Price per unit ({settings.default_currency})</span>
               <input name="unit_price" type="number" step="0.01" min="0" defaultValue="0" required />
             </label>
             <label className="field">
-              <span>Količina</span>
+              <span>Amount</span>
               <input name="quantity" type="number" step="0.01" min="0" defaultValue="1" required />
             </label>
             <label className="field">
-              <span>Jedinica mjere</span>
+              <span>Unit of measure</span>
               <input name="unit" defaultValue="kom" />
             </label>
             <label className="field">
-              <span>Projekt (opcionalno)</span>
+              <span>Project (optional)</span>
               <select name="project_id" defaultValue="">
-                <option value="">Bez projekta</option>
+                <option value="">No project</option>
                 {(projects ?? []).map((project) => (
                   <option key={project.id} value={project.id}>
                     {project.name}
@@ -133,39 +131,39 @@ export default async function AssetCategoryPage(
               </select>
             </label>
             <label className="field">
-              <span>Datum nabave</span>
+              <span>Date of acquisition</span>
               <input name="purchase_date" type="date" />
             </label>
           </div>
           <label className="field">
-            <span>Napomena</span>
+            <span>Remark</span>
             <textarea name="note" />
           </label>
-          <button type="submit">Spremi stavku</button>
+          <button type="submit">Save item</button>
         </form>
       ) : (
         <article className="card">
-          <p className="small">Uređivanje imovine dostupno je za admin i voditelj ulogu.</p>
+          <p className="small">Asset editing is available for admin and manager role.</p>
         </article>
       )}
 
       <article className="card">
         <div className="mb-3">
-          <h3 className="section-title">Lista stavki</h3>
-          <p className="section-subtitle">Cijena je izdvojena kao glavni stupac za kontrolu vrijednosti.</p>
+          <h3 className="section-title">List of items</h3>
+          <p className="section-subtitle">Price is set aside as the main column for value control.</p>
         </div>
         <div className="table-wrap">
           <table className="app-table">
             <thead>
               <tr>
-                <th>Naziv</th>
-                <th>Projekt</th>
-                <th className="text-right">Količina</th>
-                <th className="text-right">Cijena/jed</th>
-                <th className="text-right">Ukupno</th>
+                <th>Name</th>
+                <th>Project</th>
+                <th className="text-right">Amount</th>
+                <th className="text-right">Price/unit</th>
+                <th className="text-right">In total</th>
                 <th>Status</th>
-                <th>Datum</th>
-                {canManage ? <th>Uredi</th> : null}
+                <th>Date</th>
+                {canManage ? <th>Edit</th> : null}
               </tr>
             </thead>
             <tbody>
@@ -174,7 +172,7 @@ export default async function AssetCategoryPage(
                   <td className="font-medium text-slate-900">{row.name}</td>
                   <td>{(row.projects as { name?: string } | null)?.name ?? "-"}</td>
                   <td className="num">
-                    {Number(row.quantity ?? 0).toLocaleString("hr-HR", {
+                    {Number(row.quantity ?? 0).toLocaleString("en-GB", {
                       minimumFractionDigits: 0,
                       maximumFractionDigits: 2
                     })}{" "}
@@ -189,16 +187,16 @@ export default async function AssetCategoryPage(
                   {canManage ? (
                     <td>
                       <details className="details-shell">
-                        <summary>Uredi</summary>
+                        <summary>Edit</summary>
                         <form action={updateAssetItem} className="mt-3 grid gap-2">
                           <input type="hidden" name="id" value={row.id} />
                           <input type="hidden" name="category" value={category.slug} />
                           <label className="field">
-                            <span>Naziv</span>
+                            <span>Name</span>
                             <input name="name" defaultValue={row.name} required />
                           </label>
                           <label className="field">
-                            <span>Cijena po jedinici</span>
+                            <span>Price per unit</span>
                             <input
                               name="unit_price"
                               type="number"
@@ -209,7 +207,7 @@ export default async function AssetCategoryPage(
                             />
                           </label>
                           <label className="field">
-                            <span>Količina</span>
+                            <span>Amount</span>
                             <input
                               name="quantity"
                               type="number"
@@ -220,13 +218,13 @@ export default async function AssetCategoryPage(
                             />
                           </label>
                           <label className="field">
-                            <span>Jedinica mjere</span>
+                            <span>Unit of measure</span>
                             <input name="unit" defaultValue={row.unit ?? "kom"} />
                           </label>
                           <label className="field">
-                            <span>Projekt (opcionalno)</span>
+                            <span>Project (optional)</span>
                             <select name="project_id" defaultValue={row.project_id ?? ""}>
-                              <option value="">Bez projekta</option>
+                              <option value="">No project</option>
                               {(projects ?? []).map((project) => (
                                 <option key={project.id} value={project.id}>
                                   {project.name}
@@ -244,20 +242,19 @@ export default async function AssetCategoryPage(
                             </select>
                           </label>
                           <label className="field">
-                            <span>Datum nabave</span>
+                            <span>Date of acquisition</span>
                             <input name="purchase_date" type="date" defaultValue={row.purchase_date ?? ""} />
                           </label>
                           <label className="field">
-                            <span>Napomena</span>
+                            <span>Remark</span>
                             <textarea name="note" defaultValue={row.note ?? ""} />
                           </label>
-                          <button type="submit">Spremi izmjene</button>
+                          <button type="submit">Save changes</button>
                         </form>
                         <form action={deleteAssetItem} className="action-stack">
                           <input type="hidden" name="id" value={row.id} />
                           <input type="hidden" name="category" value={category.slug} />
-                          <button type="submit" className="secondary">
-                            Obriši
+                          <button type="submit" className="secondary">Delete
                           </button>
                         </form>
                       </details>
@@ -274,7 +271,7 @@ export default async function AssetCategoryPage(
       </article>
 
       <article className="card">
-        <h3 className="section-title">Ostale kategorije</h3>
+        <h3 className="section-title">Other categories</h3>
         <div className="mt-3 flex flex-wrap gap-2">
           {ASSET_CATEGORIES.filter((item) => item.slug !== category.slug).map((item) => (
             <Link key={item.slug} href={`/assets/${item.slug}`} className="button secondary">

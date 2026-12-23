@@ -24,7 +24,7 @@ export function SavedViews({ scope, title = "Spremljeni pogledi" }: { scope: str
   }, [scope]);
 
   function handleSave() {
-    const label = window.prompt("Naziv spremljenog pogleda", "Moj pogled");
+    const label = window.prompt("The name of the saved view", "Moj pogled");
     if (!label) return;
     setViews(createSavedView(scope, label.trim(), href));
   }
@@ -38,10 +38,9 @@ export function SavedViews({ scope, title = "Spremljeni pogledi" }: { scope: str
       <div className="saved-views-header">
         <div>
           <h3 className="section-title">{title}</h3>
-          <p className="section-subtitle">Spremi trenutne filtere i vrati im se bez ponovnog podešavanja.</p>
+          <p className="section-subtitle">Save current filters and return to them without resetting.</p>
         </div>
-        <button type="button" className="button secondary" onClick={handleSave}>
-          Spremi trenutni pogled
+        <button type="button" className="button secondary" onClick={handleSave}>Save current view
         </button>
       </div>
 
@@ -51,12 +50,12 @@ export function SavedViews({ scope, title = "Spremljeni pogledi" }: { scope: str
             <Link href={view.href} className="saved-view-link">
               {view.label}
             </Link>
-            <button type="button" className="saved-view-remove" onClick={() => handleDelete(view.id)} aria-label={`Obrisi ${view.label}`}>
+            <button type="button" className="saved-view-remove" onClick={() => handleDelete(view.id)} aria-label={`Outlines of ${view.label}`}>
               x
             </button>
           </div>
         ))}
-        {views.length === 0 ? <p className="small">Jos nema spremljenih pogleda.</p> : null}
+        {views.length === 0 ? <p className="small">There are no views saved yet.</p> : null}
       </div>
     </article>
   );

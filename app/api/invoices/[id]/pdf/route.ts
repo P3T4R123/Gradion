@@ -76,7 +76,7 @@ async function buildInvoicePdfBuffer(options: {
     }
 
     const rightX = 44 + contentWidth * 0.6;
-    doc.font("Helvetica-Bold").fontSize(24).fillColor("#0f172a").text("RACUN", rightX, topY, {
+    doc.font("Helvetica-Bold").fontSize(24).fillColor("#0f172a").text("ACCOUNT", rightX, topY, {
       width: contentWidth * 0.4,
       align: "right"
     });
@@ -129,8 +129,8 @@ async function buildInvoicePdfBuffer(options: {
     drawLine(doc, metaY - 8);
     doc.font("Helvetica-Bold").fontSize(9).fillColor("#64748b");
     doc.text("Projekt", 44, metaY, { width: 120 });
-    doc.text("Datum izdavanja", 250, metaY, { width: 120 });
-    doc.text("Datum dospijeca", 390, metaY, { width: 120 });
+    doc.text("Date of issue", 250, metaY, { width: 120 });
+    doc.text("Due date", 390, metaY, { width: 120 });
     doc.font("Helvetica").fontSize(10).fillColor("#0f172a");
     doc.text(options.projectName, 44, metaY + 12, { width: 180 });
     doc.text(options.issueDate, 250, metaY + 12, { width: 120 });
@@ -154,11 +154,11 @@ async function buildInvoicePdfBuffer(options: {
 
     const columns = [
       { label: "Rb", x: tableXs[0], w: tableWidths[0], align: "left" as const },
-      { label: "Naziv usluge", x: tableXs[1], w: tableWidths[1], align: "left" as const },
+      { label: "The name of the service", x: tableXs[1], w: tableWidths[1], align: "left" as const },
       { label: "JM", x: tableXs[2], w: tableWidths[2], align: "center" as const },
-      { label: "Kolicina", x: tableXs[3], w: tableWidths[3], align: "right" as const },
-      { label: "Cijena neto", x: tableXs[4], w: tableWidths[4], align: "right" as const },
-      { label: "Iznos neto", x: tableXs[5], w: tableWidths[5], align: "right" as const }
+      { label: "Amount", x: tableXs[3], w: tableWidths[3], align: "right" as const },
+      { label: "Net price", x: tableXs[4], w: tableWidths[4], align: "right" as const },
+      { label: "Amount net", x: tableXs[5], w: tableWidths[5], align: "right" as const }
     ];
 
     doc.font("Helvetica-Bold").fontSize(9).fillColor("#334155");
@@ -208,8 +208,8 @@ async function buildInvoicePdfBuffer(options: {
         .text(value, totalsX + labelWidth, y, { width: valueWidth, align: "right" });
     };
 
-    totalRow("Ukupno bez poreza:", options.netBase, totalsTop);
-    totalRow(options.reverseCharge ? "PDV nije obracunat:" : "+ PDV 25%:", options.vatAmount, totalsTop + 16);
+    totalRow("Total without tax:", options.netBase, totalsTop);
+    totalRow(options.reverseCharge ? "VAT is not calculated:" : "+ PDV 25%:", options.vatAmount, totalsTop + 16);
     drawLine(doc, totalsTop + 34);
     totalRow("SVEUKUPNO (EUR):", options.totalWithVat, totalsTop + 40, true);
 
@@ -220,13 +220,13 @@ async function buildInvoicePdfBuffer(options: {
     }
     if (options.reverseCharge) {
       doc.font("Helvetica-Bold").fontSize(9).fillColor("#334155").text("Prijenos porezne obveze:", 44, footerY);
-      doc.font("Helvetica").fontSize(9).fillColor("#334155").text("PDV nije obracunat temeljem prijenosa porezne obveze.", 44, footerY + 12, {
+      doc.font("Helvetica").fontSize(9).fillColor("#334155").text("VAT is not calculated based on the transfer of tax liability.", 44, footerY + 12, {
         width: contentWidth
       });
       footerY = doc.y + 8;
     }
     if (options.note) {
-      doc.font("Helvetica-Bold").fontSize(9).fillColor("#334155").text("Napomena:", 44, footerY);
+      doc.font("Helvetica-Bold").fontSize(9).fillColor("#334155").text("Remark:", 44, footerY);
       doc.font("Helvetica").fontSize(9).fillColor("#334155").text(options.note, 44, footerY + 12, {
         width: contentWidth
       });
@@ -248,7 +248,7 @@ async function buildInvoicePdfBuffer(options: {
       .font("Helvetica")
       .fontSize(8)
       .fillColor("#64748b")
-      .text("Placanje: transakcijski racun. Kod placanja pozovi se na broj racuna.", 44, doc.page.height - 56, {
+      .text("Payment: transaction account. When paying, refer to the account number.", 44, doc.page.height - 56, {
         width: contentWidth,
         align: "left"
       });
@@ -314,7 +314,7 @@ export async function GET(
   }
 
   if (!invoice) {
-    return NextResponse.json({ error: "Račun nije pronađen" }, { status: 404 });
+    return NextResponse.json({ error: "Account not found" }, { status: 404 });
   }
 
   const [{ data: comments }, { data: certificate }] = await Promise.all([
@@ -365,7 +365,7 @@ export async function GET(
     sheetItems ?? [],
     certificateItems ?? [],
     Math.round(netBase * 100),
-    situationName ? `Građevinski radovi prema situaciji ${situationName}` : "Građevinski radovi prema situaciji"
+    situationName ? `Construction works according to the progress certificate ${situationName}` : "Construction works according to the progress certificate"
   );
   const commentLines = (comments ?? []).map((row) =>
     toAsciiText(`${formatDate(row.created_at)} - ${String(row.comment ?? "")}`)
@@ -388,7 +388,7 @@ export async function GET(
     totalWithVat: toAsciiText(money(totalWithVat)),
     reverseCharge,
     note: invoice.progress_certificate_id
-      ? toAsciiText(`Obracun radova prema situaciji ${situationName}. Stavke su povezane s grupama rekapitulacije.`)
+      ? toAsciiText(`Calculation of works according to the progress certificate ${situationName}. Items are linked to recap groups.`)
       : toAsciiText(invoice.note || ""),
     comments: commentLines
   });
